@@ -51,7 +51,7 @@ test('the 404 offers the sample walkthrough among its ways forward', () => {
   const page = read('404.html');
   const note = page.match(/<p class="contact-note">([\s\S]*?)<\/p>/)[1];
   assert.match(note, /<a href="\/see">See a sample walkthrough<\/a>/);
-  for (const href of ['/offer', '/waitlist', '/account']) assert.ok(note.includes('href="' + href + '"'), href);
+  for (const href of ['/offer', '/start', '/account']) assert.ok(note.includes('href="' + href + '"'), href);
   assert.match(page, /<meta name="robots" content="noindex" \/>/);
 });
 

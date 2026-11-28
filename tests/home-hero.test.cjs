@@ -20,7 +20,7 @@ test('the hero is the real sample, labelled, with one headline, one sentence and
   assert.match(words(hero), /Walk the home once with your iPhone\. Buyers open the 3D walkthrough from a link or QR code\. No app for them\./);
   assert.match(hero, /class="vh-get" href="https:\/\/apps\.apple\.com\/au\/app\/veylet-3d-property-tours\/id6814273913" data-launch-cta/);
   assert.match(hero, /href="\/handoff\?sample=1"[^>]*>See what buyers get/);
-  assert.match(words(hero), /Works with recent iPhone Pro and iPad Pro models\. Free first month\. Not on iPhone Pro\? Join the waitlist/);
+  assert.match(words(hero), /Works with recent iPhone Pro and iPad Pro models\. Free first month with 30 rooms\. Cancel any time\./);
   assert.match(words(hero), /Sample walkthrough/, 'the sample label sits on the poster');
   assert.match(hero, /<button class="vh-explore"[^>]*>[\s\S]*?Explore in 3D<\/button>/);
   assert.match(words(hero), /About 35 MB · Watch a 1 min video instead/, 'the low-data path shows before anything downloads');

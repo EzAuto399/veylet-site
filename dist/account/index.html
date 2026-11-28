@@ -6,7 +6,7 @@
     <title>Account — Veylet</title>
     <meta
       name="description"
-      content="Sign in to your Veylet account. New accounts are admitted in weekly groups."
+      content="Sign in to your Veylet account."
     />
     <meta name="robots" content="noindex" />
     <link rel="canonical" href="https://veylet.com/account" />
@@ -30,7 +30,7 @@
     <script src="/plan-terms.js?v=6b260a957d47d82e" defer></script>
     <script src="/account-journey.js?v=a334153aadf5947f" defer></script>
     <script src="/account.js?v=1b620377eac9333a" defer></script>
-    <script src="/stage.js?v=e653d7a415a9cfa3" defer></script>
+    <script src="/stage.js?v=3eb6f44b309af0d1" defer></script>
     <!-- Sign-in is a script. Without one the form would take an email address
          and do nothing with it, so it is not offered; the noscript paragraph
          below carries the routes that still work. -->
@@ -69,7 +69,7 @@
         Use the same sign-in on the website and capture app: Apple, or the same email.
       </p>
       <p id="account-opening" class="contact-note desk-opening">Opening your desk…</p>
-      <noscript><p class="contact-note">Signing in needs JavaScript, so the sign-in form is not shown here. Turn JavaScript on for this site and reload, or read the <a href="/start">first-walkthrough guide</a> or <a href="/waitlist">join the waitlist</a> — neither needs an account.</p></noscript>
+      <noscript><p class="contact-note">Signing in needs JavaScript, so the sign-in form is not shown here. Turn JavaScript on for this site and reload, or read the <a href="/start">first-walkthrough guide</a>.</p></noscript>
       <form id="account-sign-in" class="veylet-form">
         <!-- Sign in with Apple, first as in the capture app: the same account. The button follows
              Apple's web guidelines (logo, "Sign in with Apple", black on this light page).
@@ -148,7 +148,7 @@
       <!-- Arrived through another office's referral link: filled by the script. -->
       <p class="contact-note" id="account-referred" hidden></p>
       <!-- Who can get an account at this launch stage: dist/stage.js writes it. -->
-      <p class="contact-note" id="account-access-note" data-launch-account>Get the app to try the free practice room. Rendering opens to new accounts in weekly groups from the waitlist. Admitted? Sign in with the email you joined with. <a href="/waitlist">Join the waitlist</a>.</p>
+      <p class="contact-note" id="account-access-note" data-launch-account>Download the app to start your free month with 30 rooms included. Already have an account? Sign in below. <a href="https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913">Get the app</a>.</p>
       <!-- The desk: four views switched from the bar by the URL hash (#walkthroughs,
            #plan, #team, #account). Each view is its own region with its own heading;
            dist/account.js shows one and hides the rest. Source order is reading and
@@ -332,7 +332,7 @@
     </main>
     <!-- Signed in, the desk ends with the pages a customer needs, not the marketing ones. -->
     <footer class="wrap desk-footer" id="desk-footer" hidden><nav aria-label="Desk footer"><a href="/help">Help</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:support@veylet.com">Support</a></nav><span>© 2026 Veylet Studio</span></footer>
-    <footer class="wrap"><a class="brand" href="/"><span class="portal" aria-hidden="true"></span>VEYLET</a><p>Spaces people can understand.</p><nav aria-label="Footer"><a href="/waitlist">Join the waitlist</a><a href="/offer">Offer</a><a href="/start">Get started</a><a href="/website-guide">Website guide</a><a href="/guides">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><span>© 2026 Veylet Studio</span></footer>
+    <footer class="wrap"><a class="brand" href="/"><span class="portal" aria-hidden="true"></span>VEYLET</a><p>Spaces people can understand.</p><nav aria-label="Footer"><a href="/see">See a result</a><a href="/offer">Offer</a><a href="/start">Get started</a><a href="/website-guide">Website guide</a><a href="/guides">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><span>© 2026 Veylet Studio</span></footer>
     <div id="journey-toast" class="journey-toast" hidden></div>
   </body>
 </html>

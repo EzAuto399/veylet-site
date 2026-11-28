@@ -60,15 +60,14 @@ test('the form asks the three decided questions (name, email, device), and only 
 });
 
 // Owner copy, 30 September 2026: the hero names the product and the offer, with the App Store prices as offer.json states them.
-test('the hero says what joining is for, the free month and the prices from offer.json, and that joining is free', () => {
+test('the hero says Veylet is open with no waitlist, the free month and the prices from offer.json', () => {
   const offer = JSON.parse(fs.readFileSync(path.join(dist, 'offer/offer.json'), 'utf8'));
   const solo = offer.plans.find(entry => entry.code === 'solo');
   const aud = value => 'A$' + value.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  assert.match(markup, /<h1 id="waitlist-title" tabindex="-1">Join the waitlist for 3D walkthroughs\.<\/h1>/);
+  assert.match(markup, /<h1 id="waitlist-title" tabindex="-1">Veylet is open — no waitlist needed\.<\/h1>/);
   const intro = /<p class="intro">([\s\S]*?)<\/p>/.exec(markup)[1].replace(/\s+/g, ' ').trim();
-  assert.equal(intro, 'Turn your next listing into a 3D walkthrough buyers can explore on any phone. When your weekly group opens, '
-    + `your first month is free with ${offer.freeMonths.includedRooms} rooms, then ${aud(solo.appAud)} a month or ${aud(solo.annualAppAud)} a year. `
-    + 'Joining is free.');
+  assert.equal(intro, 'Turn your next listing into a 3D walkthrough buyers can explore on any phone. Download the app and start '
+    + `your first month free with ${offer.freeMonths.includedRooms} rooms (then ${aud(solo.appAud)} a month or ${aud(solo.annualAppAud)} a year).`);
   assert.doesNotMatch(markup, /still being proven/, 'one honest line lives on the home page, not stacked here (spec v2 6.1)');
   assert.equal(offer.freeMonths.months, 1, 'the hero promises one free month');
 });

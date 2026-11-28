@@ -306,7 +306,7 @@ test('the statement shows 3 A$0 months, the Veylet plan and the first twelve mon
   assert.match(after, /data-billing-explanation>Illustration for the Veylet plan with an eligible 1-month App Store introductory offer/);
   assert.match(after, /<noscript>[^]*paid monthly through the App Store, with no pack/);
   assert.doesNotMatch(body, /data-members-annual/, 'no members’ line');
-  assert.match(body, /no client-accepted tour to show yet/);
+  assert.match(body, /not a client listing/);
   assert.match(body, /Prices are totals in Australian dollars/);
 });
 
@@ -1013,7 +1013,7 @@ test('the short pricing lines on the home page and /start name the plan monthly 
   // UX plan 18 November 2026, item 9: the hero says nothing is charged in the free month, and when the first charge is.
   assert.ok(heroNote.startsWith(`${lead}, which you can cancel any time. Nothing is charged during the free month; the first charge is on the day it ends.`), heroNote);
   const walkAfter = flat(home.match(/<div class="walk-after">[\s\S]*?<p class="contact-note">([\s\S]*?)<\/p>/)[1]);
-  assert.equal(walkAfter, `New accounts are admitted in weekly groups. ${lead}; cancel any time.`);
+  assert.equal(walkAfter, `${lead}; cancel any time.`);
   assert.equal(record.freeMonths.autoRenewalByChannel.studioInvoice, false, 'an invoice does not renew by itself');
   assert.equal(record.freeMonths.cancelAnytime, true);
   for (const [page, html] of [['index.html', home], ['start/index.html', start]]) {
@@ -1196,7 +1196,7 @@ test('owner decisions of 26 September 2026 on /offer: send from the app, one mai
   const buttons = [...page.matchAll(/<a class="button[^"]*" href="([^"]*)"/g)].map(match => match[1]);
   assert.ok(buttons.length >= 1, 'a main button');
   assert.deepEqual([...new Set(buttons)], ['https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913'], 'every main button goes to the App Store');
-  assert.match(page, /href="\/waitlist"/, 'the waitlist stays for render admission');
+  assert.doesNotMatch(page, /href="\/waitlist"/, 'the waitlist is removed from /offer');
   assert.ok(flat.includes('I have the right to share this walkthrough'), 'the one-tick approval sentence');
   assert.doesNotMatch(flat, /AirDrop|Export capture|transfer route|to your Mac/, 'no export or transfer steps');
 });
@@ -1263,14 +1263,14 @@ test('the offer page shows the buyable plan and no unavailable capacity, says wh
   assert.ok(body.indexOf('id="ways-title"') > 0, 'the real plans are on the page');
   assert.equal(body.indexOf('id="capacity-title"'), -1, 'no unavailable capacity section');
   assert.match(body, /<p class="intro">For real-estate agents and property managers across Australia\./);
-  assert.match(body, /<strong>On the App Store, admitted weekly\.<\/strong> Anyone can get the app and try the free practice room\./);
+  assert.match(body, /<strong>Now on the App Store\.<\/strong> Download the app, try the optional practice room or capture your first space/);
   assert.doesNotMatch(body, /TestFlight|not listed on the App Store/);
   const docs = [...offer.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const product = docs.flatMap((doc) => doc['@graph'] || [doc]).find((node) => node['@type'] === 'Product');
   assert.ok(product, 'a Product node');
   assert.deepEqual(product.offers.map((o) => [o.price, o.priceCurrency, o.priceSpecification.billingDuration]),
     [[plan.appAud.toFixed(2), 'AUD', 'P1M'], [plan.annualAppAud.toFixed(2), 'AUD', 'P1Y']]);
-  assert.ok(product.offers.every((o) => o.availability === 'https://schema.org/LimitedAvailability'), 'invitation-only today');
+  assert.ok(product.offers.every((o) => o.availability === 'https://schema.org/InStock'), 'open self-serve availability');
 });
 
 test('on a phone the offer hero shows its action before the long intro, without changing the markup order', () => {

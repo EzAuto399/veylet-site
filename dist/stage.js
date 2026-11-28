@@ -19,10 +19,10 @@ window.VEYLET_STAGE = 'app';
 
   var STAGES = {
     app: {
-      label: 'On the App Store, admitted weekly',
+      label: 'Now on the App Store',
       cta: APP_STORE,
-      account: 'Get the app to try the free practice room. Rendering opens to new accounts in weekly groups from the waitlist. Admitted? Sign in with the email you joined with.',
-      accountLink: WAITLIST,
+      account: 'Download the app to start your free month with 30 rooms included. Already have an account? Sign in below.',
+      accountLink: APP_STORE,
     },
   };
 

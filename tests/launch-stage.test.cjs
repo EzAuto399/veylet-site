@@ -88,15 +88,15 @@ test('the old self-serve wording is gone from the sign-up calls to action', () =
   }
 });
 
-test('app says On the App Store with the App Store button and the waitlist for rendering; an unknown value is app', () => {
+test('app says Now on the App Store with the App Store button; an unknown value is app', () => {
   const { apply } = load().VeyletStage;
   const store = fakePage();
   apply(store.doc, 'app');
   assert.deepEqual([store.label.textContent, store.cta.textContent.trim(), store.cta.getAttribute('href'), store.cta.hidden],
-    ['On the App Store, admitted weekly', 'Get the app', 'https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913', false]);
+    ['Now on the App Store', 'Get the app', 'https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913', false]);
   assert.ok(store.cta.children.includes(store.icon), 'the arrow icon is kept');
-  assert.match(store.account.textContent, /Rendering opens to new accounts in weekly groups from the waitlist\..*Join the waitlist\.$/);
-  assert.equal(store.account.links()[0].getAttribute('href'), '/waitlist', 'the waitlist stays the way to be admitted');
+  assert.match(store.account.textContent, /Download the app to start your free month with 30 rooms included\..*Get the app\.$/);
+  assert.equal(store.account.links()[0].getAttribute('href'), 'https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913', 'self-serve download on App Store');
 
   const typo = fakePage();
   assert.equal(apply(typo.doc, 'opne'), 'app');
@@ -147,17 +147,16 @@ test('home and /start have one main path, the App Store, and link the enquiry fo
     assert.equal(requests.length, 1, `${page} links /request once in the page body`);
     assert.match(requests[0], /Book a (?:capture )?session/, `${page}: the /request link books a session`);
     assert.match(flatText(main), /In south-east Queensland\? We’ll come to one of your spaces and capture it with you, free\./, page);
-    assert.doesNotMatch(html, /Request a walkthrough|Tell us about your space|Ask about capture|Managed clients/i, page);
-    assert.match(flatText(html), /in weekly groups/, page);
+    assert.doesNotMatch(html, /Request a walkthrough|Tell us about your space|Ask about capture|Managed clients|in weekly groups|admitted weekly/i, page);
     const mainButtons = [...html.matchAll(/<a class="button"[^>]*href="([^"]*)"/g)].map(m => m[1]);
     assert.ok(mainButtons.length > 0 && mainButtons.every(href => href === 'https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913'), `${page} main buttons: ${mainButtons}`);
-    assert.match(html, /href="\/waitlist"/, `${page} still links the waitlist for render admission`);
+    assert.doesNotMatch(html, /href="\/waitlist"/, `${page} has removed waitlist links`);
   }
   assert.doesNotMatch(read('index.html'), /without the capture app/, 'the managed-option answer is gone');
 });
 
-test('the privacy notices describe weekly admission from the waitlist with a legal-review marker, and no studio test', () => {
-  const sentence = 'New accounts are admitted in weekly groups from the waitlist; for help, contact Veylet support at support@veylet.com.';
+test('the privacy notices describe open self-serve access with a legal-review marker, and no studio test', () => {
+  const sentence = 'Anyone with a supported iPhone Pro or iPad Pro can download the app and create an account; for help, contact Veylet support at support@veylet.com.';
   for (const page of ['privacy/index.html', 'app/privacy/index.html']) {
     const html = read(page);
     assert.ok(html.includes(`<!-- LEGAL REVIEW 2026-09-26: access wording (stage open) -->${sentence}`), page);
@@ -210,19 +209,18 @@ test('home: the App Store is asked for in the hero and the closing band only, on
   assert.deepEqual(store, ['hero', 'body'], 'hero and closing band');
   const closing = main.match(/<section class="closing-invitation"[\s\S]*?<\/section>/)[0];
   assert.match(closing, /data-analytics-cta="app_store"/, 'the body one is the closing band');
-  assert.match(closing, /href="\/waitlist"/, 'the closing band still names the waitlist for render admission');
+  assert.doesNotMatch(closing, /href="\/waitlist"/, 'the closing band has no waitlist link');
   assert.doesNotMatch(main.match(/<div class="walk-after">[\s\S]*?<\/div>/)[0], /app_store|href="\/waitlist"/, 'no mid-page main button');
   assert.match(home, /data-analytics-cta="app_store" data-analytics-placement="sticky">Get the app<\/a>/, 'the mobile sticky bar stays');
   // Design spec v2 (6.1): the stills band is cut and the sample is the hero; the client-example answer links to it.
   const faq = main.match(/<section class="faq-block[\s\S]*?<\/section>/)[0];
   assert.equal((faq.match(/href="\/see"/g) || []).length, 1, 'one See a result link, in the client-example answer');
-  // The stage label and the weekly-groups note are one line, then the price line, which says (UX plan 18 November
-  // 2026, item 9) that nothing is charged in the free month and when the first charge is.
+  // The stage label and the price line.
   assert.doesNotMatch(main, /hero-admit/);
   assert.equal((main.match(/data-launch-label/g) || []).length, 1);
   // Design spec v2 (6.1): the price is one line under the hero's first section, and the stage label sits in the closing band.
   assert.match(main, /<p class="hero-note">1 free month with 30 rooms included, then the Veylet plan at A\$139\.99 a month or A\$1,399\.99 a year through the App Store, which you can cancel any time\. Nothing is charged during the free month; the first charge is on the day it ends\./);
-  assert.match(main.match(/<section class="closing-invitation"[\s\S]*?<\/section>/)[0], /<strong data-launch-label>On the App Store, admitted weekly<\/strong>/);
+  assert.match(main.match(/<section class="closing-invitation"[\s\S]*?<\/section>/)[0], /<strong data-launch-label>Now on the App Store<\/strong>/);
   // Shorter copy that keeps what is not yet proven, said once.
   const text = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   const sentences = html => html.replace(/<[^>]+>/g, '').trim().split(/(?<=[.?!])\s+/).length;

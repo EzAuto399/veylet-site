@@ -53,7 +53,7 @@ test('F04 install help follows the current App Store and Apple/email journey', (
   for (const base of ['help', 'app/help']) {
     const words = text(main(read(`${base}/install-and-sign-in/index.html`)));
     assert.match(words, /from the App Store/, base);
-    assert.match(words, /weekly groups from the waitlist/, base);
+    assert.match(words, /start your free month straight away/, base);
     assert.match(words, /Sign in with Apple/, base);
     assert.match(words, /Use email instead/, base);
     assert.match(words, /same sign-in.*website/, base);

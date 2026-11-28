@@ -85,7 +85,7 @@ test('storage that is blocked or full is silently skipped', () => {
   assert.equal(window.VeyletFirstTouch.read(window), null);
 });
 
-test('no network, no cookie, small, and loaded by every page that links to the waitlist', () => {
+test('no network, no cookie, small, and loaded by public landing pages and /waitlist', () => {
   const code = script.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(code, /fetch|XMLHttpRequest|sendBeacon|cookie|localStorage|https?:|Image\(/);
   assert.ok(script.split('\n').length < 60 + 1, 'under 60 lines');
@@ -98,9 +98,9 @@ test('no network, no cookie, small, and loaded by every page that links to the w
   // App pages (account, sign-in callback, studio, unsubscribe) are never campaign landings and load nothing extra.
   const APP = ['account', 'auth/callback', 'studio', 'unsubscribe'].map(dir => path.join(dist, dir, 'index.html'));
   for (const file of APP) assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /first-touch\.js/, path.relative(dist, file));
-  const linking = pages.filter(file => !APP.includes(file) && /href="\/waitlist"/.test(fs.readFileSync(file, 'utf8')));
-  assert.ok(linking.length >= 5);
-  for (const file of [...linking, path.join(dist, 'waitlist/index.html')]) {
+  const LANDINGS = ['', 'offer', 'see', 'start', 'waitlist'].map(dir => path.join(dist, dir, 'index.html'));
+  for (const file of LANDINGS) {
+    assert.ok(pages.includes(file), path.relative(dist, file));
     assert.match(fs.readFileSync(file, 'utf8'), /<script src="\/first-touch\.js(?:\?v=[a-f\d]{16})?" defer><\/script>/, path.relative(dist, file));
   }
   // On /waitlist it loads before the form script.

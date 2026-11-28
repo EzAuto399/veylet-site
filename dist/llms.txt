@@ -8,8 +8,8 @@ Short answers:
 - Who it is for: anyone: agents, property managers and freelancers, on the same plan and prices; there is no separate tier.
 - What it is: the product is the Veylet iPhone app plus automatic processing. You capture; Veylet processes, checks and hosts the walkthrough automatically; you review and approve it before sharing.
 - Processing: automatic, with no person checking. An automatic quality check stops a render that cannot work, such as one where the photos or the shape of the rooms did not record, and asks for a recapture of the rooms it names; anything else it finds is flagged as worth a look for you to check before you approve. The check looks at how well the photos match, coverage, stray artefacts and walkable paths. We'll email you when it's ready. An AI visual check is planned and comes only once the privacy notice covers it; it does not run today.
-- Status: early accounts are onboarding in south-east Queensland; our own captures remain under quality review and no client-accepted tour is available yet. Room images and animations on the site are labelled illustrations, not captured-property proof.
-- The app: Veylet: 3D Property Tours is on the App Store (https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913); rendering opens to new accounts in weekly groups from the waitlist.
+- Status: open on the Australian App Store (no waitlist); early customers are onboarding in south-east Queensland. Room images and animations on the site are labelled illustrations, not captured-property proof.
+- The app: Veylet: 3D Property Tours is on the App Store (https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913); anyone with a supported iPhone or iPad can download, sign in and start a free month straight away.
 - Sending: Send from the app: it uploads in the background. Check your account for rendering status.
 - Price in one line: eligible subscribers receive 1 free month with 30 rooms in total, then the Veylet plan through the App Store: A$139.99/month for 30 rooms each paid month (up to 40 banked on top of the month's 30), the same 30 as the free month, or A$1,399.99 upfront/year for a 360-room annual pool (the same 30 a month) with no annual rollover. Halls, stairs and connecting spaces are free with up to 2 standing spots. Yearly saves A$279.89 (16.7%) against 12 monthly payments. Top-up packs and Super fast renders are not on sale yet. Totals in AUD. Details: https://veylet.com/offer
 - See a result (a public research capture processed by Veylet, shown as a 3D walkthrough and as the walkthrough video; not a client property): https://veylet.com/see
@@ -19,7 +19,7 @@ Short answers:
 ## Pages
 - [Site](https://veylet.com/)
 - [Offer and prices](https://veylet.com/offer)
-- [Join the waitlist](https://veylet.com/waitlist): admission to rendering; new accounts are admitted in weekly groups; joining is free and creates no account
+- [Device updates & getting started](https://veylet.com/waitlist): Veylet is open on the App Store with no waitlist; people on other phones can leave an email for future device updates
 - [First-tour guide](https://veylet.com/start)
 - [Website sharing and embed guide](https://veylet.com/website-guide)
 - [Support](https://veylet.com/support): email support; what to include; the quick answers
@@ -96,10 +96,10 @@ How-to answers for the Veylet app and the account desk. Index: [help index](http
 - Pack rooms are added only once the pack's payment has settled; there is no automatic debt. New subscriptions use Apple and have no early paid trial switch. Existing card or invoice trials may start paid service early only with separate consent under their agreed terms; using the allowance never starts billing automatically.
 - Route checks in the app do not prove quality; the automatic quality check after upload assesses the capture.
 
-## Waitlist and accounts
-- Joining the waitlist is free.
+## Device updates and accounts
+- Leaving an email for non-Pro device updates is free.
 - Scope, capture authority, exclusions, quote, hosting dates and sharing approval are confirmed separately before the corresponding work.
 - Walkthrough enquiries from /request are stored in Veylet's database (Supabase, Sydney); the page shows a reference only once the database has received the enquiry, and a confirmation is emailed. An enquiry is not a booking.
 - New subscriptions start in the app through the App Store. No new Square recurring subscription or automatic transfer from Apple is offered. Existing card or invoice agreements keep their terms. Buying a separate service cannot automatically pause or cancel an Apple subscription.
-- Email accounts are free. New accounts are admitted in weekly groups from the waitlist; for help, contact Veylet support at support@veylet.com.
+- Email accounts are free. Anyone with a supported iPhone or iPad can download the app and create an account; for help, contact Veylet support at support@veylet.com.
 - Capture visits are not currently offered. A phone recording does not automatically become a walkthrough.
