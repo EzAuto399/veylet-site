@@ -12,7 +12,7 @@
  */
 (() => {
   const ENGINE_URL = '/vendor/playcanvas-2.23.2.min.js?v=dc5be7cc192c8e49';
-  const STYLE_URL = '/tour-player-v2.css?v=6f8775ccaaffe23e';
+  const STYLE_URL = '/tour-player-v2.css?v=fadfbf9828903568';
   const FORMAT = 2;
   // Released tours are served from the tour host; previews and QA from this origin.
   const PACKAGE_ORIGINS = Object.freeze(['https://tours.veylet.com']);
@@ -2474,9 +2474,12 @@
       if (typeof requestAnimationFrame === 'function') lookInertia.rafId = requestAnimationFrame(tickLookInertia);
       else stopLookInertia();
     }
+    function canLookAround() {
+      return ready || (explorePressed && panoLoadedFor(state.stop));
+    }
     function startLookInertia(vyaw, vpitch) {
       stopLookInertia();
-      if (reduced() || torndown || !ready || typeof requestAnimationFrame !== 'function') return;
+      if (reduced() || torndown || !canLookAround() || typeof requestAnimationFrame !== 'function') return;
       const speed = Math.hypot(vyaw, vpitch);
       if (!Number.isFinite(speed) || speed <= LOOK_INERTIA_EPSILON) return;
       const scale = speed > LOOK_INERTIA_MAX_SPEED ? LOOK_INERTIA_MAX_SPEED / speed : 1;
@@ -2491,7 +2494,7 @@
     const pointers = new Map();
     let drag = null, pinch = null, engaged = false;
     ui.canvas.addEventListener('pointerdown', event => {
-      if (!ready) return;
+      if (!canLookAround()) return;
       stopLookInertia();
       engaged = true;
       wheelHeld = true;
@@ -2864,6 +2867,13 @@
         if (torndown) return;
         panoMoving = false;
         syncPano();
+        if (typeof requestIdleCallback === 'function' && !saveData) {
+          requestIdleCallback(() => {
+            if (torndown) return;
+            const next = state.stop + 1;
+            if (next < manifest.stops.length && manifest.stops[next]?.pano) ensurePano(next);
+          });
+        }
       }, PANO_FADE_MS);
     }
 
@@ -2954,7 +2964,7 @@
         const done = maxLoading ? (maxLoading - loadingCount) / maxLoading : 1;
         if (roomWait) ui.progress.firstChild.style.transform = `scaleX(${done.toFixed(3)})`;
         else if (sharpening()) ui.progress.firstChild.style.transform = `scaleX(${(done * 0.3).toFixed(3)})`;
-        if (frameReady && loadingCount === 0 && (sawLoading || ++readyFrames >= 30)) chunksSettled();
+        if (frameReady && loadingCount === 0 && (sawLoading || ++readyFrames >= 6)) chunksSettled();
         return;
       }
       if (phase === 'coarse') {
@@ -2967,8 +2977,8 @@
           setProgress(0.85 + 0.15 * (maxLoading - loadingCount) / maxLoading);
         }
         if (!frameReady || loadingCount > 0) return;
-        // Data served from cache may never show as loading; a settled second of frames will do.
-        if (!sawLoading && ++readyFrames < 30) return;
+        // Data served from cache may never show as loading; 6 settled frames will do.
+        if (!sawLoading && ++readyFrames < 6) return;
         phase = 'detail';
         mark('first-3d');
         ready = true;
@@ -3022,7 +3032,7 @@
         const done = maxLoading ? (maxLoading - loadingCount) / maxLoading : 1;
         if (!chunked) ui.progress.firstChild.style.transform = `scaleX(${done.toFixed(3)})`;
         else if (sharpening()) ui.progress.firstChild.style.transform = `scaleX(${(progressBase + (1 - progressBase) * done).toFixed(3)})`;
-        if (frameReady && loadingCount === 0 && (sawLoading || ++readyFrames >= 30)) {
+        if (frameReady && loadingCount === 0 && (sawLoading || ++readyFrames >= 6)) {
           phase = 'complete';
           // A chunked home completes again after each room change; the mark is the opening room's detail.
           if (!chunked || !marks.detail) mark('detail');
@@ -3030,6 +3040,13 @@
           if (ui.status.textContent === 'Sharpening detail…') ui.status.textContent = '';
           continuous = Math.max(0, continuous - 1);
           syncPano();
+          if (typeof requestIdleCallback === 'function' && !saveData) {
+            requestIdleCallback(() => {
+              if (torndown) return;
+              const next = state.stop + 1;
+              if (next < manifest.stops.length && manifest.stops[next]?.pano) ensurePano(next);
+            });
+          }
         }
       }
     });

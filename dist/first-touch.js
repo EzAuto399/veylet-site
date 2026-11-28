@@ -162,6 +162,56 @@
     } catch (ignored) { return false; }
   }
 
+  function decorateAppStoreHref(href, touch, providerToken) {
+    if (typeof href !== 'string' || !/^https:\/\/apps\.apple\.com\/[^?#]*\/id6814273913(?:[/?#]|$)/.test(href)) return href;
+    var hashAt = href.indexOf('#');
+    var baseAndQuery = hashAt === -1 ? href : href.slice(0, hashAt);
+    var hash = hashAt === -1 ? '' : href.slice(hashAt);
+    var qAt = baseAndQuery.indexOf('?');
+    var base = qAt === -1 ? baseAndQuery : baseAndQuery.slice(0, qAt);
+    var existingQuery = qAt === -1 ? '' : baseAndQuery.slice(qAt + 1);
+    var parts = existingQuery ? existingQuery.split('&').filter(Boolean) : [];
+    var i;
+    for (i = 0; i < parts.length; i += 1) {
+      var eq = parts[i].indexOf('=');
+      var key = eq === -1 ? parts[i] : parts[i].slice(0, eq);
+      if (key === 'ct') return href;
+    }
+    var rawTag = touch && (touch.utm_content || touch.utm_campaign);
+    var ct = String(rawTag || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 40);
+    if (!ct) return href;
+    var pt = typeof providerToken === 'string' && /^[0-9]{1,20}$/.test(providerToken) ? providerToken : '';
+    var nextParts = parts.filter(function (part) {
+      var eqIdx = part.indexOf('=');
+      var k = eqIdx === -1 ? part : part.slice(0, eqIdx);
+      return k !== 'pt' && k !== 'ct' && k !== 'mt';
+    });
+    if (pt) nextParts.push('pt=' + pt);
+    nextParts.push('ct=' + ct);
+    nextParts.push('mt=8');
+    return base + '?' + nextParts.join('&') + hash;
+  }
+
+  function decorateAppStoreLinks(win) {
+    try {
+      var touch = read(win) || fromSearch(win.location && win.location.search, (win.location && win.location.pathname) || '/');
+      var doc = win && win.document;
+      if (!touch || !doc || typeof doc.querySelectorAll !== 'function') return;
+      var apply = function () {
+        var anchors = doc.querySelectorAll('a[href*="id6814273913"]') || [];
+        var i;
+        for (i = 0; i < anchors.length; i += 1) {
+          var anchor = anchors[i];
+          var current = anchor && typeof anchor.getAttribute === 'function' ? anchor.getAttribute('href') : '';
+          var next = decorateAppStoreHref(current, touch, win.VEYLET_APP_STORE_PT);
+          if (next && next !== current && typeof anchor.setAttribute === 'function') anchor.setAttribute('href', next);
+        }
+      };
+      if (doc.readyState === 'loading' && typeof doc.addEventListener === 'function') doc.addEventListener('DOMContentLoaded', apply);
+      else apply();
+    } catch (ignored) { /* never break links */ }
+  }
+
   function bindCtaClicks(win) {
     try {
       var doc = win && win.document;
@@ -179,8 +229,16 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.VeyletFirstTouch = { KEY: KEY, SESSION_KEY: SESSION_KEY, read: read, capture: capture, record: record };
+    window.VeyletFirstTouch = {
+      KEY: KEY,
+      SESSION_KEY: SESSION_KEY,
+      read: read,
+      capture: capture,
+      record: record,
+      decorateAppStoreHref: decorateAppStoreHref,
+    };
     capture(window);
+    decorateAppStoreLinks(window);
     if (LANDING_VIEW_PAGES.indexOf(normalizePage(window.location && window.location.pathname)) !== -1) {
       record(window, 'landing_view');
     }

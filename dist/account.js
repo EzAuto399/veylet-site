@@ -8281,7 +8281,8 @@
     if (menuWho) menuWho.textContent = session.user.email || 'Signed in';
     // The view the address names (or an older anchor into the page); Walkthroughs otherwise.
     const asked = viewFromHash();
-    viewShow(asked ? asked.view : 'walkthroughs', { anchor: asked ? asked.anchor : null, space: asked?.space || null });
+    const updatedHash = location.hash === '#account-updated';
+    viewShow(updatedHash ? 'account' : (asked ? asked.view : 'walkthroughs'), { anchor: asked ? asked.anchor : null, space: asked?.space || null });
     if (gateTitle) gateTitle.textContent = 'Checking capture approval…';
     if (gateBody) {
       gateBody.textContent =
@@ -8289,7 +8290,8 @@
     }
     if (idEl) idEl.textContent = 'Account id: ' + session.user.id;
     void methodsLoad(session);
-    setStatus('Signed in. Loading your spaces…');
+    setStatus(updatedHash ? 'Account details updated. Loading your spaces…' : 'Signed in. Loading your spaces…');
+    if (updatedHash) history.replaceState?.(null, '', '#account');
     // A landed email link returns to the edition it began in (the app's pages, or the desk).
     if (location.pathname.startsWith('/auth/')) { location.replace(authReturnPath()); return; }
     // Back to the invite that sent this person to sign in; /join accepts it.
@@ -8713,6 +8715,12 @@
   // The views: a link in the bar changes the hash; the hash chooses the view.
   window.addEventListener?.('hashchange', () => {
     if (!currentUserId) return;
+    if (location.hash === '#account-updated') {
+      setStatus('Account details updated.');
+      history.replaceState?.(null, '', '#account');
+      viewShow('account', { focus: true });
+      return;
+    }
     const asked = viewFromHash();
     if (asked) viewShow(asked.view, { focus: true, anchor: asked.anchor, space: asked.space || null });
     else if (!String(location.hash || '').replace(/^#/, '')) viewShow('walkthroughs', { focus: true });
@@ -8729,7 +8737,10 @@
   document.addEventListener?.('click', event => { if (deskMenu?.open && !deskMenu.contains?.(event?.target)) deskMenu.open = false; });
   // Anything typed, ticked or armed in the list marks the desk as in use.
   list?.addEventListener('input', () => { deskDirty = true; });
-  list?.addEventListener('click', () => { deskDirty = true; });
+  list?.addEventListener('change', () => { deskDirty = true; });
+  list?.addEventListener('click', event => {
+    if (event?.target?.closest?.('[data-armed="true"], input, textarea, select')) deskDirty = true;
+  });
   spaceForm?.addEventListener('input', () => { deskDirty = true; });
   // Coming back to the tab is the moment people expect fresh status.
   let lastFocusLoad = 0;

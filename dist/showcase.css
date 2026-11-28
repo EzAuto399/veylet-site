@@ -1261,12 +1261,53 @@
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid var(--hairline);
   background:
     radial-gradient(110% 90% at 75% 15%, rgba(198, 220, 201, 0.14), rgba(198, 220, 201, 0) 62%),
     var(--stage-ink);
   box-shadow: var(--e1);
+  transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.move-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(244, 241, 233, 0.18);
+  background: rgba(16, 35, 29, 0.78);
+  color: var(--sage);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.move-caption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(244, 241, 233, 0.72);
+  pointer-events: none;
+}
+.move-check {
+  color: var(--sage);
+  font-weight: 500;
+}
+@media (hover: hover) and (pointer: fine) {
+  .move-card:hover .move-stage {
+    border-color: rgba(198, 220, 201, 0.45);
+    transform: translateY(-2px);
+  }
 }
 .move-stage svg {
   display: block;

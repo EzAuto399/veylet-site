@@ -269,3 +269,47 @@ test('no cookie, no localStorage, and script order before analytics-config.js an
   const waitlist = fs.readFileSync(path.join(dist, 'waitlist/index.html'), 'utf8');
   assert.ok(waitlist.indexOf('/first-touch.js') < waitlist.indexOf('/waitlist/waitlist.js'));
 });
+
+test('decorateAppStoreHref and DOM link decoration propagate utm_content/utm_campaign to App Store ct/pt without fbclid leaks', () => {
+  const baseHref = 'https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913';
+  const attrs = {
+    href: baseHref,
+    'data-analytics-cta': 'app_store',
+    'data-analytics-placement': 'hero',
+  };
+  const anchor = {
+    getAttribute: name => (Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null),
+    setAttribute: (name, value) => { attrs[name] = value; },
+  };
+  const doc = {
+    readyState: 'complete',
+    querySelectorAll: selector => (selector.includes('id6814273913') ? [anchor] : []),
+    addEventListener() {},
+  };
+  const v = visit(
+    '?utm_source=facebook&utm_campaign=t5_wk1_100&utm_content=vid_v1_pm_fish&fbclid=IwAR0secret',
+    '/see',
+    storage(),
+    { document: doc }
+  );
+  assert.equal(attrs.href, `${baseHref}?ct=vid_v1_pm_fish&mt=8`);
+  assert.doesNotMatch(attrs.href, /IwAR0secret|fbclid/);
+
+  const decorate = v.window.VeyletFirstTouch.decorateAppStoreHref;
+  assert.equal(
+    decorate(baseHref, { utm_content: 'vid_v1_pm_fish' }, '12345678'),
+    `${baseHref}?pt=12345678&ct=vid_v1_pm_fish&mt=8`
+  );
+  assert.equal(
+    decorate(`${baseHref}?ct=existing&mt=8`, { utm_content: 'new_tag' }, '12345678'),
+    `${baseHref}?ct=existing&mt=8`,
+    'does not overwrite an existing ct param'
+  );
+  assert.equal(
+    decorate(baseHref, { utm_campaign: '!!' + 'a'.repeat(55) + '!!' }),
+    `${baseHref}?ct=${'a'.repeat(40)}&mt=8`,
+    'strips invalid chars and truncates to 40 chars'
+  );
+  assert.equal(decorate(baseHref, { utm_source: 'facebook' }), baseHref, 'no-op without utm_content or utm_campaign');
+  assert.equal(decorate('https://veylet.com/offer', { utm_content: 'vid_v1' }), 'https://veylet.com/offer');
+});

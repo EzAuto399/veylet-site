@@ -264,7 +264,7 @@
     {
       "path": "about/index.html",
       "bytes": 8679,
-      "sha256": "5ef0105b4edd1fb2aca903b5fb4a2f629d369a1fd186af07bb649d708359fec1",
+      "sha256": "4351c16bcebb87ff6017d8ae57bb4ceda05ea3a7362bdc3abff9c3a42c4bbd8c",
       "headerProfile": 1
     },
     {
@@ -287,14 +287,14 @@
     },
     {
       "path": "account.js",
-      "bytes": 547770,
-      "sha256": "1b620377eac9333a5ec7448c4b8b61f8d9a2679fab64a49a6781cc8f998a6b8a",
+      "bytes": 548354,
+      "sha256": "bb7f9826762123f7cd84ce1ed8abee92659659cb2cc90d55a1bcce6ed4b78035",
       "headerProfile": 4
     },
     {
       "path": "account/index.html",
       "bytes": 26065,
-      "sha256": "e937b09eba4b8716955a8e7d439d28746f255f2b4ada897eea0154826f577988",
+      "sha256": "d48f59722ae6ee4a377cdc74f39b0a8bc5f72deddb73e21acdc9a07f020dd9c5",
       "headerProfile": 1
     },
     {
@@ -324,7 +324,7 @@
     {
       "path": "app/account/index.html",
       "bytes": 12475,
-      "sha256": "3cb22afa7c5f35f2a3494cbfac3c392e4b3ef91f8986d54ea04a9c5d823dd457",
+      "sha256": "2bb1ec527a6aa7b854b6111db02a0ccaa2c315fc072a53911a620ca8222b628f",
       "headerProfile": 5
     },
     {
@@ -546,7 +546,7 @@
     {
       "path": "auth/callback/index.html",
       "bytes": 2852,
-      "sha256": "8ebb372b9ef0110b47b6450e402c3c9fccc28e46a5f73b0fe1d80952b9ce2011",
+      "sha256": "03f1ac2ce781e67b4d4f510eb4b6b62f37a5c11dd4811bca9b13d1af9d2f97e5",
       "headerProfile": 1
     },
     {
@@ -558,7 +558,7 @@
     {
       "path": "build-info.json",
       "bytes": 2790,
-      "sha256": "2e7d4092e290e651c3004b51f5203f9afd470ecb28d8af5e4011a8fda2c2574d",
+      "sha256": "b1f4400810c519626ff9b69be6904e13b5255e360338e4eb7ac53a16f1f83b5a",
       "headerProfile": 6
     },
     {
@@ -594,7 +594,7 @@
     {
       "path": "embed/index.html",
       "bytes": 11975,
-      "sha256": "1a933b6fbef781294ca8b9dd5b1a18397972a2f9bfcbacc259a715f85fa5369d",
+      "sha256": "67edaa9ab5a1ee575d2666f0fe7d2e303f180bc153e6e2aa7a7966f5ce05bc43",
       "headerProfile": 7
     },
     {
@@ -605,8 +605,8 @@
     },
     {
       "path": "first-touch.js",
-      "bytes": 8777,
-      "sha256": "b949ddbd72e1a7f46de706d8ee3501bb9111b3da11022638cd4263fb63dc55f9",
+      "bytes": 11401,
+      "sha256": "d678d1d4cedc2d76a346ca20f56e9e4841730a3bbac6a4c8f667182fed4a5bea",
       "headerProfile": 4
     },
     {
@@ -618,19 +618,19 @@
     {
       "path": "guides/3d-tour-cost-australia/index.html",
       "bytes": 26617,
-      "sha256": "dcc408632cb3a759a86c0f91a3ec2c1c5132a877f7ad1aadb2fdb370f3224140",
+      "sha256": "c919f027c1c56268280ac8212b85d8f5a7b1fff887ca6e7f78acf17f45886039",
       "headerProfile": 1
     },
     {
       "path": "guides/3d-tours-realestate-com-au-domain/index.html",
       "bytes": 25345,
-      "sha256": "46a9a24d06ee4f0f31ea69f19387c76ad9d65ab71ed6d475246661586b01bd12",
+      "sha256": "df4f89c58de0eff742ab7d1ae58a02b703ebf64457c9d832b8f0a3211aae6e2a",
       "headerProfile": 1
     },
     {
       "path": "guides/do-3d-tours-help-sell-faster/index.html",
       "bytes": 22198,
-      "sha256": "7bbca5da13929ed8691884b4dd8095c89c9fcf70899064ee71f20acbb8444229",
+      "sha256": "0a3e03bcadd991b0eb641ec5bc86d687ecb7449ef56c818e30c0018c90a29436",
       "headerProfile": 1
     },
     {
@@ -642,31 +642,31 @@
     {
       "path": "guides/iphone-lidar-vs-matterport/index.html",
       "bytes": 20499,
-      "sha256": "0bb7db4f12a1778dc715dc41fde53f626f5132836bb0429202464ace495410d0",
+      "sha256": "3281227ec14a7efe7cbfb544393c4f89c539f5c4007ae1f5986294175135d7b4",
       "headerProfile": 1
     },
     {
       "path": "guides/privacy-3d-home-tour/index.html",
       "bytes": 22572,
-      "sha256": "f6873356d9ae43e4eb1e1cd5871f55b196d5262c20fbfc20be2cdf567b7b4e47",
+      "sha256": "84e2b59483f3e7f28256b03b557d89e61da5be3cfa0ac06a17a04dfe59b719e4",
       "headerProfile": 1
     },
     {
       "path": "guides/rental-virtual-inspections-australia/index.html",
       "bytes": 16204,
-      "sha256": "12a5c22e15174239d5a248c3f882b85881157666294b98942cebb645eafed6c5",
+      "sha256": "51788c80eeb742cb6fddb9c30472c5fbc0da4acf81af330a9f44bf53a776ed48",
       "headerProfile": 1
     },
     {
       "path": "guides/what-is-a-3d-walkthrough/index.html",
       "bytes": 18644,
-      "sha256": "c141b893348fa974cd6eb2c18ea99dfa10a93d1f208b8a89e526b6db8f376d90",
+      "sha256": "a21a8677570e43b1208819ea3939b287156d841985d783dbacc2a37118753f2f",
       "headerProfile": 1
     },
     {
       "path": "handoff/index.html",
       "bytes": 8759,
-      "sha256": "490b194a04cf127c70ccf4d32dfd4c89b462ba4b8089e7ba6fded368bb15468e",
+      "sha256": "667825900369c97694907fa0f6fce63773d6a7218569b18c8e53effc2fa34184",
       "headerProfile": 1
     },
     {
@@ -876,7 +876,7 @@
     {
       "path": "hero.js",
       "bytes": 7844,
-      "sha256": "c5f9591eee4708a6e29c694dfdc73b3e0d0c1a428d33ef90e7464272a431825e",
+      "sha256": "394442a54db23471ced5ccbdb7f5cb45b581e57b8ba21c1c2f3b8887ab4a108c",
       "headerProfile": 4
     },
     {
@@ -888,7 +888,7 @@
     {
       "path": "index.html",
       "bytes": 25808,
-      "sha256": "df25b15741f8b1c476d7f504726a2676494c19a92c7c362cca448d2e7242ede8",
+      "sha256": "7ed4097e447d7c80f9d8ca96964e2066682c77db50eca041ad6ab91e38fca8b8",
       "headerProfile": 1
     },
     {
@@ -900,7 +900,7 @@
     {
       "path": "join/index.html",
       "bytes": 4670,
-      "sha256": "cb8d28fa28d7cecada9b3aa67010363f0075414abedff06a99dd3f792848c33b",
+      "sha256": "9381cce8201182ad564dd9a5db0e46a548e9e9dd86ed663d0d27865f07f09e7c",
       "headerProfile": 1
     },
     {
@@ -1398,7 +1398,7 @@
     {
       "path": "offer/index.html",
       "bytes": 48481,
-      "sha256": "a7283e51d055451cf55cf40aa2c30008c9693420835702ab46ec0ae4f0c72b52",
+      "sha256": "13e7186e6c4023bd7bff701782ef8b1129608fb377bd3caff2916d1ff061caf9",
       "headerProfile": 1
     },
     {
@@ -1416,7 +1416,7 @@
     {
       "path": "open/capture/index.html",
       "bytes": 4519,
-      "sha256": "a92779164f41e1305fb882030b7720453d0f09a92e746fe94284f516e4cc1d59",
+      "sha256": "060724e266c0f38cd3b5bea77892b6fb4e87011faeabee39e516aa6af2479bf8",
       "headerProfile": 1
     },
     {
@@ -1434,13 +1434,13 @@
     {
       "path": "play/index.html",
       "bytes": 8867,
-      "sha256": "75e84841d9ac6611990a6ea2999d733c86304a7c491f741ac3c77a5f3cd83ec3",
+      "sha256": "71bbd5ce4b9369d74efb5c764ac6f882e8635381d3196ff44e8097c3c0b3eb58",
       "headerProfile": 1
     },
     {
       "path": "privacy/index.html",
       "bytes": 28314,
-      "sha256": "a1b6bc08c0cf8ffc7c94b3c8cedd429bf14a1b974222466d726a1c456eb3385e",
+      "sha256": "a80041482155b112e85d03b5eeddec360d6d1af0798a176958037067dd947230",
       "headerProfile": 1
     },
     {
@@ -2202,7 +2202,7 @@
     {
       "path": "see/index.html",
       "bytes": 33610,
-      "sha256": "7cf4cb84d40eda2519fb6cb25da0f03f5d4ab20673426dc5689363741e00ea1a",
+      "sha256": "d219f18f7626c56b15adb339ed5584ebc740a00787e85ee48ef2c91334750ec0",
       "headerProfile": 1
     },
     {
@@ -2214,13 +2214,13 @@
     {
       "path": "see/see.js",
       "bytes": 26767,
-      "sha256": "2398d43dd8e3abb72d5d864e3fa31d0f67d6a666d65ab4f26ec0da3cfc4417f7",
+      "sha256": "db139190f5ff8961f8cd6fef1703ea2f203166c31768809c2a1145b946db27e9",
       "headerProfile": 4
     },
     {
       "path": "showcase.css",
-      "bytes": 30801,
-      "sha256": "a7549e64b343c661e09a5b83e5d96cb521463755054f06672ec1a838584caeb6",
+      "bytes": 31760,
+      "sha256": "a4dae5ed75168cd1f97f6d46e7d81b8a29ac9102f877a09347ba186ab25998ea",
       "headerProfile": 3
     },
     {
@@ -2249,8 +2249,8 @@
     },
     {
       "path": "start/index.html",
-      "bytes": 23793,
-      "sha256": "81207bc992edc554d6ae58e5b021ca1766a6c86a1d770e09a54602c253def36b",
+      "bytes": 24373,
+      "sha256": "e29f1a6ed94e50224aa63367bab8102ec667cad3bd36e34d0494e062c430afb4",
       "headerProfile": 1
     },
     {
@@ -2304,13 +2304,13 @@
     {
       "path": "support/index.html",
       "bytes": 7043,
-      "sha256": "bb2205b4d189310b637f14be1b710de739c439c80578447d058affcfb0b95652",
+      "sha256": "3fbc9556a100f19382cb13bd0066e143f2e0100337303326fc692749ec78af6a",
       "headerProfile": 1
     },
     {
       "path": "terms/index.html",
       "bytes": 17908,
-      "sha256": "799fc5b8b83bd1b18a7bb13913e472a25f432fa6e5d06bd5fc3c8c523fe5a7fd",
+      "sha256": "ef4a2c10abde477b68b1e78e486f474ea23fe87375c17d8d6217c8ea4eac0a7d",
       "headerProfile": 1
     },
     {
@@ -2327,20 +2327,20 @@
     },
     {
       "path": "tour-player-v2.css",
-      "bytes": 33978,
-      "sha256": "6f8775ccaaffe23ed7b03ea8109dac9b06a01972308fe28316c4688370bb5bef",
+      "bytes": 34461,
+      "sha256": "fadfbf98289035689b6d199587eacc35400114bf50943faadecaafdecb81377c",
       "headerProfile": 3
     },
     {
       "path": "tour-player-v2.js",
-      "bytes": 173920,
-      "sha256": "6b1dda5d1986a9e80af52dd79c82dcdc5ac2fdb5f6428a8ed7d5c9f3a0bec06b",
+      "bytes": 174649,
+      "sha256": "3eabfc07a9faf2ccc3cd6de138cb22c7195c5498e90e82fec75df1e920510a69",
       "headerProfile": 4
     },
     {
       "path": "tour-player.js",
       "bytes": 29781,
-      "sha256": "78db1a77e284b3717eefc27119b8398dd33f285983c5192b710f475c94b5dce6",
+      "sha256": "658edf4855818040a0ec6146ce7544081a4f3d4ee313d1322b0215c1bdb7fcb2",
       "headerProfile": 4
     },
     {
@@ -2358,7 +2358,7 @@
     {
       "path": "tour/index.html",
       "bytes": 11166,
-      "sha256": "f82cdc5cbad7b2850a4e16ae5487ab457e5c2c6b38beefa543a47ce45f23e0de",
+      "sha256": "e7af62b8e5f0865dcc7e7cccc5eae41bf91cb508cd1d79a8ab103b22bcf70ca3",
       "headerProfile": 19
     },
     {
@@ -2448,7 +2448,7 @@
     {
       "path": "waitlist/index.html",
       "bytes": 11447,
-      "sha256": "fbe884efc23c3e4445aa721abd1ebd0729cb8ecaedfce9750f5706dad90b816a",
+      "sha256": "3ab797696aa27221b53ed47f198874736b80648440de1b6d26d575d4138dec08",
       "headerProfile": 1
     },
     {
@@ -2466,7 +2466,7 @@
     {
       "path": "website-guide/index.html",
       "bytes": 15149,
-      "sha256": "8abcb6065da6ae85ab47cd3e4c4104f16d88bd1d3ceb4f05b386453476cfa200",
+      "sha256": "113a081e0628bc49f11cc26d265f1c42bafe2ed9e15ea624a15afa5a1b539cf9",
       "headerProfile": 1
     }
   ],

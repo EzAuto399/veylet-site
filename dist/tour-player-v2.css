@@ -73,7 +73,9 @@
 .v2-poster { opacity: 0; transition: opacity 180ms var(--v2-ease-out); }
 .v2[data-poster="shown"] .v2-poster { opacity: 1; }
 .v2[data-state="ready"] .v2-preview,
-.v2[data-state="ready"] .v2-poster {
+.v2[data-state="ready"] .v2-poster,
+.v2[data-pano="pano"] .v2-preview,
+.v2[data-pano="pano"] .v2-poster {
   opacity: 0;
   transition: opacity 200ms var(--v2-ease-out);
 }
@@ -122,7 +124,9 @@
   font-variant-numeric: tabular-nums;
   transition: transform 140ms var(--v2-ease-out), background-color 160ms var(--v2-ease-out), border-color 160ms var(--v2-ease-out), color 160ms var(--v2-ease-out);
 }
-.v2-hotspot:hover span { background: rgba(198, 220, 201, 0.55); color: var(--v2-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .v2-hotspot:hover span { background: rgba(198, 220, 201, 0.55); color: var(--v2-ink); }
+}
 .v2-hotspot:active span { transform: scale(0.95); }
 
 /* Where you are: quiet single-line architectural badge. */
@@ -193,10 +197,12 @@
   font-weight: 500;
   transition: transform 140ms var(--v2-ease-out), background-color 160ms var(--v2-ease-out), border-color 160ms var(--v2-ease-out);
 }
-.v2-primary:hover { background: #d7e8da; }
+@media (hover: hover) and (pointer: fine) {
+  .v2-primary:hover { background: #d7e8da; }
+  .v2-icon:hover,
+  .v2-stops-toggle:hover { background: rgba(16, 35, 29, 0.94); }
+}
 .v2-next { flex-direction: row-reverse; }
-.v2-icon:hover,
-.v2-stops-toggle:hover { background: rgba(16, 35, 29, 0.94); }
 .v2-icon:active,
 .v2-stops-toggle:active,
 .v2-primary:active,
@@ -236,8 +242,10 @@
   border-radius: 7px;
   background: transparent;
 }
-:is(.v2-moves, .v2-tools) :is(.v2-icon, .v2-stops-toggle):hover {
-  background: rgba(244, 241, 233, 0.09);
+@media (hover: hover) and (pointer: fine) {
+  :is(.v2-moves, .v2-tools) :is(.v2-icon, .v2-stops-toggle):hover {
+    background: rgba(244, 241, 233, 0.09);
+  }
 }
 :is(.v2-moves, .v2-tools) :is(.v2-icon, .v2-stops-toggle):is([aria-pressed="true"], [aria-expanded="true"]) {
   background: rgba(198, 220, 201, 0.16);
@@ -406,7 +414,9 @@
   line-height: 1.2;
   transition: transform 140ms var(--v2-ease-out), background-color 160ms var(--v2-ease-out), color 160ms var(--v2-ease-out), border-color 160ms var(--v2-ease-out);
 }
-.v2-map-mode:hover { color: var(--v2-paper); }
+@media (hover: hover) and (pointer: fine) {
+  .v2-map-mode:hover { color: var(--v2-paper); }
+}
 .v2-map-mode[aria-pressed="true"] {
   background: transparent;
   border-bottom: 1.5px solid var(--v2-sage);
@@ -486,7 +496,9 @@
   stroke: currentColor;
   stroke-width: 1.8;
 }
-.v2-fp-expand:hover { border-color: var(--v2-sage); background: rgba(16, 35, 29, 0.94); }
+@media (hover: hover) and (pointer: fine) {
+  .v2-fp-expand:hover { border-color: var(--v2-sage); background: rgba(16, 35, 29, 0.94); }
+}
 .v2-fp-expand:active,
 .v2-fp-close:active { transform: scale(0.97); }
 .v2-fp-lightbox {
@@ -496,6 +508,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
+  overscroll-behavior: contain;
   background: rgba(16, 35, 29, 0.86);
   opacity: 1;
   transition: opacity 180ms var(--v2-ease-out);
@@ -543,7 +556,9 @@
   font-weight: 500;
   transition: transform 140ms var(--v2-ease-out), border-color 160ms var(--v2-ease-out);
 }
-.v2-fp-close:hover { border-color: var(--v2-sage); }
+@media (hover: hover) and (pointer: fine) {
+  .v2-fp-close:hover { border-color: var(--v2-sage); }
+}
 .v2-fp-lightbox-canvas {
   position: relative;
   width: fit-content;
@@ -583,6 +598,7 @@
   max-height: max(calc(100% - 136px), min(calc(100% - 80px), 220px));
   max-height: min(max(calc(100% - 136px), min(calc(100% - 80px), 220px)), calc(100% - var(--v2-bar, 44px) - 32px));
   overflow: auto;
+  overscroll-behavior: contain;
   scroll-padding-top: 56px;
   padding: 8px 16px 16px;
   border: 1px solid var(--v2-edge);
@@ -1023,9 +1039,11 @@
   }
 }
 .v2-view-bar[hidden] { display: none; }
-.v2-room-pill:hover {
-  background: rgba(16, 35, 29, 0.94);
-  border-color: rgba(198, 220, 201, 0.65);
+@media (hover: hover) and (pointer: fine) {
+  .v2-room-pill:hover {
+    background: rgba(16, 35, 29, 0.94);
+    border-color: rgba(198, 220, 201, 0.65);
+  }
 }
 .v2-room-pill[data-visited="true"] {
   border-color: rgba(198, 220, 201, 0.55);
