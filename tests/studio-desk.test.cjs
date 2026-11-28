@@ -323,6 +323,9 @@ async function load(options = {}) {
       if (name === 'studio_capture_queue') return { data: (options.queue || []).map(row => ({ ...row })) };
       if (name === 'studio_capture_sla') return { data: (options.sla || []).map(row => ({ ...row })) };
       if (name === 'studio_express_queue') return { data: (options.express || []).map(row => ({ ...row })) };
+      if (name === 'studio_funnel_summary') return options.funnel === undefined
+        ? { error: { code: 'PGRST202', message: 'Could not find the function public.studio_funnel_summary' } }
+        : { data: options.funnel };
       if (name === 'studio_list_accounts') return { data: rows.map(row => ({ ...row })) };
       if (name === 'studio_set_plan') {
         const row = rows.find(item => item.workspace_id === args.p_workspace_id);
@@ -2522,4 +2525,56 @@ test('a refused or unconfirmed admission keeps the reason and never shows the se
     assert.equal(fieldsOf(form).admit_reason.value, 'Asked by email.');
     assert.equal(submitOf(form).disabled, false);
   }
+});
+
+test('Funnel (last 14 days) renders public funnel, milestones, and campaign sources, and degrades cleanly when missing or failing', async () => {
+  assert.match(markup, /<section class="studio-funnel" id="studio-funnel" aria-labelledby="studio-funnel-title">/);
+  assert.match(markup, /<h2 class="dash-heading" id="studio-funnel-title">Funnel \(last 14 days\)<\/h2>/);
+  assert.ok(markup.indexOf('id="studio-home"') < markup.indexOf('id="studio-funnel"'));
+
+  const missing = await load();
+  assert.equal(missing.ids['studio-funnel-summary'].textContent, 'Funnel summary is not available on this server yet.');
+  assert.match(missing.ids['studio-funnel-body'].text(), /Funnel events are not recorded on this server yet\./);
+  assert.deepEqual(missing.calls.filter(([name]) => name === 'studio_funnel_summary').map(([, args]) => ({ ...args })), [{ p_days: 14 }]);
+
+  const sampleFunnel = {
+    days: 14,
+    events: {
+      landing_view: { total: 51, unique_sessions: 42 },
+      landing_view_see: { total: 28, unique_sessions: 25 },
+      sample_tour_open: { total: 15, unique_sessions: 14 },
+      cta_click_app_store: { total: 9, unique_sessions: 8 },
+      cta_click_all: { total: 14, unique_sessions: 12 },
+    },
+    by_source: [
+      { utm_source: 'facebook', utm_campaign: 'launch_au', click_kind: 'meta', total: 30, unique_sessions: 20, landing_views: 20, sample_tour_opens: 7, app_store_clicks: 3 },
+      { utm_source: null, utm_campaign: null, click_kind: null, total: 21, unique_sessions: 18, landing_views: 18, sample_tour_opens: 7, app_store_clicks: 5 },
+    ],
+    downstream: { workspaces_created: 4, trials_started: 3, captures_uploaded: 2, tours_live: 1 },
+  };
+  const h = await load({ funnel: sampleFunnel });
+  assert.equal(h.ids['studio-funnel-summary'].textContent, '42 landing sessions · 14 sample opens · 8 App Store clicks · 3 free months started');
+  const bodyText = h.ids['studio-funnel-body'].text();
+  for (const part of ['42 sessions · 51 views', '25 sessions · 28 views', '14 sessions · 15 opens', '8 sessions · 9 clicks',
+    'Workspaces created', 'Free months started', 'Captures uploaded', 'Walkthroughs live', 'facebook', 'launch_au', '(direct / none)']) {
+    assert.ok(bodyText.includes(part), part);
+  }
+
+  let attempt = 0;
+  const failing = await load({ rpc: { studio_funnel_summary: async () => ++attempt === 1 ? { error: { message: 'offline' } } : { data: sampleFunnel } } });
+  assert.equal(failing.ids['studio-funnel-summary'].textContent, 'Funnel summary is unavailable.');
+  assert.match(failing.ids['studio-funnel-body'].text(), /Funnel summary could not be loaded\. This is a failed request, not an empty window\./);
+  await failing.ids['studio-funnel-body'].all().find(el => el.textContent === 'Retry').fire('click');
+  await failing.settle();
+  assert.equal(attempt, 2);
+  assert.equal(failing.ids['studio-funnel-summary'].textContent, '42 landing sessions · 14 sample opens · 8 App Store clicks · 3 free months started');
+
+  // Non-members and signed-out visitors never call studio_funnel_summary, and sign-out clears it.
+  const outsider = await load({ funnel: sampleFunnel, rpc: { studio_is_member: async () => ({ data: false }) } });
+  assert.equal(outsider.calls.some(([name]) => name === 'studio_funnel_summary'), false);
+  const signedOut = await load({ signedOut: true, funnel: sampleFunnel });
+  assert.equal(signedOut.calls.some(([name]) => name === 'studio_funnel_summary'), false);
+  h.client.auth.callback('SIGNED_OUT', null);
+  assert.equal(h.ids['studio-funnel-summary'].textContent, '');
+  assert.equal(h.ids['studio-funnel-body'].children.length, 0);
 });

@@ -1,15 +1,28 @@
 /*
- * First touch: a visit from a campaign link keeps that link's utm labels, whether the click came from
- * Meta or Google, and the landing page in this tab's session storage, for a later waitlist sign-up
- * (/waitlist/waitlist.js). No cookie, no network; fbclid/gclid values are never kept. First link wins.
+ * First touch & cookieless funnel telemetry: keeps the first campaign link's utm labels, click source
+ * ('meta' or 'google', never raw fbclid/gclid), and landing path in sessionStorage, plus a random
+ * 32-hex session key (veylet.funnelSession) for first-party funnel events (landing_view,
+ * sample_tour_open, cta_click). No cookies, no localStorage, no PII.
  */
 (function () {
   'use strict';
   var KEY = 'veylet.firstTouch';
+  var SESSION_KEY = 'veylet.funnelSession';
   var LABELS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+  var STAGES = ['landing_view', 'sample_tour_open', 'cta_click'];
+  var LANDING_VIEW_PAGES = ['/', '/see', '/offer', '/start', '/waitlist', '/request'];
   var LABEL = /^[A-Za-z0-9._~+:-]{1,100}$/;
   var LANDING = /^\/(?!\/)[A-Za-z0-9\/_.-]{0,199}$/;
+  var PAGE = /^\/[a-z0-9\/_-]{0,120}$/;
+  var HEX32 = /^[0-9a-f]{32}$/;
+  var DEFAULT_SUPABASE = {
+    url: 'https://ntupgokxauegrnnvacqt.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50dXBnb2t4YXVlZ3JubnZhY3F0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1Mjk3MzUsImV4cCI6MjEwNTEwNTczNX0.ymMAg0162Sn8J0rhrfho7q5dZ5KjIlq5SmttLYf-Skg',
+  };
+  var fallbackSession = '';
+
   function keep(pattern, value) { return typeof value === 'string' && pattern.test(value) ? value : ''; }
+  function orNull(value) { return value ? value : null; }
 
   /** Only the allowed shapes survive, whatever was stored or typed into a link. */
   function clean(raw) {
@@ -19,6 +32,7 @@
     touch.landing = keep(LANDING, raw.landing);
     return touch;
   }
+
   /** The clean campaign labels of a query string, or null when none survive. */
   function fromSearch(search, landing) {
     var query = {};
@@ -36,6 +50,7 @@
     // Only a surviving label or click source makes a touch; a landing path alone never does.
     return touch.click || LABELS.some(function (name) { return touch[name]; }) ? touch : null;
   }
+
   /** The stored first touch of this visit, or null. */
   function read(win) {
     try {
@@ -43,6 +58,7 @@
       return stored && typeof stored === 'object' ? clean(stored) : null;
     } catch (unavailable) { return null; }
   }
+
   /** Keeps this page's campaign labels unless the visit already has a first touch. */
   function capture(win) {
     try {
@@ -52,8 +68,122 @@
       return touch;
     } catch (unavailable) { return null; }
   }
+
+  function randomHex32(win) {
+    var bytes = [];
+    var i;
+    try {
+      if (win && win.crypto && typeof win.crypto.getRandomValues === 'function') {
+        var buf = new Uint8Array(16);
+        win.crypto.getRandomValues(buf);
+        for (i = 0; i < 16; i += 1) bytes.push(('0' + buf[i].toString(16)).slice(-2));
+        return bytes.join('');
+      }
+    } catch (unavailable) { /* fall back below */ }
+    for (i = 0; i < 16; i += 1) bytes.push(('0' + Math.floor(Math.random() * 256).toString(16)).slice(-2));
+    return bytes.join('');
+  }
+
+  function sessionId(win) {
+    try {
+      var existing = win.sessionStorage.getItem(SESSION_KEY);
+      if (typeof existing === 'string' && HEX32.test(existing)) return existing;
+      var created = randomHex32(win);
+      win.sessionStorage.setItem(SESSION_KEY, created);
+      var checked = win.sessionStorage.getItem(SESSION_KEY);
+      return typeof checked === 'string' && HEX32.test(checked) ? checked : created;
+    } catch (unavailable) {
+      if (!fallbackSession) fallbackSession = randomHex32(win);
+      return fallbackSession;
+    }
+  }
+
+  function normalizePage(pathname) {
+    var path = String(pathname || '/').split('?')[0].split('#')[0].trim().toLowerCase();
+    if (!path || path === '/index.html') return '/';
+    if (path.slice(-11) === '/index.html') path = path.slice(0, -11) || '/';
+    if (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
+    return PAGE.test(path) ? path : '';
+  }
+
+  function surfaceAllowed(win) {
+    try {
+      if (win.top !== undefined && win.self !== undefined && win.top !== win.self) return false;
+      if (win.navigator && /VeyletCapture|PropertyCapture/i.test(win.navigator.userAgent || '')) return false;
+      return true;
+    } catch (blocked) { return false; }
+  }
+
+  function supabaseConfig(win) {
+    var cfg = win && win.VEYLET_SUPABASE;
+    if (cfg && typeof cfg.url === 'string' && cfg.url && typeof cfg.anonKey === 'string' && cfg.anonKey) return cfg;
+    return DEFAULT_SUPABASE;
+  }
+
+  /** Sends a cookieless first-party funnel event without blocking navigation. */
+  function record(win, stage, extra) {
+    try {
+      if (!win || !surfaceAllowed(win) || STAGES.indexOf(stage) === -1 || typeof win.fetch !== 'function') return false;
+      var page = normalizePage(win.location && win.location.pathname);
+      if (!page) return false;
+      var key = sessionId(win);
+      if (!HEX32.test(key)) return false;
+      var info = extra && typeof extra === 'object' ? extra : {};
+      var touch = read(win) || fromSearch(win.location && win.location.search, page) || clean({});
+      var click = touch.click || (info.click_kind === 'meta' || info.click_kind === 'google' ? info.click_kind
+        : info.p_click_kind === 'meta' || info.p_click_kind === 'google' ? info.p_click_kind : '');
+      var cfg = supabaseConfig(win);
+      var payload = {
+        p_session_key: key,
+        p_stage: stage,
+        p_page: page,
+        p_destination: orNull(keep(LABEL, info.destination != null ? info.destination : info.p_destination)),
+        p_placement: orNull(keep(LABEL, info.placement != null ? info.placement : info.p_placement)),
+        p_utm_source: orNull(touch.utm_source || keep(LABEL, info.utm_source != null ? info.utm_source : info.p_utm_source)),
+        p_utm_medium: orNull(touch.utm_medium || keep(LABEL, info.utm_medium != null ? info.utm_medium : info.p_utm_medium)),
+        p_utm_campaign: orNull(touch.utm_campaign || keep(LABEL, info.utm_campaign != null ? info.utm_campaign : info.p_utm_campaign)),
+        p_utm_content: orNull(touch.utm_content || keep(LABEL, info.utm_content != null ? info.utm_content : info.p_utm_content)),
+        p_click_kind: orNull(click),
+      };
+      var pending = win.fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/rpc/record_funnel_event', {
+        method: 'POST',
+        headers: {
+          apikey: cfg.anonKey,
+          Authorization: 'Bearer ' + cfg.anonKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        keepalive: true,
+      });
+      if (pending && typeof pending.catch === 'function') pending.catch(function () {});
+      return true;
+    } catch (ignored) { return false; }
+  }
+
+  function bindCtaClicks(win) {
+    try {
+      var doc = win && win.document;
+      if (!doc || typeof doc.addEventListener !== 'function') return;
+      doc.addEventListener('click', function (event) {
+        var target = event && event.target;
+        var link = target && typeof target.closest === 'function' ? target.closest('a[data-analytics-cta]') : null;
+        if (!link) return;
+        record(win, 'cta_click', {
+          destination: link.getAttribute('data-analytics-cta') || '',
+          placement: link.getAttribute('data-analytics-placement') || '',
+        });
+      });
+    } catch (ignored) { /* never block page clicks */ }
+  }
+
   if (typeof window !== 'undefined') {
-    window.VeyletFirstTouch = { KEY: KEY, read: read, capture: capture };
+    window.VeyletFirstTouch = { KEY: KEY, SESSION_KEY: SESSION_KEY, read: read, capture: capture, record: record };
     capture(window);
+    if (LANDING_VIEW_PAGES.indexOf(normalizePage(window.location && window.location.pathname)) !== -1) {
+      record(window, 'landing_view');
+    }
+    bindCtaClicks(window);
   }
 })();

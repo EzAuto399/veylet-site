@@ -2161,6 +2161,125 @@
     });
   }
 
+  /* ---- Funnel (last 14 days) ----------------------------------------------
+   * Cookieless first-party counts across public pages and studio milestones
+   * from studio_funnel_summary(14). Read-only; falls back cleanly when the
+   * RPC is not deployed on an older backend.
+   */
+  const funnelSummaryEl = document.getElementById('studio-funnel-summary');
+  const funnelBody = document.getElementById('studio-funnel-body');
+  const FUNNEL_DAYS = 14;
+  let funnelVersion = 0;
+
+  function funnelShow(busy, ...parts) {
+    if (!funnelBody) return;
+    funnelBody.setAttribute('aria-busy', busy ? 'true' : 'false');
+    funnelBody.replaceChildren(...parts);
+  }
+  function funnelStageText(entry, totalLabel) {
+    if (!entry || typeof entry !== 'object') return DASH;
+    const unique = countText(entry.unique_sessions);
+    const total = countText(entry.total);
+    if (unique === DASH && total === DASH) return DASH;
+    return unique + ' sessions · ' + total + ' ' + totalLabel;
+  }
+  function funnelCard(title, rows) {
+    const card = element('section', 'studio-funnel-card');
+    card.append(element('h3', undefined, title));
+    const dl = element('dl', 'leaving-list plan-list');
+    for (const [label, value] of rows) deletionTerm(dl, label, value, true);
+    card.append(dl);
+    return card;
+  }
+  function funnelSourceTable(sources) {
+    if (!sources.length) {
+      return element('p', 'contact-note', 'No attributed campaign events in the last ' + FUNNEL_DAYS + ' days.');
+    }
+    const wrap = element('div', 'studio-funnel-table-wrap');
+    const table = element('table', 'studio-table studio-funnel-table');
+    table.append(element('caption', undefined, 'Breakdown by utm_source, utm_campaign and click source in the last ' + FUNNEL_DAYS + ' days.'));
+    const thead = element('thead');
+    const headRow = element('tr');
+    for (const heading of ['Source', 'Campaign', 'Click', 'Sessions', 'Landing views', 'Sample opens', 'App Store clicks']) {
+      const th = element('th', undefined, heading);
+      th.setAttribute('scope', 'col');
+      headRow.append(th);
+    }
+    thead.append(headRow);
+    const tbody = element('tbody');
+    for (const row of sources) {
+      if (!row || typeof row !== 'object') continue;
+      const tr = element('tr', 'studio-row');
+      const sourceCell = element('th');
+      sourceCell.setAttribute('scope', 'row');
+      sourceCell.textContent = row.utm_source || '(direct / none)';
+      tr.append(sourceCell);
+      cell(tr, 'Campaign').textContent = row.utm_campaign || DASH;
+      cell(tr, 'Click').textContent = row.click_kind || DASH;
+      cell(tr, 'Sessions', 'studio-figure').textContent = countText(row.unique_sessions);
+      cell(tr, 'Landing views', 'studio-figure').textContent = countText(row.landing_views);
+      cell(tr, 'Sample opens', 'studio-figure').textContent = countText(row.sample_tour_opens);
+      cell(tr, 'App Store clicks', 'studio-figure').textContent = countText(row.app_store_clicks);
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    wrap.append(table);
+    return wrap;
+  }
+  async function loadFunnel() {
+    if (!funnelBody) return;
+    const version = ++funnelVersion;
+    if (funnelSummaryEl) funnelSummaryEl.textContent = 'Reading the last ' + FUNNEL_DAYS + ' days…';
+    funnelShow(true, element('p', 'contact-note', 'Reading funnel summary…'));
+    const reply = await settled(client.rpc('studio_funnel_summary', { p_days: FUNNEL_DAYS }));
+    if (version !== funnelVersion) return;
+    if (missingFunction(reply)) {
+      if (funnelSummaryEl) funnelSummaryEl.textContent = 'Funnel summary is not available on this server yet.';
+      funnelShow(false, element('p', 'contact-note', 'Funnel events are not recorded on this server yet.'));
+      return;
+    }
+    const raw = failed(reply) ? null : reply.value?.data;
+    const answer = Array.isArray(raw) ? (raw.length === 1 ? raw[0] : null) : raw;
+    if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
+      if (funnelSummaryEl) funnelSummaryEl.textContent = 'Funnel summary is unavailable.';
+      const note = element('p', 'contact-note', 'Funnel summary could not be loaded. This is a failed request, not an empty window. ');
+      const retry = element('button', 'tour-action', 'Retry');
+      retry.type = 'button';
+      retry.addEventListener('click', () => { void loadFunnel(); });
+      note.append(retry);
+      funnelShow(false, note);
+      return;
+    }
+    const events = answer.events && typeof answer.events === 'object' ? answer.events : {};
+    const downstream = answer.downstream && typeof answer.downstream === 'object' ? answer.downstream : {};
+    const sources = Array.isArray(answer.by_source) ? answer.by_source : [];
+    if (funnelSummaryEl) {
+      funnelSummaryEl.textContent =
+        countText(events.landing_view?.unique_sessions) + ' landing sessions · ' +
+        countText(events.sample_tour_open?.unique_sessions) + ' sample opens · ' +
+        countText(events.cta_click_app_store?.unique_sessions) + ' App Store clicks · ' +
+        countText(downstream.trials_started) + ' free months started';
+    }
+    const grid = element('div', 'studio-funnel-grid');
+    grid.append(
+      funnelCard('Public funnel', [
+        ['Landing views', funnelStageText(events.landing_view, 'views')],
+        ['See a result (/see)', funnelStageText(events.landing_view_see, 'views')],
+        ['3D sample opened', funnelStageText(events.sample_tour_open, 'opens')],
+        ['App Store clicks', funnelStageText(events.cta_click_app_store, 'clicks')],
+        ['All CTA clicks', funnelStageText(events.cta_click_all, 'clicks')],
+      ]),
+      funnelCard('Product milestones', [
+        ['Workspaces created', countText(downstream.workspaces_created)],
+        ['Free months started', countText(downstream.trials_started)],
+        ['Captures uploaded', countText(downstream.captures_uploaded)],
+        ['Walkthroughs live', countText(downstream.tours_live)],
+      ])
+    );
+    const sourceHead = element('h3', 'studio-funnel-subhead', 'By campaign & source');
+    funnelShow(false, grid, sourceHead, funnelSourceTable(sources));
+  }
+
   async function loadAccounts() {
     const version = ++listVersion;
     loading = true;
@@ -2173,6 +2292,7 @@
     void loadQueue();
     void loadSla();
     void loadHosted();
+    void loadFunnel();
     const reply = await settled(client.rpc('studio_list_accounts'));
     // A newer load owns the loading flag; leave its skeleton in place.
     if (version !== listVersion) return;
@@ -2275,6 +2395,9 @@
       correctionBody?.replaceChildren();
       homeVersion += 1;
       homeBody?.replaceChildren();
+      funnelVersion += 1;
+      if (funnelSummaryEl) funnelSummaryEl.textContent = '';
+      funnelShow(false);
       setSummary('');
       if (whoEl) whoEl.textContent = '';
       showGate('Sign in on your account page first.', { link: true, linkLabel: 'Go to the account page' });

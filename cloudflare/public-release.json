@@ -264,7 +264,7 @@
     {
       "path": "about/index.html",
       "bytes": 8679,
-      "sha256": "ebad394b3a6105e44c588eecff14a0f1f51520dcd4296f9ce6d42fb5da474465",
+      "sha256": "5ef0105b4edd1fb2aca903b5fb4a2f629d369a1fd186af07bb649d708359fec1",
       "headerProfile": 1
     },
     {
@@ -558,7 +558,7 @@
     {
       "path": "build-info.json",
       "bytes": 2790,
-      "sha256": "f40e013016d72147b8ff01d5de756cc4d7e290e1377b8954aa1e5a2081d4090c",
+      "sha256": "2e7d4092e290e651c3004b51f5203f9afd470ecb28d8af5e4011a8fda2c2574d",
       "headerProfile": 6
     },
     {
@@ -605,8 +605,8 @@
     },
     {
       "path": "first-touch.js",
-      "bytes": 2855,
-      "sha256": "2a2b56b660ab0f8fea0a023e90143e871a8f3e418277a05bc3ecddcf5d55ab45",
+      "bytes": 8777,
+      "sha256": "b949ddbd72e1a7f46de706d8ee3501bb9111b3da11022638cd4263fb63dc55f9",
       "headerProfile": 4
     },
     {
@@ -618,19 +618,19 @@
     {
       "path": "guides/3d-tour-cost-australia/index.html",
       "bytes": 26617,
-      "sha256": "1fee57a15c957dc8b5467998eb172d703030b61b7deec75a5ae6c5c309f1c9a1",
+      "sha256": "dcc408632cb3a759a86c0f91a3ec2c1c5132a877f7ad1aadb2fdb370f3224140",
       "headerProfile": 1
     },
     {
       "path": "guides/3d-tours-realestate-com-au-domain/index.html",
       "bytes": 25345,
-      "sha256": "655d59d8b1e6e1a84017f8c6c11d8fca05719a99697cf0d726fc38068512a9f0",
+      "sha256": "46a9a24d06ee4f0f31ea69f19387c76ad9d65ab71ed6d475246661586b01bd12",
       "headerProfile": 1
     },
     {
       "path": "guides/do-3d-tours-help-sell-faster/index.html",
       "bytes": 22198,
-      "sha256": "9a29d3877e40afe4afb362d5d2d8a2cf6db7d4d2f225a0307999027a3357de93",
+      "sha256": "7bbca5da13929ed8691884b4dd8095c89c9fcf70899064ee71f20acbb8444229",
       "headerProfile": 1
     },
     {
@@ -642,25 +642,25 @@
     {
       "path": "guides/iphone-lidar-vs-matterport/index.html",
       "bytes": 20499,
-      "sha256": "c73846e3684660bd3d86c4e0bf5112bf6cdbedf1e00ffc9f28ee2d4c947da907",
+      "sha256": "0bb7db4f12a1778dc715dc41fde53f626f5132836bb0429202464ace495410d0",
       "headerProfile": 1
     },
     {
       "path": "guides/privacy-3d-home-tour/index.html",
       "bytes": 22572,
-      "sha256": "6ce6482f19e813cc62f07ef476c03fbf37ef9db83c39805db4145580325f5856",
+      "sha256": "f6873356d9ae43e4eb1e1cd5871f55b196d5262c20fbfc20be2cdf567b7b4e47",
       "headerProfile": 1
     },
     {
       "path": "guides/rental-virtual-inspections-australia/index.html",
       "bytes": 16204,
-      "sha256": "5110b7f276ff425c1a621c48e9fbf62275b31655cd8a8503c9c19651955c9664",
+      "sha256": "12a5c22e15174239d5a248c3f882b85881157666294b98942cebb645eafed6c5",
       "headerProfile": 1
     },
     {
       "path": "guides/what-is-a-3d-walkthrough/index.html",
       "bytes": 18644,
-      "sha256": "a1fd173e45e8e398aba268ed8a5a49652fd5465a4cfa82aaac60614015249883",
+      "sha256": "c141b893348fa974cd6eb2c18ea99dfa10a93d1f208b8a89e526b6db8f376d90",
       "headerProfile": 1
     },
     {
@@ -888,7 +888,7 @@
     {
       "path": "index.html",
       "bytes": 25808,
-      "sha256": "62f79c0855abcbecbb8f46cd3084fcac8c5b64f71011e16cd5cfff92c0d7f407",
+      "sha256": "df25b15741f8b1c476d7f504726a2676494c19a92c7c362cca448d2e7242ede8",
       "headerProfile": 1
     },
     {
@@ -900,7 +900,7 @@
     {
       "path": "join/index.html",
       "bytes": 4670,
-      "sha256": "527a23a97c81edbdde18df9fb36565ca486cf8ddb35d2db83f0d7083b39589cd",
+      "sha256": "cb8d28fa28d7cecada9b3aa67010363f0075414abedff06a99dd3f792848c33b",
       "headerProfile": 1
     },
     {
@@ -1397,8 +1397,8 @@
     },
     {
       "path": "offer/index.html",
-      "bytes": 48479,
-      "sha256": "25762b3395e1377f397a20ffecbe6d5f84e4eb0ee6077c38d2ef8988d57ab8f6",
+      "bytes": 48481,
+      "sha256": "a7283e51d055451cf55cf40aa2c30008c9693420835702ab46ec0ae4f0c72b52",
       "headerProfile": 1
     },
     {
@@ -1416,7 +1416,7 @@
     {
       "path": "open/capture/index.html",
       "bytes": 4519,
-      "sha256": "01ecc2ec4956f1aeb4bee8b5dca8a309b65e639301695e05af08aa3985e26cf2",
+      "sha256": "a92779164f41e1305fb882030b7720453d0f09a92e746fe94284f516e4cc1d59",
       "headerProfile": 1
     },
     {
@@ -1439,8 +1439,8 @@
     },
     {
       "path": "privacy/index.html",
-      "bytes": 28245,
-      "sha256": "f94ab58e865bbca45722d3a969f74b816308c6ace0ec930a8bd3c074a5b8d71e",
+      "bytes": 28314,
+      "sha256": "a1b6bc08c0cf8ffc7c94b3c8cedd429bf14a1b974222466d726a1c456eb3385e",
       "headerProfile": 1
     },
     {
@@ -2202,7 +2202,7 @@
     {
       "path": "see/index.html",
       "bytes": 33610,
-      "sha256": "e4825e5c164929ab68e05ff42072bf84f110ed5d7fb6d169158b13a24e8e1e73",
+      "sha256": "7cf4cb84d40eda2519fb6cb25da0f03f5d4ab20673426dc5689363741e00ea1a",
       "headerProfile": 1
     },
     {
@@ -2213,8 +2213,8 @@
     },
     {
       "path": "see/see.js",
-      "bytes": 26498,
-      "sha256": "79b555c78bfac67bfa5f076dbae666387b52aec5823e958252ca98b9c7cc9135",
+      "bytes": 26767,
+      "sha256": "2398d43dd8e3abb72d5d864e3fa31d0f67d6a666d65ab4f26ec0da3cfc4417f7",
       "headerProfile": 4
     },
     {
@@ -2249,8 +2249,8 @@
     },
     {
       "path": "start/index.html",
-      "bytes": 23791,
-      "sha256": "cf686535970f6fa7ef1f3268931fd17f4b5fc7ffab89d9fa79ff992c49dccc92",
+      "bytes": 23793,
+      "sha256": "81207bc992edc554d6ae58e5b021ca1766a6c86a1d770e09a54602c253def36b",
       "headerProfile": 1
     },
     {
@@ -2273,20 +2273,20 @@
     },
     {
       "path": "studio.css",
-      "bytes": 22791,
-      "sha256": "ca744efed8e17a04a9dca369cf5c6b6b80543b8a4b21f8e5fa271d278bf1d81f",
+      "bytes": 24159,
+      "sha256": "aa9cef93269c823a3ad89ad6ac5b6c2c9d11440728d4fe7b32f2c92e7e0d1899",
       "headerProfile": 3
     },
     {
       "path": "studio.js",
-      "bytes": 134319,
-      "sha256": "1feaac80e3fe3a78306593a10eeea542d6b8475ced057bb181245f8108fd60ae",
+      "bytes": 140609,
+      "sha256": "88c899a181a30319ef750f5821779ba6b960ccb5ec3e5914e09aa8960422371f",
       "headerProfile": 4
     },
     {
       "path": "studio/index.html",
-      "bytes": 14161,
-      "sha256": "89f8e2f0eb837d658d194f2edd30fabb13a3a13b6d1b80229943fc4b4b618936",
+      "bytes": 14756,
+      "sha256": "644dfbd5258c2bb6bc89a669ca0e421c5b73cf50d2675d159f74ccacfbdccf21",
       "headerProfile": 18
     },
     {
@@ -2304,13 +2304,13 @@
     {
       "path": "support/index.html",
       "bytes": 7043,
-      "sha256": "b6e1f735772a3c286d1520ca5d11209f7ef8c0eab549404414fa3bb24573f04b",
+      "sha256": "bb2205b4d189310b637f14be1b710de739c439c80578447d058affcfb0b95652",
       "headerProfile": 1
     },
     {
       "path": "terms/index.html",
       "bytes": 17908,
-      "sha256": "9a083cdeadb95a263a541777c2bfd685eaab2e4bee52c91d858f51619109d2b4",
+      "sha256": "799fc5b8b83bd1b18a7bb13913e472a25f432fa6e5d06bd5fc3c8c523fe5a7fd",
       "headerProfile": 1
     },
     {
@@ -2448,7 +2448,7 @@
     {
       "path": "waitlist/index.html",
       "bytes": 11447,
-      "sha256": "331c111cbd3f9ae387357b83d83f200cae44508bcf7f05f595d415b9bb8bedf9",
+      "sha256": "fbe884efc23c3e4445aa721abd1ebd0729cb8ecaedfce9750f5706dad90b816a",
       "headerProfile": 1
     },
     {
@@ -2466,7 +2466,7 @@
     {
       "path": "website-guide/index.html",
       "bytes": 15149,
-      "sha256": "c81c37485f616726dd18398354f14b13b2636113ee09a44723c92f6d8c463b90",
+      "sha256": "8abcb6065da6ae85ab47cd3e4c4104f16d88bd1d3ceb4f05b386453476cfa200",
       "headerProfile": 1
     }
   ],

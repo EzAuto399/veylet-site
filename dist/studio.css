@@ -968,3 +968,69 @@ main.studio-page noscript p,
     flex-basis: 100%;
   }
 }
+
+/* Funnel (last 14 days): /minimalist-ui flat editorial ledger cards + table. */
+.studio-funnel {
+  margin: 40px 0 0;
+}
+.studio-funnel > .dash-heading {
+  margin: 0 0 10px;
+}
+.studio-funnel > .contact-note,
+.studio-funnel-body > p {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+.studio-funnel-body > p .tour-action {
+  margin-left: 8px;
+}
+.studio-funnel-grid {
+  display: grid;
+  gap: 18px;
+  margin: 0 0 24px;
+}
+.studio-funnel-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--ink);
+  border-radius: 6px;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.studio-funnel-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.studio-funnel-card .plan-list {
+  margin: 0;
+}
+.studio-funnel-card .leaving-list > div {
+  grid-template-columns: minmax(0, 16ch) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 8px 0;
+}
+.studio-funnel-card .leaving-list dt {
+  font-size: 13px;
+}
+.studio-funnel-card dd {
+  font-variant-numeric: tabular-nums;
+}
+.studio-funnel-subhead {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.studio-funnel-table-wrap {
+  overflow-x: auto;
+}
+@media (min-width: 900px) {
+  .studio-funnel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+  }
+}

@@ -145,6 +145,7 @@
     }));
     // Idle until a press; one start in flight at a time; a failed load returns to idle for Try again.
     let state = 'idle';
+    let recordedOpen = false;
     const poster = on => {
       if (on) playerBox.dataset.poster = ''; else delete playerBox.dataset.poster;
       delete playerBox.dataset.pressed;
@@ -161,6 +162,12 @@
     const begin = async () => {
       if (state !== 'idle') return;
       state = 'loading';
+      if (!recordedOpen) {
+        recordedOpen = true;
+        if (window.VeyletFirstTouch && typeof window.VeyletFirstTouch.record === 'function') {
+          window.VeyletFirstTouch.record(window, 'sample_tour_open');
+        }
+      }
       poster(false);
       start.dataset.state = 'loading';
       press.disabled = true;
