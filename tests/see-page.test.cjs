@@ -197,7 +197,7 @@ test('without JavaScript the page is complete; with it, nothing heavy loads befo
   // The player engine is not on the page; see.js fetches it only after the Explore press.
   assert.doesNotMatch(html, /tour-player|playcanvas/);
   assert.match(body, /<button class="button button-paper see-player-chip" type="button" aria-describedby="see-player-weight" data-explore\s*><svg class="see-drag-icon"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span data-explore-label>Drag to look around<\/span><\/button>/);
-  assert.equal(flat(element('data-player-weight', 'p')), 'Opens the 3D walkthrough · about 35 MB', 'the download size sits under the chip');
+  assert.equal(flat(element('data-player-weight', 'p')), 'Starts in seconds · streams as you look', 'the fast-start line sits under the chip');
   assert.ok(element('data-player-start', 'div').includes('data-player-weight'), 'the weight line is in the start block, under the chip');
   const mb = manifest.bytes.total / 1e6;
   assert.ok(mb > 30 && mb < 40, `the package is about 35 MB (${mb.toFixed(1)} MB)`);
@@ -411,7 +411,7 @@ test('the cue: a centred chip whose icon nudges only when motion is welcome; the
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.see-player-start:not\(\[data-state\]\) \.see-drag-icon \{\s*animation: see-nudge 2\.4s/);
   const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
   assert.match(reduced, /\.see-drag-icon \{\s*animation: none;/, 'reduced motion removes the nudge');
-  assert.equal(visible.split('35 MB').length - 1, 1, 'the download size appears once');
+  assert.equal(visible.split('Starts in seconds · streams as you look').length - 1, 1, 'the streaming note appears once');
   assert.equal(flat(element('data-see-frame="explore"', 'figure').match(/<span class="see-caption-line">[\s\S]*?<\/span>/)[0]), 'Drag to look around. Tap a numbered circle to move.');
   const icon = element('class="see-drag-icon"', 'svg');
   assert.doesNotMatch(icon, /fill="#|stroke="#/, 'the icon draws in currentColor');

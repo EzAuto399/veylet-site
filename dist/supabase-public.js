@@ -4,3 +4,5 @@ window.VEYLET_SUPABASE = {
 };
 // Payment and notification hooks (Apple, Square). Public URL only; no secret.
 window.VEYLET_HOOKS = { url: 'https://hooks.veylet.com' };
+// Apple App Store Connect numeric provider token (pt=) for campaign attribution (?pt=&ct=&mt=8).
+window.VEYLET_APP_STORE_PT = window.VEYLET_APP_STORE_PT || '';

@@ -21,7 +21,7 @@ window.VEYLET_STAGE = 'app';
     app: {
       label: 'Now on the App Store',
       cta: APP_STORE,
-      account: 'Download the app to start your free month with 30 rooms included. Already have an account? Sign in below.',
+      account: 'Download the app to start your free month with 30 rooms included. Already have an account? Sign in above.',
       accountLink: APP_STORE,
     },
   };

@@ -2171,35 +2171,20 @@ test('review in place: Preview, the tick and Approve and share are three numbere
   assert.deepEqual(h.calls.filter(([name]) => ['review_tour_versioned', 'enable_tour_share'].includes(name)).map(([name]) => name), ['review_tour_versioned', 'enable_tour_share'], 'still one press');
 });
 
-test('the Live card: Insights, Videos and stills and Manage sit behind one More; QR code and Website stay in the row', async () => {
+test('the Live card: QR code, Website, Insights and Manage stay in the row when Manage is the only MORE_KEYS entry', async () => {
   const h = await load({ tours: [readyTour({ share_token: TOKEN })], approved: true, hosting: [released()], share: async () => {} });
   const card = h.card('t1');
   const nav = card.all().find(el => el.className === 'tour-disclosures');
-  assert.deepEqual(nav.children.filter(el => !el.hidden).map(el => el.textContent), ['QR code', 'Website', 'More']);
+  assert.deepEqual(nav.children.filter(el => !el.hidden).map(el => el.textContent), ['QR code', 'Website', 'Insights', 'Manage']);
   const more = toggleOf(card, 'more');
   const group = card.all().find(el => el.className === 'tour-more-group');
-  assert.equal(more.tagName, 'BUTTON');
-  assert.equal(more.attributes['aria-expanded'], 'false');
-  assert.equal(more.attributes['aria-controls'], group.id);
-  assert.equal(group.hidden, true, 'closed at rest');
-  assert.ok(['insights', 'manage'].every(key => group.children.includes(toggleOf(card, key))), 'Insights and Manage are behind More');
-  await more.fire('click');
-  assert.equal(group.hidden, false);
-  assert.equal(more.attributes['aria-expanded'], 'true');
-  // Opening Manage keeps More open; closing More closes Manage too.
+  assert.equal(more.hidden, true, 'single MORE_KEYS item stays directly in row without More menu');
+  assert.equal(group.children.includes(toggleOf(card, 'manage')), false);
+  assert.equal(group.children.includes(toggleOf(card, 'insights')), false);
+  await toggleOf(card, 'insights').fire('click');
+  assert.equal(panelOf(card, 'insights').hidden, false);
   await toggleOf(card, 'manage').fire('click');
   assert.equal(panelOf(card, 'manage').hidden, false);
-  await more.fire('click');
-  assert.equal(group.hidden, true);
-  assert.equal(panelOf(card, 'manage').hidden, true);
-  // A panel behind More opened directly (a kept place after refresh) opens More with it.
-  await toggleOf(card, 'insights').fire('click');
-  assert.equal(group.hidden, false);
-  // A card with only Manage keeps it in the row, without More.
-  const approvedOnly = await load({ tours: [readyTour()], approved: true });
-  const quiet = approvedOnly.card('t1');
-  assert.equal(toggleOf(quiet, 'more').hidden, true);
-  assert.equal(quiet.all().find(el => el.className === 'tour-disclosures').children.includes(toggleOf(quiet, 'manage')), true);
 });
 
 test('a new recapture takes priority over a completed live walkthrough and clears when resolved', async () => {

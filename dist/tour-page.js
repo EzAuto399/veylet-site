@@ -236,7 +236,7 @@
     };
     const visit = link.complete ? page?.visitLink?.({ window, document, location, navigator, token, beacon }) : undefined;
     if (visit) {
-      visit.madeWith = { label: 'Made with Veylet', href: 'https://veylet.com' };
+      visit.madeWith = { label: 'Made with Veylet', href: 'https://veylet.com/see?utm_source=tour_watermark&utm_medium=referral' };
       visit.onEnd = shown => { if (shown) { endReached = true; syncEndCta(); } };
     }
 
@@ -324,6 +324,10 @@
           // no row for a dead or paused token, and its lookup never rejects.
           const sharePromise = resolveShare(client, token, 'Shared space');
           const contact = page?.lookupContact?.(client, token) ?? null;
+          const rest = page?.restClient?.(window.VEYLET_SUPABASE);
+          const enquiryOpts = rest ? { token, enquiryClient: rest, hooksUrl: window.VEYLET_HOOKS?.url || '', campaignMode: '' } : undefined;
+          const contextLookup = rest && page?.lookupHandoffContext ? page.lookupHandoffContext(rest, token) : null;
+          if (contextLookup) contextLookup.catch(() => {});
           let row, source;
           try {
             ({ row, source } = await sharePromise);
@@ -348,9 +352,6 @@
           // Truth line, Share, movement help and the agent card. The contact
           // lookup runs beside the walkthrough and never holds it up.
           // Optional Release 5 context enrichment (facts bar, agency brand, inline enquiry sheet) via REST.
-          const rest = page?.restClient?.(window.VEYLET_SUPABASE);
-          const enquiryOpts = rest ? { token, enquiryClient: rest, hooksUrl: window.VEYLET_HOOKS?.url || '', campaignMode: '' } : undefined;
-          const contextLookup = rest && page?.lookupHandoffContext ? page.lookupHandoffContext(rest, token) : null;
           let handoffContextApplied = false;
           let visitContactSent = false;
           let appliedBrand = null;

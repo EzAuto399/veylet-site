@@ -2386,3 +2386,122 @@ test('Stops map prevents overlapping room labels, interactive pitch clamps to [-
   assert.equal(gov.state.budget, 750_000, 'WebGPU phone steps up to 750K peakBudget for crisp LOD 0');
 });
 
+test('progressive pano_preview boots without scene, supports pre-boot drag, and caps pano WebGL textures at 3', async () => {
+  // 1. Pre-boot pano drag while 3DGS engine is still loading, plus LRU texture cap at 3
+  const slowManifest = manifest();
+  slowManifest.stops = slowManifest.stops.slice(0, 4).map((s, idx) => ({
+    ...s,
+    pano: { path: `panos/s${idx + 1}.webp`, width: 2048, height: 1024, yaw_offset_degrees: 0 },
+  }));
+  const glDeleted = [];
+  const glUniforms = [];
+  const glMock = {
+    VERTEX_SHADER: 1, FRAGMENT_SHADER: 2, COMPILE_STATUS: 3, LINK_STATUS: 4, ARRAY_BUFFER: 5, STATIC_DRAW: 6,
+    TEXTURE_2D: 7, TEXTURE_WRAP_S: 8, TEXTURE_WRAP_T: 9, REPEAT: 10, CLAMP_TO_EDGE: 11,
+    TEXTURE_MIN_FILTER: 12, TEXTURE_MAG_FILTER: 13, LINEAR: 14, RGBA: 15, UNSIGNED_BYTE: 16,
+    TEXTURE0: 17, FLOAT: 18, TRIANGLE_STRIP: 19, COLOR_BUFFER_BIT: 16384,
+    createShader: () => ({}), shaderSource() {}, compileShader() {}, getShaderParameter: () => true, deleteShader() {},
+    createProgram: () => ({}), attachShader() {}, linkProgram() {}, getProgramParameter: () => true, deleteProgram() {},
+    createBuffer: () => ({}), bindBuffer() {}, bufferData() {}, getAttribLocation: () => 0, getUniformLocation: () => ({}),
+    createTexture: () => ({ id: glDeleted.length + 1 }), bindTexture() {}, texParameteri() {}, texImage2D() {},
+    deleteTexture(tex) { glDeleted.push(tex); },
+    viewport() {}, clearColor() {}, clear() {}, useProgram() {}, enableVertexAttribArray() {}, vertexAttribPointer() {},
+    activeTexture() {}, uniform1i() {}, uniform3f() {}, uniform2f() {}, uniform1f(loc, val) { glUniforms.push(val); },
+    drawArrays() {}, deleteBuffer() {}, getExtension: () => null,
+  };
+  const timers = manualTimers();
+  const document = createDocument({
+    onImage: node => { setImmediate(() => node.dispatch('load')); },
+    onHeadAppend: node => { if (node.tagName === 'LINK') setImmediate(() => node.onload && node.onload()); },
+  });
+  const origCreate = document.createElement;
+  document.createElement = tag => {
+    const node = origCreate(tag);
+    if (tag === 'canvas') {
+      node.getContext = type => (node.className.includes('v2-pano') || type === 'webgl2' || type === 'webgl' ? glMock : null);
+    }
+    return node;
+  };
+  const window = { matchMedia: () => ({ matches: true }), screen: { width: 390, height: 844 }, devicePixelRatio: 2 };
+  const fetch = async url => url.endsWith('manifest.json')
+    ? { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify(slowManifest) }
+    : { ok: false, status: 404, headers: { get: () => null }, text: async () => '' };
+  vm.runInNewContext(read('tour-player-v2.js'), {
+    window, document, fetch, performance, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout, setImmediate,
+    URL, atob, AbortController, console,
+    location: { href: 'https://veylet.com/handoff', origin: 'https://veylet.com', reload() {} },
+    navigator: {}, localStorage: { getItem: () => null, setItem() {} },
+    ResizeObserver: class { observe() {} disconnect() {} },
+  });
+  const stage = document.createElement('div');
+  stage.clientWidth = 390; stage.clientHeight = 700; stage.hidden = true;
+  document.body.append(stage);
+  let releaseEngine;
+  const engineGate = new Promise(resolve => { releaseEngine = resolve; });
+  const pending = window.VeyletPlayerV2.start(stage, {
+    base: 'https://veylet.com/pkg/', env: phoneWebgl2, page: { href: 'https://veylet.com/handoff', origin: 'https://veylet.com' },
+    loadEngine: () => engineGate,
+  });
+  for (let i = 0; i < 12; i++) await tick();
+  const root = byClass(stage, 'v2');
+  const mainCanvas = byClass(stage, 'v2-canvas');
+  mainCanvas.clientWidth = 390; mainCanvas.clientHeight = 700;
+  const panoEl = byClass(stage, 'v2-pano');
+  assert.equal(panoEl.hidden, false, 'pano visible while 3DGS engine is still loading');
+  const drawsBefore = glUniforms.length;
+  mainCanvas.dispatch('pointerdown', { pointerId: 1, button: 0, clientX: 200, clientY: 350, setPointerCapture() {} });
+  mainCanvas.dispatch('pointermove', { pointerId: 1, clientX: 280, clientY: 350 });
+  mainCanvas.dispatch('pointerup', { pointerId: 1, clientX: 280, clientY: 350 });
+  assert.ok(glUniforms.length > drawsBefore, 'pre-boot pano drag redraws pano WebGL shader before 3DGS engine ready');
+  const engine = fakeEngine([]);
+  releaseEngine(engine);
+  for (let i = 0; i < 8; i++) await tick();
+  const app = engine.apps[0];
+  app.systems.gsplat.fire('frame:ready', null, null, false, 1);
+  app.systems.gsplat.fire('frame:ready', null, null, true, 0);
+  const outcome = await pending;
+  assert.equal(outcome.readiness, 'viewer-ready');
+  const controller = window.VeyletPlayerV2.current;
+
+  // Visit stops 2, 3, 4 so 4 distinct textures are loaded -> LRU evicts at least 1 past MAX_PANO_TEXTURES (3).
+  for (const idx of [1, 2, 3]) {
+    controller.goToStop(idx);
+    for (let i = 0; i < 6; i++) await tick();
+    timers.fire(250);
+  }
+  assert.ok(glDeleted.length >= 1, 'LRU evicts oldest pano WebGL texture when >3 textures are cached');
+
+  // 2. delivery_tier: 'pano_preview' with scene: null boots straight to ready pano-only mode
+  const previewManifest = manifest({
+    delivery_tier: 'pano_preview',
+    scene: null,
+    stops: slowManifest.stops.slice(0, 2),
+  });
+  const doc2 = createDocument({
+    onImage: node => { setImmediate(() => node.dispatch('load')); },
+    onHeadAppend: node => { if (node.tagName === 'LINK') setImmediate(() => node.onload && node.onload()); },
+  });
+  const win2 = { matchMedia: () => ({ matches: true }), screen: { width: 390, height: 844 }, devicePixelRatio: 2 };
+  vm.runInNewContext(read('tour-player-v2.js'), {
+    window: win2, document: doc2,
+    fetch: async url => url.endsWith('manifest.json')
+      ? { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify(previewManifest) }
+      : { ok: false, status: 404, headers: { get: () => null }, text: async () => '' },
+    performance, setTimeout, clearTimeout, setImmediate, URL, atob, AbortController, console,
+    location: { href: 'https://veylet.com/handoff', origin: 'https://veylet.com', reload() {} },
+    navigator: {}, localStorage: { getItem: () => null, setItem() {} },
+    ResizeObserver: class { observe() {} disconnect() {} },
+  });
+  const stage2 = doc2.createElement('div');
+  stage2.clientWidth = 390; stage2.clientHeight = 700; stage2.hidden = true;
+  doc2.body.append(stage2);
+  const res2 = await win2.VeyletPlayerV2.start(stage2, {
+    base: 'https://veylet.com/pkg/', env: phoneWebgl2, page: { href: 'https://veylet.com/handoff', origin: 'https://veylet.com' },
+  });
+  for (let i = 0; i < 6; i++) await tick();
+  const root2 = byClass(stage2, 'v2');
+  assert.equal(res2.readiness, 'viewer-ready', 'pano_preview resolves readiness=viewer-ready without 3DGS scene');
+  assert.equal(root2.dataset.state, 'ready');
+  assert.equal(root2.dataset.pano, 'pano');
+});
+

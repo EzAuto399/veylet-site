@@ -557,7 +557,7 @@
     if (!stage) { unusable(); return; }
     player.showProgress(surface, 'Loading the walkthrough…');
     try {
-      if (!window.VeyletPlayerV2) await player.loadScript('/tour-player-v2.js?v=3eabfc07a9faf2cc');
+      if (!window.VeyletPlayerV2) await player.loadScript('/tour-player-v2.js?v=5160e9da5f755ba5');
     } catch {
       failed(LOAD_BODY, true);
       return;

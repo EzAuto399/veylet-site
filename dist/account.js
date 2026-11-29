@@ -37,6 +37,7 @@
   let appleBusy = false;
   let appleSdk = null;
   let appleWarmed = false;
+  let applePreparedNonce = null;
   const verifySubmit = verifyForm?.querySelector('button[type="submit"]');
   const gateTitle = document.getElementById('account-gate-title');
   const gateBody = document.getElementById('account-gate-body');
@@ -283,18 +284,22 @@
       return '';
     }
   }
+  const viewStatsCache = new Map();
+  let lastHostingRows = null;
   const authHandoffCode = takeAuthHandoffCode();
+  let authHandoffFailed = false;
   async function exchangeAuthHandoff(client, code) {
     if (!code || !client?.auth || typeof client.auth.setSession !== 'function') return null;
     const fetchFn = window.fetch || (typeof fetch === 'function' ? fetch : null);
-    if (!fetchFn) return null;
+    if (!fetchFn) { authHandoffFailed = true; return null; }
     let endpoint = '';
     try {
       const parsed = new URL(String(window.VEYLET_HOOKS?.url || 'https://hooks.veylet.com'));
       const loopback = parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost');
-      if (parsed.protocol !== 'https:' && !loopback) return null;
+      if (parsed.protocol !== 'https:' && !loopback) { authHandoffFailed = true; return null; }
       endpoint = parsed.origin + '/auth/handoff/exchange';
     } catch {
+      authHandoffFailed = true;
       return null;
     }
     try {
@@ -307,18 +312,19 @@
           cache: 'no-store',
           referrerPolicy: 'no-referrer',
         })
-      ), 8000);
-      if (reply.timedOut || reply.error || !reply.value?.ok) return null;
+      ), 15000);
+      if (reply.timedOut || reply.error || !reply.value?.ok) { authHandoffFailed = true; return null; }
       const body = await reply.value.json().catch(() => null);
       const accessToken = typeof body?.access_token === 'string' ? body.access_token : '';
       const refreshToken = typeof body?.refresh_token === 'string' ? body.refresh_token : '';
-      if (!accessToken || !refreshToken) return null;
+      if (!accessToken || !refreshToken) { authHandoffFailed = true; return null; }
       const applied = await settled(Promise.resolve().then(() =>
         client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
-      ), 8000);
-      if (failed(applied)) return null;
+      ), 15000);
+      if (failed(applied)) { authHandoffFailed = true; return null; }
       return applied.value?.data?.session || null;
     } catch {
+      authHandoffFailed = true;
       return null;
     }
   }
@@ -578,7 +584,7 @@
     sessionChecked();
     activity?.setUser(null); journey?.clearToast(document);
     needsCtx = null; needsDraw(); planLineSay('');
-    stopPolling(); stopRealtime(); closeCaptureHandoffDialog(); lastDesk = null; rowNotice = null; deskShownAt = 0;
+    stopPolling(); stopRealtime(); closeCaptureHandoffDialog(); lastDesk = null; lastHostingRows = null; rowNotice = null; deskShownAt = 0;
     sharePending.clear(); tourChips.clear(); tourApproval.clear(); renderCovered = new Map();
     listingGates.clear(); gateNotices.clear(); gateFocus = null;
     clientsHide();
@@ -1070,8 +1076,7 @@
       const channel = supabase.channel('desk-sync-' + userId);
       if (!channel || typeof channel.on !== 'function') { realtimeUserId = null; return; }
       channel
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tours' }, () => scheduleRealtimeRefresh('tours'))
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'render_jobs' }, () => scheduleRealtimeRefresh('render'));
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tours' }, () => scheduleRealtimeRefresh('tours'));
       if (typeof channel.subscribe === 'function') {
         channel.subscribe(status => {
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
@@ -1092,7 +1097,7 @@
    * it opened still waits for that.
    */
   const DECK_ORDER = ['link', 'qr', 'website', 'insights', 'exports', 'manage'];
-  const MORE_KEYS = ['insights', 'exports', 'manage'];
+  const MORE_KEYS = ['manage'];
   /*
    * Keeping place. A refresh redraws every card, so which panel was open on which
    * walkthrough is remembered here (and for this tab, so a reload keeps it too) and
@@ -1427,7 +1432,7 @@
     return new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('png-failed'))), 'image/png'));
   }
   // Print-ready open-home sign card (1200 x 1600 PNG) drawn in this browser.
-  function qrSignPng(qr, url, name) {
+  function qrSignPng(qr, url, name, brand = null) {
     const matrix = qr.matrix(url, 'M');
     const quiet = Number.isInteger(qr.quietZone) ? qr.quietZone : 4;
     const modules = matrix.size + quiet * 2;
@@ -1435,8 +1440,10 @@
     canvas.width = 1200;
     canvas.height = 1600;
     const context = canvas.getContext('2d');
+    const contact = brand || (clients?.saved?.show ? clients.saved : null);
+    const accent = contact && /^#[0-9a-f]{6}$/i.test(String(contact.agency_brand_hex || '')) ? contact.agency_brand_hex : '#10231d';
     context.fillStyle = '#f8f6f1'; context.fillRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = '#10231d'; context.fillRect(80, 80, 1040, 180);
+    context.fillStyle = accent; context.fillRect(80, 80, 1040, 200);
     context.fillStyle = '#ffffff'; context.fillRect(140, 320, 920, 920);
     const scale = Math.max(1, Math.floor(840 / modules));
     const offset = Math.floor((1200 - modules * scale) / 2);
@@ -1450,14 +1457,36 @@
       }
     }
     if (typeof context.fillText === 'function') {
+      const cleanName = String(name || '3D Walkthrough').trim() || '3D Walkthrough';
+      const lines = [];
+      let current = '';
+      for (const word of cleanName.split(/\s+/)) {
+        const next = current ? current + ' ' + word : word;
+        if (next.length > 26 && current) {
+          lines.push(current);
+          current = word;
+          if (lines.length === 1 && current.length > 26) { lines.push(current.slice(0, 25) + '…'); current = ''; break; }
+        } else {
+          current = next;
+        }
+      }
+      if (current && lines.length < 2) lines.push(current.slice(0, 26));
       context.fillStyle = '#f8f6f1';
-      context.font = '600 44px sans-serif';
-      context.fillText(String(name || '3D Walkthrough').slice(0, 38), 130, 190);
+      context.font = '600 42px sans-serif';
+      lines.slice(0, 2).forEach((line, idx) => context.fillText(line, 130, 165 + idx * 52));
       context.fillStyle = '#10231d';
       context.font = '700 48px sans-serif';
       context.fillText('Scan to see it in 3D', 140, 1340);
       context.font = '400 32px sans-serif';
       context.fillText('Open on your phone — no app needed', 140, 1410);
+      if (contact) {
+        const footer = [contact.display_name, contact.agency, contact.phone].filter(Boolean).join(' · ');
+        if (footer) {
+          context.fillStyle = accent;
+          context.font = '500 28px sans-serif';
+          context.fillText(footer.slice(0, 56), 140, 1480);
+        }
+      }
     }
     return new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('png-failed'))), 'image/png'));
   }
@@ -1530,10 +1559,16 @@
     shortUrl.className = 'tour-print-url';
     shortUrl.textContent = String(url || '').replace(/^https:\/\//, '');
 
-    card.append(head, titleEl, subtitle, qrWrap, hint, shortUrl);
-
     const tourWs = officeIdOfProperty.get(tour.property_id);
     const contact = clients?.saved?.show && (!tourWs || !clients.workspaceID || clients.workspaceID === tourWs) ? clients.saved : null;
+    if (contact?.agency) brand.textContent = contact.agency;
+    if (contact?.agency_brand_hex && /^#[0-9a-f]{6}$/i.test(String(contact.agency_brand_hex))) {
+      card.style?.setProperty?.('--agent-brand', contact.agency_brand_hex);
+      head.style && (head.style.borderBottomColor = contact.agency_brand_hex);
+    }
+
+    card.append(head, titleEl, subtitle, qrWrap, hint, shortUrl);
+
     if (contact) {
       const who = document.createElement('div');
       who.className = 'tour-print-contact';
@@ -2018,9 +2053,13 @@
         if (share && typeof share.vendorSummary === 'function') {
           const copyUpdate = button(isLease ? 'Copy landlord update' : 'Copy vendor update', async () => {
             const shareLink = tour.share_token ? share.handoffUrl(tour.share_token) : '';
+            const cachedStats = viewStatsCache.get(tour.id) || {};
             const summary = share.vendorSummary({
               title: tour.space_title || campaign?.headline || 'Shared space',
               campaignMode: campaign?.campaign_mode || '',
+              opens: cachedStats.opens,
+              calls: cachedStats.calls,
+              emails: cachedStats.emails,
               enquiries: matching.length,
               shareUrl: shareLink,
             });
@@ -3026,8 +3065,11 @@
     });
   }
   // A space's row in the index says its most pressing state, in the card's own words.
-  const SPACE_STATES = [['review', 'Ready for your review', 'busy'], ['offline_on', 'Goes offline soon', 'busy'], ['offline', 'Offline', 'busy'],
-    ['share', 'Approved, not shared', 'busy'], ['problem', 'Unavailable', 'quiet'], ['making', 'Being made', 'quiet'],
+  const SPACE_STATES = [['review', 'Ready for your review', 'busy'], ['recapture', 'Needs recapture', 'busy'],
+    ['offline_on', 'Goes offline soon', 'busy'], ['offline', 'Offline', 'busy'],
+    ['share', 'Approved, not shared', 'busy'], ['uploading', 'Uploading', 'quiet'],
+    ['waiting', 'In queue', 'quiet'], ['rendering', 'Rendering', 'quiet'],
+    ['problem', 'Unavailable', 'quiet'], ['making', 'Being made', 'quiet'],
     ['live', 'Live', 'good'], ['paused', 'Paused', 'quiet'], ['off', 'Sharing off', 'quiet']];
   function spaceStateKey(tour, hosting) {
     if (tour.status === 'revoked') return 'problem';
@@ -3095,11 +3137,15 @@
       if (btn.dataset?.stateFilter) btn.addEventListener?.('click', () => setSpaceStateFilter(btn.dataset.stateFilter));
     }
   }
-  function spaceIndexDraw(properties, rows, hosting) {
+  function spaceIndexDraw(properties, rows, hosting, renderAnswers = render?.answers) {
     if (!spaceMode()) return;
     const nodes = properties.map(space => {
       const tours = rows.filter(tour => tour.property_id === space.id);
       const keys = tours.map(tour => spaceStateKey(tour, hosting));
+      const answer = renderAnswers?.get?.(space.workspace_id);
+      const job = answer?.spaces?.get?.(space.id);
+      const rView = job && renderJobValid(job) ? renderView(job, render?.desk || { roles: new Map() }) : null;
+      if (rView && ['uploading', 'waiting', 'rendering', 'recapture'].includes(rView.key)) keys.unshift(rView.key);
       const lead = SPACE_STATES.find(([key]) => keys.includes(key));
       const item = document.createElement('li'); item.className = 'space-row'; item.dataset.space = space.id;
       const titleText = typeof space.title === 'string' && space.title.trim() ? space.title.trim() : 'Untitled space';
@@ -3110,7 +3156,13 @@
       const meta = document.createElement('p'); meta.className = 'space-row-meta';
       if (lead) { const chip = document.createElement('span'); chip.className = 'pill pill-' + lead[2]; chip.textContent = lead[1]; meta.append(chip); }
       const count = document.createElement('span');
-      count.textContent = tours.length ? tours.length + (tours.length === 1 ? ' walkthrough' : ' walkthroughs') : 'No walkthrough yet';
+      if (rView && ['uploading', 'waiting', 'rendering'].includes(rView.key)) {
+        count.textContent = rView.line || (rView.step ? `Step ${rView.step} of ${RENDER_STEPS.length}` : lead?.[1] || 'In progress');
+      } else if (rView && rView.key === 'recapture') {
+        count.textContent = rView.room ? `Recapture ${rView.room}` : 'Recapture needed';
+      } else {
+        count.textContent = tours.length ? tours.length + (tours.length === 1 ? ' walkthrough' : ' walkthroughs') : 'No walkthrough yet';
+      }
       meta.append(count);
       const open = button('Open', () => spaceGo(space.id, { focus: true }));
       open.dataset.control = 'space-open'; open.setAttribute('aria-label', 'Open ' + name.textContent);
@@ -3146,6 +3198,7 @@
       if (sessionGone(reply)) return;
       const row = failed(reply) ? null : firstRow(reply.value?.data);
       const opens = viewCount(row?.opens), calls = viewCount(row?.call_taps), emails = viewCount(row?.email_taps);
+      viewStatsCache.set(tour.id, { opens, calls, emails });
       if (opens === null) { host.hidden = true; insightsProblem(insights, ask); return; }
       const last = opens > 0 ? window.VeyletSharing?.hostingDate?.(row.last_opened_at) || '' : '';
       const count = (number, one, many) => number + ' ' + (number === 1 ? one : many);
@@ -3448,6 +3501,13 @@
       again.dataset.control = 'exports-check';
       actions(again);
     }
+    let exportPollTimer = null;
+    function scheduleExportPoll(row) {
+      if (exportPollTimer) { clearTimeout(exportPollTimer); exportPollTimer = null; }
+      const activeExport = row && (row.state === 'requested' || row.state === 'rendering');
+      if (!activeExport || ticket !== deskVersion || (typeof document.hidden === 'boolean' && document.hidden)) return;
+      exportPollTimer = setTimeout(() => { exportPollTimer = null; if (ticket === deskVersion) void read(false); }, 15000);
+    }
     async function download(row, kind, control) {
       if (control.disabled) return;
       // A page without the hooks service configured has nowhere to ask: not open.
@@ -3513,6 +3573,7 @@
       else if (row.state === 'partner_only') show(EXPORT_WORDS.partner, focus);
       else if (row.state === 'failed') { show(EXPORT_WORDS.failed, focus); requestForm(row, EXPORT_WORDS.again, false); }
       else { show(EXPORT_WORDS.preparing, focus); checkAgain(); }
+      scheduleExportPoll(row);
     }
     whenNear(item, () => void read(false), deckWanted.has(tour.id));
   }
@@ -7579,6 +7640,9 @@
     renderCovered = covered; chipsSync();
     if (spoken.length && renderLiveEl) renderLiveEl.textContent = spoken.join(' ');
     renderGuide(views);
+    if (spaceList && lastDesk?.properties && lastDesk?.rows && lastHostingRows !== undefined) {
+      spaceIndexDraw(lastDesk.properties, lastDesk.rows, lastHostingRows, render.answers);
+    }
     return views;
   }
   function renderSchedule(views) {
@@ -8047,6 +8111,7 @@
       }
     }
     if (failed(members)) message(list, 'Workspace permissions could not load. Review and sharing actions are unavailable until you refresh.');
+    lastHostingRows = hostingRows;
     const items = new Map();
     const updateGuide = (reviewsPending = false) => {
       needsCtx = failed(tours) || failed(members) ? null : { properties, rows, items, roles, hosting: hostingRows, pending: reviewsPending };
@@ -8320,6 +8385,9 @@
     setStatus('Sign-in could not be checked. Check the connection and reload.');
   } else {
     await showSession(initialSession.value?.data?.session || null);
+    if (authHandoffCode && authHandoffFailed && !currentUserId) {
+      setStatus('Your app handoff link expired or timed out. Open it again from the app or sign in above.');
+    }
   }
 
   supabase.auth.onAuthStateChange((event, session) => {
@@ -8363,10 +8431,17 @@
     appleSdk.catch(() => { appleSdk = null; });
     return appleSdk;
   }
+  function primeAppleNonce() {
+    appleNonce().then(prepared => { applePreparedNonce = prepared; }).catch(() => {});
+  }
   function appleWarm() {
     if (!appleButton || appleWarmed || location.pathname.startsWith('/auth/')) return;
     appleWarmed = true;
-    const load = () => { if (!currentUserId) appleSdkLoad().catch(() => { /* the press says so */ }); };
+    const load = () => {
+      if (currentUserId) return;
+      void primeAppleNonce();
+      appleSdkLoad().catch(() => { /* the press says so */ });
+    };
     try {
       if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(load, { timeout: 3000 });
       else setTimeout(load, 1500);
@@ -8382,18 +8457,30 @@
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)));
     return { raw, state, hashed: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
   }
+  function beginApplePopup(AppleID, nonceData) {
+    AppleID.auth.init({ clientId: APPLE_CLIENT_ID, scope: 'name email', redirectURI: 'https://veylet.com/auth/callback', state: nonceData.state, nonce: nonceData.hashed, usePopup: true });
+    return AppleID.auth.signIn();
+  }
   // Apple's popup, for signing in and for linking alike: { token, nonce } (the identity token
   // and the raw nonce whose hash Apple signed into it), or { outcome: 'cancelled' } when the
   // person closed Apple's window, or { outcome: 'unavailable' }.
-  async function appleToken() {
-    const loaded = await settled(appleSdkLoad(), 15000);
-    const AppleID = loaded.value;
-    if (!AppleID?.auth) return { outcome: 'unavailable' };
-    const { raw, state, hashed } = await appleNonce();
-    AppleID.auth.init({ clientId: APPLE_CLIENT_ID, scope: 'name email', redirectURI: 'https://veylet.com/auth/callback', state, nonce: hashed, usePopup: true });
+  async function appleToken(prepared = null) {
+    let raw, state, signInPromise;
+    if (prepared?.signInPromise) {
+      ({ raw, state, signInPromise } = prepared);
+    } else {
+      const loaded = await settled(appleSdkLoad(), 15000);
+      const AppleID = loaded.value;
+      if (!AppleID?.auth) return { outcome: 'unavailable' };
+      const nonceData = applePreparedNonce || await appleNonce();
+      applePreparedNonce = null;
+      ({ raw, state } = nonceData);
+      signInPromise = beginApplePopup(AppleID, nonceData);
+    }
+    primeAppleNonce();
     let answer;
     try {
-      answer = await AppleID.auth.signIn();
+      answer = await signInPromise;
     } catch (error) {
       return { outcome: /popup_closed_by_user|user_cancelled_authorize|user_trigger(?:r)?ed_auth_cancel/.test(String(error?.error || '')) ? 'cancelled' : 'unavailable' };
     }
@@ -8403,21 +8490,33 @@
     return { token: authorization.id_token, nonce: raw };
   }
   // 'signed-in', 'cancelled' (the person closed Apple's window) or 'unavailable'.
-  async function appleSignIn() {
-    const apple = await appleToken();
+  async function appleSignIn(prepared = null) {
+    const apple = await appleToken(prepared);
     if (!apple.token) return apple.outcome;
     const result = await settled(supabase.auth.signInWithIdToken({ provider: 'apple', token: apple.token, nonce: apple.nonce }));
     return result.timedOut || result.error || result.value?.error ? 'unavailable' : 'signed-in';
   }
   appleButton?.addEventListener('click', async () => {
     if (appleBusy || currentUserId || signInForm?.hidden) return;
+    // Start Apple's popup synchronously inside the user gesture when SDK + nonce are pre-warmed
+    // so Safari does not block it behind an async microtask boundary.
+    let prepared = null;
+    if (window.AppleID?.auth && applePreparedNonce) {
+      const nonceData = applePreparedNonce;
+      applePreparedNonce = null;
+      try {
+        prepared = { raw: nonceData.raw, state: nonceData.state, signInPromise: beginApplePopup(window.AppleID, nonceData) };
+      } catch {
+        prepared = null;
+      }
+    }
     appleBusy = true;
     appleButton.disabled = true;
     appleButton.setAttribute('aria-busy', 'true');
     const before = statusEl?.textContent || '';
     setStatus('Opening Apple sign-in…');
     let outcome;
-    try { outcome = await appleSignIn(); } catch { outcome = 'unavailable'; }
+    try { outcome = await appleSignIn(prepared); } catch { outcome = 'unavailable'; }
     appleIdle();
     if (currentUserId) return;
     // Closing Apple's window changes nothing, so the page says what it said before.

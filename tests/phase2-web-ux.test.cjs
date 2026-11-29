@@ -326,14 +326,14 @@ test('Live Desk Sync subscribes safely to tours and render_jobs, refreshes live,
   assert.equal(channels.length, 1);
   assert.equal(channels[0].topic, 'desk-sync-user-1');
   assert.equal(typeof channels[0].handlers.tours, 'function');
-  assert.equal(typeof channels[0].handlers.render_jobs, 'function');
+  assert.equal(channels[0].handlers.render_jobs, undefined, 'render_jobs stays on RPC polling rather than realtime listener');
   assert.equal(toursFetches, 1);
   assert.equal(renderFetches, 1);
 
-  // Trigger render_jobs update -> updates render status live via renderRead.
+  // Clicking Refresh triggers live renderRead update -> updates render status block cleanly.
   clock += 1000;
   renderState = 'rendering';
-  channels[0].handlers.render_jobs({ eventType: 'UPDATE' });
+  await ids['account-refresh'].fire('click');
   for (let i = 0; i < 30; i++) await tick();
   assert.equal(renderFetches, 2);
   const renderBlock = ids['account-properties'].all().find(el => el.className === 'render-block');
@@ -344,7 +344,7 @@ test('Live Desk Sync subscribes safely to tours and render_jobs, refreshes live,
   tourRows = [{ id: 't-live-1', property_id: 'p1', status: 'ready', storage_path: 'w1/t1/pkg.zip', created_by: 'user-1', share_token: 'abcdef1234567890' }];
   channels[0].handlers.tours({ eventType: 'INSERT' });
   for (let i = 0; i < 30; i++) await tick();
-  assert.equal(toursFetches, 2);
+  assert.equal(toursFetches, 3);
   assert.ok(ids['account-properties'].all().some(el => el.dataset?.tour === 't-live-1'));
 
   // User starts editing in desk -> deskDirty blocks tours refresh.
@@ -352,7 +352,7 @@ test('Live Desk Sync subscribes safely to tours and render_jobs, refreshes live,
   await ids['account-properties'].fire('input');
   channels[0].handlers.tours({ eventType: 'UPDATE' });
   for (let i = 0; i < 30; i++) await tick();
-  assert.equal(toursFetches, 2, 'deskDirty prevents overwriting work in progress');
+  assert.equal(toursFetches, 3, 'deskDirty prevents overwriting work in progress');
 
   // Account switch tears down old channel and creates one for new user.
   currentUser = { id: 'user-2', email: 'other@example.invalid' };
@@ -539,7 +539,7 @@ test('buyer /handoff renders end-of-tour #handoff-end-cta, Made with Veylet in v
   assert.ok(sampleEnd.querySelectorAll('a').some(el => el.textContent === 'Capture your own space'));
 
   const live = runTourPageHandoff('?t=0123456789abcdef0123456789abcdef');
-  assert.equal(live.booted.visit.madeWith.href, 'https://veylet.com');
+  assert.equal(live.booted.visit.madeWith.href, 'https://veylet.com/see?utm_source=tour_watermark&utm_medium=referral');
   await live.booted.resolve({
     rpc: async name => name === 'lookup_tour_share'
       ? { data: [{ storage_path: 'p/m.json', space_title: '22 Ocean Rd', package_format_version: 2, package_base_url: 'https://tours.veylet.com/t/x/' }] }
@@ -550,7 +550,7 @@ test('buyer /handoff renders end-of-tour #handoff-end-cta, Made with Veylet in v
   const liveEnd = live.hDoc.getElementById('handoff-end-cta');
   assert.equal(liveEnd.hidden, false);
   assert.ok(liveEnd.querySelectorAll('button, a').some(el => el.textContent === 'Book viewing'));
-  assert.ok(liveEnd.querySelectorAll('a').some(el => el.textContent === 'Made with Veylet' && el.getAttribute('href') === 'https://veylet.com'));
+  assert.ok(liveEnd.querySelectorAll('a').some(el => el.textContent === 'Made with Veylet' && el.getAttribute('href') === 'https://veylet.com/see?utm_source=tour_watermark&utm_medium=referral'));
   const resolvedVisitContact = await live.booted.visit.contact;
   const inlineAction = resolvedVisitContact.actions.find(a => a.label === 'Book viewing');
   assert.equal(typeof inlineAction.onPress, 'function');

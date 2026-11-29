@@ -978,7 +978,10 @@
       }
     };
     form.addEventListener('submit', submitNow);
-    sendBtn.addEventListener('click', submitNow);
+    sendBtn.addEventListener('click', event => {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      void submitNow(event);
+    });
 
     sheet.replaceChildren(heading, sub, form);
     sheet.hidden = false;
@@ -986,8 +989,9 @@
       try { sheet.showModal(); } catch { /* already open or non-dialog host */ }
     }
     const isMobileViewport = Boolean(doc.defaultView && typeof doc.defaultView.matchMedia === 'function' && doc.defaultView.matchMedia('(max-width: 768px)').matches);
+    const isCoarsePointer = Boolean(doc.defaultView && typeof doc.defaultView.matchMedia === 'function' && doc.defaultView.matchMedia('(pointer: coarse)').matches);
     if (!isMobileViewport && typeof sheet.showModal !== 'function') sheet.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
-    if (typeof nameField.input.focus === 'function') {
+    if (!isCoarsePointer && typeof nameField.input.focus === 'function') {
       if (isMobileViewport) {
         try { nameField.input.focus({ preventScroll: true }); } catch { nameField.input.focus(); }
       } else {
@@ -1040,6 +1044,18 @@
         logo.setAttribute('alt', '');
         logo.setAttribute('height', '22');
         who.append(logo);
+      }
+    }
+    if (bar) {
+      for (const old of bar.querySelectorAll?.('.agent-bar-avatar') || []) old.remove?.();
+      if (brand.avatarUrl) {
+        const barAvatar = element(doc, 'img', 'agent-bar-avatar');
+        barAvatar.setAttribute('src', brand.avatarUrl);
+        barAvatar.setAttribute('alt', '');
+        barAvatar.setAttribute('width', '32');
+        barAvatar.setAttribute('height', '32');
+        if (bar.prepend) bar.prepend(barAvatar);
+        else bar.replaceChildren(barAvatar, ...(bar.children || []));
       }
     }
   }
@@ -1097,7 +1113,8 @@
     if (!host) return;
     const actions = contactActions(doc, contact, title, beacon, enquiryOpts);
     const count = actions.children.length;
-    host.replaceChildren(element(doc, 'p', 'agent-bar-name', contact.name), actions);
+    const barLabel = contact.agency ? contact.name + ' · ' + contact.agency : contact.name;
+    host.replaceChildren(element(doc, 'p', 'agent-bar-name', barLabel), actions);
     if (count > 2) host.classList?.add('agent-bar-multi');
     else host.classList?.remove('agent-bar-multi');
     host.setAttribute('aria-label', 'Contact ' + contact.name);
@@ -1193,7 +1210,7 @@
     }
     const foot = element(doc, 'p', 'handoff-end-foot');
     const made = element(doc, 'a', 'handoff-end-made', 'Made with Veylet');
-    made.setAttribute('href', 'https://veylet.com');
+    made.setAttribute('href', 'https://veylet.com/see?utm_source=tour_watermark&utm_medium=referral');
     made.setAttribute('target', '_blank');
     made.setAttribute('rel', 'noopener noreferrer');
     foot.append(made);

@@ -600,6 +600,14 @@ dialog.agent-enquiry-sheet::backdrop {
     display: none !important;
   }
 }
+.agent-bar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid rgba(25, 36, 30, 0.14);
+}
 .agent-bar-name {
   flex: 1 1 120px;
   min-width: 0;
@@ -643,7 +651,7 @@ dialog.agent-enquiry-sheet::backdrop {
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 30;
     margin: 0;
-    max-height: 82vh;
+    max-height: calc(100dvh - 24px);
     overflow: auto;
     box-shadow: 0 8px 24px rgba(16, 35, 29, 0.04);
   }
@@ -657,7 +665,15 @@ dialog.agent-enquiry-sheet::backdrop {
   .agent-bar .agent-actions {
     flex: 1 1 auto;
   }
-  .agent-bar.agent-bar-multi .agent-bar-name {
+  .agent-bar.agent-bar-multi .agent-bar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid rgba(25, 36, 30, 0.14);
+}
+.agent-bar-name {
     flex: 1 1 100%;
   }
   .agent-bar.agent-bar-multi .agent-actions {

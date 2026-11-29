@@ -12,7 +12,7 @@
  */
 (() => {
   const ENGINE_URL = '/vendor/playcanvas-2.23.2.min.js?v=dc5be7cc192c8e49';
-  const STYLE_URL = '/tour-player-v2.css?v=fadfbf9828903568';
+  const STYLE_URL = '/tour-player-v2.css?v=b5938e6dd018c6c1';
   const FORMAT = 2;
   // Released tours are served from the tour host; previews and QA from this origin.
   const PACKAGE_ORIGINS = Object.freeze(['https://tours.veylet.com']);
@@ -65,19 +65,27 @@
     return { path: value.path, width: value.width, height: value.height, fov };
   }
 
-  /** Accept only the v2 package shape this player was built for. */
+  /** Accept the v2 package shape (or Tier-1 pano_preview when scene is omitted). */
   function validateManifest(json) {
     const bad = field => { throw new PlayerError('manifest-invalid:' + field); };
     if (!json || typeof json !== 'object' || json.format !== 'veylet.tour-package') bad('format');
     if (json.package_format_version !== FORMAT) bad('version');
-    const scene = json.scene || {};
-    const sceneMeta = revisionOf(scene.lod_meta)[1];
-    if (!safePath(sceneMeta) || !sceneMeta.endsWith('lod-meta.json') || REVISION.test(sceneMeta)) bad('scene');
-    if (!Number.isInteger(scene.lod_levels) || scene.lod_levels < 1 || scene.lod_levels > 8) bad('lod_levels');
-    if (!Array.isArray(scene.lod_counts) || scene.lod_counts.length !== scene.lod_levels
-        || !scene.lod_counts.every((count, i) => Number.isSafeInteger(count) && count > 0 && (i === 0 || count <= scene.lod_counts[i - 1]))) bad('lod_counts');
-    if (!finite3(scene.rotation_degrees)) bad('rotation');
-    if (!/^#[0-9a-f]{6}$/i.test(scene.background || '')) bad('background');
+    const isPanoPreview = json.delivery_tier === 'pano_preview' && !json.scene;
+    const rawScene = json.scene || {};
+    const hasRawPano = Array.isArray(json.stops) && json.stops.some(stop => Boolean(stop && stop.pano && typeof stop.pano === 'object'));
+    let sceneRevision = null;
+    if (isPanoPreview) {
+      if (!hasRawPano) bad('scene');
+    } else {
+      const sceneMeta = revisionOf(rawScene.lod_meta)[1];
+      if (!safePath(sceneMeta) || !sceneMeta.endsWith('lod-meta.json') || REVISION.test(sceneMeta)) bad('scene');
+      if (!Number.isInteger(rawScene.lod_levels) || rawScene.lod_levels < 1 || rawScene.lod_levels > 8) bad('lod_levels');
+      if (!Array.isArray(rawScene.lod_counts) || rawScene.lod_counts.length !== rawScene.lod_levels
+          || !rawScene.lod_counts.every((count, i) => Number.isSafeInteger(count) && count > 0 && (i === 0 || count <= rawScene.lod_counts[i - 1]))) bad('lod_counts');
+      if (!finite3(rawScene.rotation_degrees)) bad('rotation');
+      if (!/^#[0-9a-f]{6}$/i.test(rawScene.background || '')) bad('background');
+      sceneRevision = revisionOf(rawScene.lod_meta)[0];
+    }
     const poster = json.poster || {};
     const shared = poster.fov_degrees;
     const posters = {
@@ -95,7 +103,6 @@
       return { id: room.id, name: room.name, ...(bounds ? { bounds } : {}) };
     });
     if (!Array.isArray(json.stops) || json.stops.length < 1 || json.stops.length > 60) bad('stops');
-    const sceneRevision = revisionOf(scene.lod_meta)[0];
     const stops = json.stops.map(stop => {
       if (!stop || !/^s\d{1,3}$/.test(stop.id || '') || !rooms.some(room => room.id === stop.room)
           || !finite3(stop.position) || !finite3(stop.target) || !finite3(stop.floor)) bad('stop');
@@ -158,14 +165,16 @@
       }
       floorplan = { path: fpPath, width, height, ...(fpBounds ? { bounds: fpBounds } : {}), ...(fpLevels ? { levels: fpLevels } : {}) };
     }
-    const chunked = scene.layout === undefined && scene.chunks === undefined ? null : readChunks(json, scene, rooms, stops, bad);
+    const chunked = !isPanoPreview && !(rawScene.layout === undefined && rawScene.chunks === undefined)
+      ? readChunks(json, rawScene, rooms, stops, bad) : null;
     // Point to point (12 Nov 2026): a package's walked path (path) and floor_measured are older free-walk data. They
     // are not read, so a package that carries them opens exactly as one without; they never refuse a tour.
     return {
       synthetic: json.synthetic === true,
       researchSample: json.research_sample === true,
+      deliveryTier: isPanoPreview ? 'pano_preview' : null,
       truthLabel: json.truth_label,
-      scene: { lodMeta: scene.lod_meta, levels: scene.lod_levels, counts: scene.lod_counts, rotation: scene.rotation_degrees, background: scene.background,
+      scene: isPanoPreview ? null : { lodMeta: rawScene.lod_meta, levels: rawScene.lod_levels, counts: rawScene.lod_counts, rotation: rawScene.rotation_degrees, background: rawScene.background,
         ...(chunked ? { chunked } : {}) },
       posters,
       walkable: json.walkable ? json.walkable.path : null,
@@ -1036,7 +1045,7 @@
     let enginePromise = null;
     const requestEngine = () => (enginePromise ||= Promise.resolve().then(loadEngine).catch(() => null));
     const manifestPromise = fetchJson(base + 'manifest.json', MANIFEST_LIMIT, signal).then(validateManifest);
-    manifestPromise.then(() => { if (profile.api && !waitForTap && !signal?.aborted) requestEngine(); }, () => {}); // a refusal is handled below, after the styles
+    manifestPromise.then(parsed => { if (parsed?.scene && profile.api && !waitForTap && !signal?.aborted) requestEngine(); }, () => {}); // a refusal is handled below, after the styles
     await ensureStyle();
     if (signal?.aborted) throw new PlayerError('playback-cancelled');
     const manifest = await manifestPromise;
@@ -1069,7 +1078,7 @@
     const askedView = resolveStartView(manifest, visit, startHash);
     const asked = askedView.stop;
     // A chunked home opens on the chunk its package names, and walks to the asked stop once it is drawn.
-    const opening = manifest.scene.chunked ? manifest.start : asked;
+    const opening = manifest.scene?.chunked ? manifest.start : asked;
     const labels = index => {
       const label = stopLabel(manifest, index);
       ui.room.textContent = label.room;
@@ -1091,10 +1100,14 @@
       pitch: asked === opening && askedView.pitch !== null ? askedView.pitch : openingLook.pitch,
     };
     const reduced = () => reduceQuery.matches;
+    const previewOnly = !manifest.scene;
     const hasPanos = manifest.stops.some(stop => Boolean(stop.pano));
+    const MAX_PANO_TEXTURES = 3;
     const panoCache = new Map();
+    const panoTextureLru = [];
     let panoMoving = false, panoMoveTimer = null, splatPaused = false, currentPanoOpacity = 0, explorePressed = !waitForTap;
     let panoGl = null, panoProg = null, panoLocs = null, panoBuf = null;
+    let transitionHadLoadedPano = false;
     const panoLoadedFor = index => {
       const p = manifest.stops[index]?.pano;
       return Boolean(p && panoCache.get(p.path)?.status === 'loaded');
@@ -1159,6 +1172,18 @@
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, entry.img);
           entry.texture = tex;
         }
+        const existingIdx = panoTextureLru.indexOf(p.path);
+        if (existingIdx !== -1) panoTextureLru.splice(existingIdx, 1);
+        panoTextureLru.push(p.path);
+        while (panoTextureLru.length > MAX_PANO_TEXTURES) {
+          const evictPath = panoTextureLru.shift();
+          if (evictPath === p.path) continue;
+          const evicted = panoCache.get(evictPath);
+          if (evicted?.texture) {
+            try { gl.deleteTexture(evicted.texture); } catch { /* context already gone */ }
+            evicted.texture = null;
+          }
+        }
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const cw = ui.canvas.clientWidth || stage.clientWidth || 1;
         const ch = ui.canvas.clientHeight || stage.clientHeight || 1;
@@ -1191,6 +1216,149 @@
     }
     let setSplatPaused = paused => { splatPaused = paused; };
     let ready = false, phase = 'coarse';
+    let camera = null, app = null, device = null, screen = null, world = null, walkable = null, saveData = profile.saveData;
+    let continuous = 0, flightFovOffset = 0, lastRender = 0, benchmark = null, wheelHeld = false, engaged = false;
+    let dismissHint = () => {}, hideEnd = () => {}, tapAt = () => {}, placeHotspots = () => {}, cancelLookInertia = () => {};
+    let requestRender = () => { if (!splatPaused && app) app.renderNextFrame = true; };
+    function applyCamera() {
+      if (camera) {
+        camera.setPosition(...state.position);
+        camera.setEulerAngles(state.pitch, state.yaw, 0);
+        const view = fieldOfView(aspect(), posterSpec, state.zoom);
+        camera.camera.horizontalFov = view.horizontal;
+        camera.camera.fov = clamp(view.fov + flightFovOffset, 20, 130);
+        requestRender();
+      }
+      if (hasPanos && currentPanoOpacity > 0) renderPanoFrame();
+      placeHotspots();
+    }
+    const panoLoadedForNow = index => index >= 0 && panoLoadedFor(index);
+    const canLookAround = () => ready || (explorePressed && panoLoadedForNow(state.stop));
+    const lookInertia = { vyaw: 0, vpitch: 0, active: false, rafId: null, lastTime: 0 };
+    function stopLookInertia() {
+      if (lookInertia.rafId !== null) {
+        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(lookInertia.rafId);
+        lookInertia.rafId = null;
+      }
+      if (lookInertia.active) {
+        lookInertia.active = false;
+        continuous = Math.max(0, continuous - 1);
+      }
+      lookInertia.vyaw = 0;
+      lookInertia.vpitch = 0;
+      lookInertia.lastTime = 0;
+    }
+    cancelLookInertia = stopLookInertia;
+    function tickLookInertia() {
+      lookInertia.rafId = null;
+      if (!lookInertia.active || torndown || !canLookAround() || reduced()) { stopLookInertia(); return; }
+      const now = performance.now();
+      const dt = Math.max(0, (now - lookInertia.lastTime) / 1000);
+      lookInertia.lastTime = now;
+      const next = stepLookInertia(
+        { yaw: state.yaw, pitch: state.pitch, vyaw: lookInertia.vyaw, vpitch: lookInertia.vpitch },
+        dt,
+        { minPitch: -62, maxPitch: 62, reducedMotion: reduced() },
+      );
+      state.yaw = next.yaw;
+      state.pitch = next.pitch;
+      lookInertia.vyaw = next.vyaw;
+      lookInertia.vpitch = next.vpitch;
+      applyCamera();
+      if (!next.active) { stopLookInertia(); return; }
+      if (typeof requestAnimationFrame === 'function') lookInertia.rafId = requestAnimationFrame(tickLookInertia);
+      else stopLookInertia();
+    }
+    function startLookInertia(vyaw, vpitch) {
+      stopLookInertia();
+      if (reduced() || torndown || !canLookAround() || typeof requestAnimationFrame !== 'function') return;
+      const speed = Math.hypot(vyaw, vpitch);
+      if (!Number.isFinite(speed) || speed <= LOOK_INERTIA_EPSILON) return;
+      const scale = speed > LOOK_INERTIA_MAX_SPEED ? LOOK_INERTIA_MAX_SPEED / speed : 1;
+      lookInertia.vyaw = vyaw * scale;
+      lookInertia.vpitch = vpitch * scale;
+      lookInertia.active = true;
+      lookInertia.lastTime = performance.now();
+      if (continuous === 0 && !benchmark) lastRender = lookInertia.lastTime;
+      continuous++;
+      lookInertia.rafId = requestAnimationFrame(tickLookInertia);
+    }
+    const pointers = new Map();
+    let drag = null, pinch = null;
+    ui.canvas.addEventListener('pointerdown', event => {
+      if (!canLookAround()) return;
+      stopLookInertia();
+      engaged = true;
+      wheelHeld = true;
+      dismissHint(true);
+      hideEnd();
+      ui.canvas.setPointerCapture?.(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const now = performance.now();
+      if (pointers.size === 1) {
+        drag = {
+          x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, time: now, moved: 0,
+          samples: [{ t: now, yaw: state.yaw, pitch: state.pitch }],
+        };
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: state.zoom };
+        drag = null;
+      }
+      if (continuous === 0 && !benchmark) lastRender = now;
+      continuous++;
+    });
+    ui.canvas.addEventListener('pointermove', event => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pinch && pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        state.zoom = clamp(pinch.zoom * pinch.distance / Math.max(distance, 1), 0.55, 1.3);
+        applyCamera();
+      } else if (drag) {
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        drag.x = event.clientX; drag.y = event.clientY;
+        drag.moved = Math.max(drag.moved, Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY));
+        if (drag.moved > 6) ui.root.dataset.looking = 'true';
+        const view = fieldOfView(aspect(), posterSpec, state.zoom);
+        const activeFov = camera?.camera ? camera.camera.fov : view.fov;
+        const activeHoriz = camera?.camera ? camera.camera.horizontalFov : view.horizontal;
+        const perPixel = activeFov / Math.max(1, activeHoriz ? ui.canvas.clientWidth : ui.canvas.clientHeight);
+        state.yaw += dx * perPixel;
+        state.pitch = clamp(state.pitch + dy * perPixel, -62, 62);
+        const now = performance.now();
+        drag.samples.push({ t: now, yaw: state.yaw, pitch: state.pitch });
+        while (drag.samples.length > 2 && now - drag.samples[0].t > LOOK_VELOCITY_WINDOW_MS) drag.samples.shift();
+        applyCamera();
+      }
+    });
+    const releasePointer = event => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.delete(event.pointerId);
+      continuous = Math.max(0, continuous - 1);
+      const now = performance.now();
+      const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
+      const isTap = Boolean(drag && event.type === 'pointerup' && drag.moved < (touch ? 16 : 8) && now - drag.time < (touch ? 600 : 450));
+      if (isTap) tapAt(event.clientX, event.clientY);
+      else if (drag && event.type === 'pointerup' && !reduced() && drag.samples.length >= 2) {
+        while (drag.samples.length > 2 && now - drag.samples[0].t > LOOK_VELOCITY_WINDOW_MS) drag.samples.shift();
+        const first = drag.samples[0], last = drag.samples[drag.samples.length - 1];
+        const staleMs = now - last.t;
+        const spanMs = last.t - first.t;
+        if (staleMs <= 60 && spanMs >= 1) {
+          const dtSec = Math.max(0.012, spanMs / 1000);
+          startLookInertia((last.yaw - first.yaw) / dtSec, (last.pitch - first.pitch) / dtSec);
+        }
+      } else if (event.type === 'pointercancel') {
+        stopLookInertia();
+      }
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 0) delete ui.root.dataset.looking;
+      drag = null;
+    };
+    ui.canvas.addEventListener('pointerup', releasePointer);
+    ui.canvas.addEventListener('pointercancel', releasePointer);
     function syncPano() {
       if (!hasPanos) return;
       const atStop = state.stop >= 0 && Boolean(manifest.stops[state.stop]?.pano);
@@ -1256,7 +1424,7 @@
     ui.poster.src = base + posterSpec.path;
 
     let viewer = null, torndown = false, settled = false, stats = null;
-    let maxLoading = 0, sawLoading = false, readyFrames = 0, lastRender = 0, benchmark = null;
+    let maxLoading = 0, sawLoading = false, readyFrames = 0;
     let resolveReady;
     const firstFrame = new Promise(resolve => { resolveReady = resolve; });
     const settle = outcome => { if (settled) return; settled = true; cancelDeadline(); clearTimeout(slowNote); resolveReady(outcome); };
@@ -1332,7 +1500,6 @@
       ui.fallback.replaceChildren();
     }
     let autoTimer = null;
-    let cancelLookInertia = () => {};
     function teardown() {
       if (torndown) return;
       torndown = true;
@@ -1419,9 +1586,9 @@
       loadProgress();
       for (const file of files) fetchFirst(file, 0);
     }
-    if (profile.api && !waitForTap) startFirstFiles();
+    if (profile.api && !waitForTap && !previewOnly) startFirstFiles();
 
-    if (!profile.api) {
+    if (!previewOnly && !profile.api) {
       await Promise.race([new Promise(resolve => ui.poster.addEventListener('load', resolve, { once: true })), new Promise(resolve => setTimeout(resolve, 4000))]);
       return fail('no-graphics', false);
     }
@@ -1444,107 +1611,105 @@
       if (manifest.stops[opening]?.pano) { ensurePano(opening); syncPano(); }
       mark('explore');
     }
-    ui.status.textContent = LOADING_WORDS;
-    ui.status.append(loadingPercent);
-    startFirstFiles();
-    // One deadline for the first 3D frame, from the start of the 3D download: 45 s of visible time (a hidden tab
-    // keeps its allowance), then Keep waiting or Try again over the poster. The page adds none of its own.
-    cancelDeadline = visibleDeadline(tooSlow, 45000);
-    slowNote = setTimeout(() => { if (!ready && loadingPercent.parentNode === ui.status) ui.status.textContent = 'Still loading. A slow connection can take a minute.'; }, 10000);
-    const pc = await requestEngine();
-    if (signal?.aborted) throw new PlayerError('playback-cancelled');
-    if (!pc || !pc.createGraphicsDevice) return fail('engine-unavailable');
-    mark('engine');
-    first.engine = true;
-    loadProgress();
-    const walkable = await walkablePromise;
-    becomeVisible();
-
-    let device;
-    try {
-      device = await pc.createGraphicsDevice(ui.canvas, {
-        deviceTypes: profile.api === 'webgpu' ? ['webgpu', 'webgl2'] : ['webgl2'],
-        antialias: false, depth: true, stencil: false, alpha: false, powerPreference: 'high-performance',
-      });
-    } catch { device = null; }
-    if (!device || device.deviceType === 'null') return fail('no-graphics', false);
-    const api = device.deviceType === 'webgpu' ? 'webgpu' : 'webgl2';
-    if (api !== profile.api) Object.assign(profile, deviceProfile({ ...env, webgpu: false }));
-    let resume = null;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null');
-      if (saved && saved.base === base) { resume = saved; sessionStorage.removeItem(RESUME_KEY); }
-    } catch { resume = null; }
-    if (resume) profile.budget = profile.maxBudget = profile.peakBudget = Math.max(profile.minBudget, Math.round(profile.budget / 2));
-    const governor = createGovernor(profile);
-    device.maxPixelRatio = governor.state.pixelRatio;
-    let saveData = profile.saveData; // until the visitor asks for full detail
-
-    const app = new pc.Application(ui.canvas, { graphicsDevice: device });
-    viewer = app;
-    app.setCanvasFillMode(pc.FILLMODE_NONE);
-    app.setCanvasResolution(pc.RESOLUTION_AUTO);
-    try { app.loader.getHandler('texture').imgParser.crossOrigin = 'anonymous'; } catch { /* same-origin packages need nothing */ }
-    const levels = manifest.scene.levels;
-    app.scene.gsplat.splatBudget = governor.state.budget;
-    // After the first pass, each part of the room goes straight to the level
-    // its distance and the budget call for; the coarse data stays on screen
-    // until that level arrives, so no bytes go on levels in between.
-    app.scene.gsplat.lodUnderfillLimit = 0;
-    app.scene.gsplat.radialSorting = true;
-    app.scene.gsplat.lodBehindPenalty = 1;
-    app.scene.gsplat.colorUpdateAngle = 2;
-    const camera = new pc.Entity('camera');
-    camera.addComponent('camera', { clearColor: new pc.Color().fromString(manifest.scene.background), nearClip: 0.05, farClip: 200 });
-    app.root.addChild(camera);
-    // A chunked package holds chunks instead (see chunkPlan): the opening chunk alone until the first 3D frame.
-    const chunked = manifest.scene.chunked || null;
+    let pc = null, api = 'pano', levels = 0, chunked = null, splat = null, asset = null, currentChunk = null, resume = null;
     const held = new Map(); // chunk id -> { entity, asset, level, settled }
-    let splat = null, asset = null;
-    let currentChunk = chunked ? chunked.opening : null;
-    function holdChunk(id) {
-      const chunk = chunked.chunks.find(item => item.id === id);
-      const entity = new pc.Entity(id);
-      entity.setLocalEulerAngles(...manifest.scene.rotation);
-      const chunkAsset = new pc.Asset(id, 'gsplat', { url: base + chunk.lodMeta });
-      app.assets.add(chunkAsset);
-      entity.addComponent('gsplat', { asset: chunkAsset, unified: true });
-      entity.gsplat.lodRangeMin = levels - 1;
-      entity.gsplat.lodRangeMax = levels - 1;
-      app.root.addChild(entity);
-      const item = { entity, asset: chunkAsset, level: levels - 1, settled: false };
-      held.set(id, item);
-      return item;
-    }
-    if (!chunked) {
-      splat = new pc.Entity('walkthrough');
-      splat.setLocalEulerAngles(...manifest.scene.rotation);
-      asset = new pc.Asset('walkthrough', 'gsplat', { url: base + manifest.scene.lodMeta });
-      app.assets.add(asset);
-      splat.addComponent('gsplat', { asset, unified: true });
-      // First pass: the coarsest level only, so the room appears as soon as it can.
-      splat.gsplat.lodRangeMin = levels - 1;
-      splat.gsplat.lodRangeMax = levels - 1;
-      app.root.addChild(splat);
-    } else holdChunk(currentChunk);
+    let holdChunk = () => null;
+    let enterChunk = () => {};
+    let releaseFarChunks = () => {};
+    let promoteCurrent = () => {};
+    let governor = createGovernor(profile);
+    if (previewOnly) {
+      if (!manifest.stops[opening]?.pano) {
+        const firstPanoIdx = manifest.stops.findIndex(stop => Boolean(stop.pano));
+        if (firstPanoIdx >= 0) {
+          state.stop = firstPanoIdx;
+          state.position = [...manifest.stops[firstPanoIdx].position];
+          const l = lookAngles(manifest.stops[firstPanoIdx].position, manifest.stops[firstPanoIdx].target);
+          state.yaw = l.yaw; state.pitch = l.pitch;
+          labels(firstPanoIdx);
+        }
+      }
+      if (manifest.stops[state.stop]?.pano) ensurePano(state.stop);
+      walkable = await walkablePromise;
+      becomeVisible();
+    } else {
+      ui.status.textContent = LOADING_WORDS;
+      ui.status.append(loadingPercent);
+      startFirstFiles();
+      // One deadline for the first 3D frame, from the start of the 3D download: 45 s of visible time (a hidden tab
+      // keeps its allowance), then Keep waiting or Try again over the poster. The page adds none of its own.
+      cancelDeadline = visibleDeadline(tooSlow, 45000);
+      slowNote = setTimeout(() => { if (!ready && loadingPercent.parentNode === ui.status) ui.status.textContent = 'Still loading. A slow connection can take a minute.'; }, 10000);
+      pc = await requestEngine();
+      if (signal?.aborted) throw new PlayerError('playback-cancelled');
+      if (!pc || !pc.createGraphicsDevice) return fail('engine-unavailable');
+      mark('engine');
+      first.engine = true;
+      loadProgress();
+      walkable = await walkablePromise;
+      becomeVisible();
 
-    let continuous = 0; // frames that must render back to back (moves, drags, streaming)
-    let flightFovOffset = 0;
-    const requestRender = () => { if (!splatPaused) app.renderNextFrame = true; };
-    setSplatPaused = paused => {
-      if (splatPaused === paused) return;
-      splatPaused = paused;
-      if (!paused) requestRender();
-    };
-    function applyCamera() {
-      camera.setPosition(...state.position);
-      camera.setEulerAngles(state.pitch, state.yaw, 0);
-      const view = fieldOfView(aspect(), posterSpec, state.zoom);
-      camera.camera.horizontalFov = view.horizontal;
-      camera.camera.fov = clamp(view.fov + flightFovOffset, 20, 130);
-      requestRender();
-      if (hasPanos && currentPanoOpacity > 0) renderPanoFrame();
-      placeHotspots();
+      try {
+        device = await pc.createGraphicsDevice(ui.canvas, {
+          deviceTypes: profile.api === 'webgpu' ? ['webgpu', 'webgl2'] : ['webgl2'],
+          antialias: false, depth: true, stencil: false, alpha: false, powerPreference: 'high-performance',
+        });
+      } catch { device = null; }
+      if (!device || device.deviceType === 'null') return fail('no-graphics', false);
+      api = device.deviceType === 'webgpu' ? 'webgpu' : 'webgl2';
+      if (api !== profile.api) Object.assign(profile, deviceProfile({ ...env, webgpu: false }));
+      let resumeSaved = null;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null');
+        if (saved && saved.base === base) { resumeSaved = saved; sessionStorage.removeItem(RESUME_KEY); }
+      } catch { resumeSaved = null; }
+      resume = resumeSaved;
+      if (resume) profile.budget = profile.maxBudget = profile.peakBudget = Math.max(profile.minBudget, Math.round(profile.budget / 2));
+      governor = createGovernor(profile);
+      device.maxPixelRatio = governor.state.pixelRatio;
+
+      app = new pc.Application(ui.canvas, { graphicsDevice: device });
+      viewer = app;
+      app.setCanvasFillMode(pc.FILLMODE_NONE);
+      app.setCanvasResolution(pc.RESOLUTION_AUTO);
+      try { app.loader.getHandler('texture').imgParser.crossOrigin = 'anonymous'; } catch { /* same-origin packages need nothing */ }
+      levels = manifest.scene.levels;
+      app.scene.gsplat.splatBudget = governor.state.budget;
+      app.scene.gsplat.lodUnderfillLimit = 0;
+      app.scene.gsplat.radialSorting = true;
+      app.scene.gsplat.lodBehindPenalty = 1;
+      app.scene.gsplat.colorUpdateAngle = 2;
+      camera = new pc.Entity('camera');
+      camera.addComponent('camera', { clearColor: new pc.Color().fromString(manifest.scene.background), nearClip: 0.05, farClip: 200 });
+      app.root.addChild(camera);
+      chunked = manifest.scene.chunked || null;
+      currentChunk = chunked ? chunked.opening : null;
+      holdChunk = function (id) {
+        const chunk = chunked.chunks.find(item => item.id === id);
+        const entity = new pc.Entity(id);
+        entity.setLocalEulerAngles(...manifest.scene.rotation);
+        const chunkAsset = new pc.Asset(id, 'gsplat', { url: base + chunk.lodMeta });
+        app.assets.add(chunkAsset);
+        entity.addComponent('gsplat', { asset: chunkAsset, unified: true });
+        entity.gsplat.lodRangeMin = levels - 1;
+        entity.gsplat.lodRangeMax = levels - 1;
+        app.root.addChild(entity);
+        const item = { entity, asset: chunkAsset, level: levels - 1, settled: false };
+        held.set(id, item);
+        return item;
+      }
+      if (!chunked) {
+        splat = new pc.Entity('walkthrough');
+        splat.setLocalEulerAngles(...manifest.scene.rotation);
+        asset = new pc.Asset('walkthrough', 'gsplat', { url: base + manifest.scene.lodMeta });
+        app.assets.add(asset);
+        splat.addComponent('gsplat', { asset, unified: true });
+        splat.gsplat.lodRangeMin = levels - 1;
+        splat.gsplat.lodRangeMax = levels - 1;
+        app.root.addChild(splat);
+      } else holdChunk(currentChunk);
+      screen = new pc.Vec3();
+      world = new pc.Vec3();
     }
 
     // ----- stops, hotspots, map -----
@@ -1560,7 +1725,6 @@
       ui.hotspots.append(button);
       return button;
     });
-    const screen = new pc.Vec3(), world = new pc.Vec3();
     /** Whether a stop on the viewer's level can be offered from here: the one rule for circles and keys. */
     function stopReachable(stop, level) {
       // Prefer the per-storey mask when present; otherwise the root mask only covers the opening storey.
@@ -1571,8 +1735,8 @@
       return mask.clear([state.position[0], state.position[2]], [stop.floor[0], stop.floor[2]])
         || Boolean(corridorRoute(mask, [state.position[0], mask.floorY, state.position[2]], stop.floor, levelStops));
     }
-    function placeHotspots() {
-      if (!ready) return;
+    placeHotspots = function placeHotspots() {
+      if (!ready || !camera || !screen || !world) return;
       const forward = forwardOf(state.yaw, state.pitch);
       const width = ui.canvas.clientWidth, height = ui.canvas.clientHeight;
       if (storeys) viewerLevel = levelAt(storeys, state.position);
@@ -1749,7 +1913,7 @@
         ui.aboutPanel.append(row);
       }
       ui.aboutPanel.append(el('p', { class: 'v2-truth-full' }, manifest.truthLabel), controls);
-      if (saveData) {
+      if (saveData && manifest.scene) {
         // Data Saver is on: low detail stays unless the visitor asks for more.
         const more = el('button', { type: 'button', class: 'v2-primary' }, 'Load full detail');
         more.addEventListener('click', () => {
@@ -2354,14 +2518,14 @@
       if (announce) ui.announce.textContent = [ui.announce.textContent, 'That’s the last stop.'].filter(Boolean).join('. ');
       try { visit?.onEnd?.(true); } catch { /* optional */ }
     }
-    function hideEnd() {
+    hideEnd = function hideEnd() {
       if (ui.end.hidden) return;
-      const held = ui.end.contains(document.activeElement);
+      const heldFocus = ui.end.contains(document.activeElement);
       ui.end.hidden = true;
       delete ui.root.dataset.end;
-      if (held) ui.next.focus?.();
+      if (heldFocus) ui.next.focus?.();
       try { visit?.onEnd?.(false); } catch { /* optional */ }
-    }
+    };
     function goToStop(index, byUser = true, orientation = null) {
       if (!ready) return;
       if (typeof cancelLookInertia === 'function') cancelLookInertia();
@@ -2432,143 +2596,12 @@
       if (best) goToStop(best.index); else say(missHint());
     }
     /** A tap on the scene never moves: it says how to (a numbered circle, or Next when none is in view). */
-    function tapAt() {
+    tapAt = function tapAt() {
       say(missHint());
-    }
+    };
 
     // ----- input -----
-    // Interruptible drag-to-look inertia: driven via rAF ONLY while velocity > epsilon after a drag.
-    // Zero timers when idle; zero inertia under prefers-reduced-motion; instantly cancelled by any new input.
-    const lookInertia = { vyaw: 0, vpitch: 0, active: false, rafId: null, lastTime: 0 };
-    function stopLookInertia() {
-      if (lookInertia.rafId !== null) {
-        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(lookInertia.rafId);
-        lookInertia.rafId = null;
-      }
-      if (lookInertia.active) {
-        lookInertia.active = false;
-        continuous = Math.max(0, continuous - 1);
-      }
-      lookInertia.vyaw = 0;
-      lookInertia.vpitch = 0;
-      lookInertia.lastTime = 0;
-    }
-    cancelLookInertia = stopLookInertia;
-    function tickLookInertia() {
-      lookInertia.rafId = null;
-      if (!lookInertia.active || torndown || !ready || reduced()) { stopLookInertia(); return; }
-      const now = performance.now();
-      const dt = Math.max(0, (now - lookInertia.lastTime) / 1000);
-      lookInertia.lastTime = now;
-      const next = stepLookInertia(
-        { yaw: state.yaw, pitch: state.pitch, vyaw: lookInertia.vyaw, vpitch: lookInertia.vpitch },
-        dt,
-        { minPitch: -62, maxPitch: 62, reducedMotion: reduced() },
-      );
-      state.yaw = next.yaw;
-      state.pitch = next.pitch;
-      lookInertia.vyaw = next.vyaw;
-      lookInertia.vpitch = next.vpitch;
-      applyCamera();
-      if (!next.active) { stopLookInertia(); return; }
-      if (typeof requestAnimationFrame === 'function') lookInertia.rafId = requestAnimationFrame(tickLookInertia);
-      else stopLookInertia();
-    }
-    function canLookAround() {
-      return ready || (explorePressed && panoLoadedFor(state.stop));
-    }
-    function startLookInertia(vyaw, vpitch) {
-      stopLookInertia();
-      if (reduced() || torndown || !canLookAround() || typeof requestAnimationFrame !== 'function') return;
-      const speed = Math.hypot(vyaw, vpitch);
-      if (!Number.isFinite(speed) || speed <= LOOK_INERTIA_EPSILON) return;
-      const scale = speed > LOOK_INERTIA_MAX_SPEED ? LOOK_INERTIA_MAX_SPEED / speed : 1;
-      lookInertia.vyaw = vyaw * scale;
-      lookInertia.vpitch = vpitch * scale;
-      lookInertia.active = true;
-      lookInertia.lastTime = performance.now();
-      if (continuous === 0 && !benchmark) lastRender = lookInertia.lastTime;
-      continuous++;
-      lookInertia.rafId = requestAnimationFrame(tickLookInertia);
-    }
-    const pointers = new Map();
-    let drag = null, pinch = null, engaged = false;
-    ui.canvas.addEventListener('pointerdown', event => {
-      if (!canLookAround()) return;
-      stopLookInertia();
-      engaged = true;
-      wheelHeld = true;
-      dismissHint(true);
-      hideEnd();
-      ui.canvas.setPointerCapture?.(event.pointerId);
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      const now = performance.now();
-      if (pointers.size === 1) {
-        drag = {
-          x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, time: now, moved: 0,
-          samples: [{ t: now, yaw: state.yaw, pitch: state.pitch }],
-        };
-      } else if (pointers.size === 2) {
-        const [a, b] = [...pointers.values()];
-        pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: state.zoom };
-        drag = null;
-      }
-      if (continuous === 0 && !benchmark) lastRender = now;
-      continuous++;
-    });
-    ui.canvas.addEventListener('pointermove', event => {
-      if (!pointers.has(event.pointerId)) return;
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (pinch && pointers.size === 2) {
-        const [a, b] = [...pointers.values()];
-        const distance = Math.hypot(a.x - b.x, a.y - b.y);
-        state.zoom = clamp(pinch.zoom * pinch.distance / Math.max(distance, 1), 0.55, 1.3);
-        applyCamera();
-      } else if (drag) {
-        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-        drag.x = event.clientX; drag.y = event.clientY;
-        drag.moved = Math.max(drag.moved, Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY));
-        if (drag.moved > 6) ui.root.dataset.looking = 'true';
-        const perPixel = camera.camera.fov / Math.max(1, camera.camera.horizontalFov ? ui.canvas.clientWidth : ui.canvas.clientHeight);
-        state.yaw += dx * perPixel;
-        state.pitch = clamp(state.pitch + dy * perPixel, -62, 62);
-        const now = performance.now();
-        drag.samples.push({ t: now, yaw: state.yaw, pitch: state.pitch });
-        while (drag.samples.length > 2 && now - drag.samples[0].t > LOOK_VELOCITY_WINDOW_MS) drag.samples.shift();
-        applyCamera();
-      }
-    });
-    const release = event => {
-      if (!pointers.has(event.pointerId)) return;
-      pointers.delete(event.pointerId);
-      continuous = Math.max(0, continuous - 1);
-      const now = performance.now();
-      // A finger wobbles: a short press that moved a little is still a tap.
-      const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
-      const isTap = Boolean(drag && event.type === 'pointerup' && drag.moved < (touch ? 16 : 8) && now - drag.time < (touch ? 600 : 450));
-      if (isTap) tapAt(event.clientX, event.clientY);
-      else if (drag && event.type === 'pointerup' && !reduced() && drag.samples.length >= 2) {
-        while (drag.samples.length > 2 && now - drag.samples[0].t > LOOK_VELOCITY_WINDOW_MS) drag.samples.shift();
-        const first = drag.samples[0], last = drag.samples[drag.samples.length - 1];
-        const staleMs = now - last.t;
-        const spanMs = last.t - first.t;
-        if (staleMs <= 60 && spanMs >= 1) {
-          const dtSec = Math.max(0.012, spanMs / 1000);
-          startLookInertia((last.yaw - first.yaw) / dtSec, (last.pitch - first.pitch) / dtSec);
-        }
-      } else if (event.type === 'pointercancel') {
-        stopLookInertia();
-      }
-      if (pointers.size < 2) pinch = null;
-      if (pointers.size === 0) delete ui.root.dataset.looking;
-      drag = null;
-    };
-    ui.canvas.addEventListener('pointerup', release);
-    ui.canvas.addEventListener('pointercancel', release);
-    // The wheel belongs to the page until the visitor is using the walkthrough. Inside someone else's page:
-    // a trackpad pinch only, once engaged. On our own pages: a pinch, full screen, a page with nothing to
-    // scroll, or after a press or key on the walkthrough, until the pointer leaves it or focus moves on.
-    let wheelHeld = false;
+    // Drag-to-look & inertia are attached early above so loaded panos can be dragged before 3D boots.
     const releaseWheel = () => { wheelHeld = false; };
     stage.addEventListener('pointerleave', releaseWheel);
     ui.canvas.addEventListener('blur', releaseWheel);
@@ -2577,7 +2610,7 @@
       return Boolean(root && root.scrollHeight > root.clientHeight + 1);
     };
     ui.canvas.addEventListener('wheel', event => {
-      if (!ready) return;
+      if (!canLookAround()) return;
       if (framed ? (!event.ctrlKey || !engaged) : (!event.ctrlKey && !wheelHeld && !isFull() && pageScrolls())) return;
       event.preventDefault();
       stopLookInertia();
@@ -2585,7 +2618,7 @@
       applyCamera();
     }, { passive: false });
     ui.canvas.addEventListener('keydown', event => {
-      if (!ready || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (!canLookAround() || event.altKey || event.metaKey || event.ctrlKey) return;
       engaged = true;
       const key = event.key;
       const handled = () => { event.preventDefault(); stopLookInertia(); wheelHeld = true; dismissHint(true); };
@@ -2652,10 +2685,10 @@
     ui.autoTour.hidden = manifest.stops.length < 2;
     ui.autoTour.addEventListener('click', () => startAutoTour());
     ui.viewToggle.addEventListener('click', () => toggleViewControls());
-    ui.lookLeft.addEventListener('click', () => { if (!ready) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.yaw += 15; applyCamera(); });
-    ui.lookRight.addEventListener('click', () => { if (!ready) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.yaw -= 15; applyCamera(); });
-    ui.zoomIn.addEventListener('click', () => { if (!ready) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.zoom = clamp(state.zoom * 0.88, 0.55, 1.3); applyCamera(); });
-    ui.zoomOut.addEventListener('click', () => { if (!ready) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.zoom = clamp(state.zoom / 0.88, 0.55, 1.3); applyCamera(); });
+    ui.lookLeft.addEventListener('click', () => { if (!canLookAround()) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.yaw += 15; applyCamera(); });
+    ui.lookRight.addEventListener('click', () => { if (!canLookAround()) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.yaw -= 15; applyCamera(); });
+    ui.zoomIn.addEventListener('click', () => { if (!canLookAround()) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.zoom = clamp(state.zoom * 0.88, 0.55, 1.3); applyCamera(); });
+    ui.zoomOut.addEventListener('click', () => { if (!canLookAround()) return; stopLookInertia(); stopAutoTour(false); engaged = true; dismissHint(true); state.zoom = clamp(state.zoom / 0.88, 0.55, 1.3); applyCamera(); });
     ui.root.addEventListener('pointerdown', event => {
       dismissHint(true);
       if (autoTimer && !ui.autoTour.contains(event.target)) stopAutoTour(false);
@@ -2815,13 +2848,13 @@
     let hintTimer = null;
     // The hint goes after nine seconds or on the first move. Only a real press, drag or key marks it as
     // seen: someone who looked away while it timed out sees it again next time.
-    function dismissHint(byUser = false) {
+    dismissHint = function dismissHint(byUser = false) {
       if (ui.hint.hidden) return;
       ui.hint.hidden = true;
       clearTimeout(hintTimer);
       if (!byUser) return;
       try { localStorage.setItem(HINT_KEY, '1'); } catch { /* per-viewer convenience only */ }
-    }
+    };
     function offerHint() {
       let seen = false;
       try { seen = localStorage.getItem(HINT_KEY) === '1'; } catch { seen = false; }
@@ -2844,12 +2877,28 @@
       stats.pano = { mode: 'loading', opacity: 0, splatPaused: false, loaded: 0, failed: 0 };
       syncPano();
     }
+    function scheduleIdlePanoPrefetch() {
+      if (torndown || !hasPanos || saveData) return;
+      const run = () => {
+        if (torndown) return;
+        const next = stepStop(hereStop(), 1, manifest.stops.length);
+        if (next >= 0 && manifest.stops[next]?.pano) ensurePano(next);
+      };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run);
+      else setTimeout(run, 150);
+    }
     function onStopTransition(index, starting) {
       if (!hasPanos) return;
       if (starting) {
         clearTimeout(panoMoveTimer);
         panoMoveTimer = null;
+        transitionHadLoadedPano = panoLoadedFor(index);
         if (manifest.stops[index]?.pano) ensurePano(index);
+        if (transitionHadLoadedPano) {
+          panoMoving = false;
+          syncPano();
+          return;
+        }
         currentPanoOpacity = 0;
         if (!reduced()) {
           panoMoving = true;
@@ -2857,9 +2906,10 @@
         }
         return;
       }
-      if (reduced()) {
+      if (reduced() || transitionHadLoadedPano) {
         panoMoving = false;
         syncPano();
+        scheduleIdlePanoPrefetch();
         return;
       }
       panoMoveTimer = setTimeout(() => {
@@ -2867,16 +2917,55 @@
         if (torndown) return;
         panoMoving = false;
         syncPano();
-        if (typeof requestIdleCallback === 'function' && !saveData) {
-          requestIdleCallback(() => {
-            if (torndown) return;
-            const next = state.stop + 1;
-            if (next < manifest.stops.length && manifest.stops[next]?.pano) ensurePano(next);
-          });
-        }
+        scheduleIdlePanoPrefetch();
       }, PANO_FADE_MS);
     }
 
+    const visibility = () => { if (document.hidden) stopLookInertia(); else requestRender(); };
+    document.addEventListener('visibilitychange', visibility);
+    const observer = new ResizeObserver(() => {
+      fitBar();
+      posterSpec = ready ? posterFor(manifest, aspect()) : posterSpec;
+      app?.updateCanvasSize?.();
+      applyCamera();
+      if (ready && !ui.roomsBar.hidden && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (!torndown) markCurrent(false); });
+    });
+    observer.observe(stage);
+
+    if (previewOnly) {
+      buildRoomPills();
+      buildStopsPanel();
+      aboutContents();
+      buildMap();
+      markCurrent();
+      ui.canvas.hidden = false;
+      ui.bar.hidden = false;
+      ui.progress.hidden = true;
+      ui.bar.append(ui.status);
+      ui.status.textContent = '3D walkthrough enhancing';
+      ui.root.dataset.state = 'ready';
+      ready = true;
+      phase = 'complete';
+      toggleMap(false);
+      fitBar();
+      applyCamera();
+      syncPano();
+      engagementStop(manifest.stops[state.stop >= 0 ? state.stop : manifest.start]?.id || null);
+      tellStop(state.stop);
+      scheduleIdlePanoPrefetch();
+      settle({ readiness: 'viewer-ready', marks, stats });
+      viewer = {
+        destroy() {
+          engagementStop(null);
+          observer.disconnect();
+          document.removeEventListener('visibilitychange', visibility);
+          document.removeEventListener('fullscreenchange', fullscreenChanged);
+          document.removeEventListener('webkitfullscreenchange', fullscreenChanged);
+          document.removeEventListener('keydown', escapeFull);
+          setPseudo(false);
+        },
+      };
+    } else {
     // ----- chunked packages: the room you are in, the rooms beyond its doorways, nothing further -----
     // Phases after the first frame: 'room' while newly held chunks load at the coarsest level (the room you walked
     // into first, then its neighbours), then 'detail' while the current chunk streams its promoted level.
@@ -2899,7 +2988,7 @@
       if (phase === 'complete') continuous++;
       maxLoading = 0; sawLoading = false; readyFrames = 0;
     }
-    function promoteCurrent() {
+    promoteCurrent = function () {
       const plan = chunkPlan(chunked, currentChunk, { held: [...held.keys()], budget: governor.state.budget, saveData, finest: finestChunkLevel(profile) });
       stats.level = plan.hold.find(item => item.id === currentChunk).level;
       setChunkLevel(held.get(currentChunk), stats.level);
@@ -2929,7 +3018,7 @@
     }
     // The viewer is heading into chunk `id`: the chunk left behind drops to the coarsest level, the new one loads
     // first if it is not here yet (with a small note that does not block looking or moving), then its neighbours.
-    function enterChunk(id) {
+    enterChunk = function (id) {
       if (!ready || !id || id === currentChunk) return;
       setChunkLevel(held.get(currentChunk), coarsest);
       currentChunk = id;
@@ -2946,7 +3035,7 @@
       ui.progress.firstChild.style.transform = 'scaleX(0)';
     }
     // On arrival: chunks two or more doorways from here are destroyed and their data unloaded.
-    function releaseFarChunks() {
+    releaseFarChunks = function () {
       for (const id of chunkPlan(chunked, currentChunk, { held: [...held.keys()] }).unload) {
         const item = held.get(id);
         held.delete(id);
@@ -3040,13 +3129,7 @@
           if (ui.status.textContent === 'Sharpening detail…') ui.status.textContent = '';
           continuous = Math.max(0, continuous - 1);
           syncPano();
-          if (typeof requestIdleCallback === 'function' && !saveData) {
-            requestIdleCallback(() => {
-              if (torndown) return;
-              const next = state.stop + 1;
-              if (next < manifest.stops.length && manifest.stops[next]?.pano) ensurePano(next);
-            });
-          }
+          scheduleIdlePanoPrefetch();
         }
       }
     });
@@ -3082,17 +3165,6 @@
       }
       lastRender = (continuous > 0 || benchmark) ? now : 0;
     });
-    const observer = new ResizeObserver(() => {
-      fitBar();
-      posterSpec = ready ? posterFor(manifest, aspect()) : posterSpec;
-      app.updateCanvasSize();
-      applyCamera();
-      if (ready && !ui.roomsBar.hidden && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (!torndown) markCurrent(false); });
-    });
-    observer.observe(stage);
-    // A lost graphics context (iOS reclaims it when another app opens) usually comes back: wait 5 s of visible
-    // time for the restore before giving up. The engine itself restores its resources. A final loss keeps the
-    // visitor's stop for Try again, which comes back one budget level lower (RESUME_KEY).
     let lostWait = null;
     const lost = event => {
       event?.preventDefault?.();
@@ -3116,8 +3188,6 @@
     device.on?.('devicerestored', restored);
     ui.canvas.addEventListener('webglcontextlost', lost);
     ui.canvas.addEventListener('webglcontextrestored', restored);
-    const visibility = () => { if (document.hidden) stopLookInertia(); else requestRender(); };
-    document.addEventListener('visibilitychange', visibility);
 
     buildRoomPills();
     buildStopsPanel();
@@ -3150,6 +3220,7 @@
         originalDestroy();
       },
     };
+    }
     const controller = {
       stats: () => ({ ...stats, marks: { ...marks }, phase, stop: state.stop, fps: medianFps(stats.frames),
         ...(chunked ? { chunk: currentChunk, chunks: [...held].map(([id, item]) => ({ id, level: item.level, settled: item.settled })) } : {}) }),
@@ -3172,7 +3243,7 @@
       } : null),
       // For QA and measurement: the camera state and where each stop's floor disc projects.
       inspect: () => {
-        const discs = manifest.stops.map(stop => { world.set(...stop.floor); camera.camera.worldToScreen(world, screen); return [screen.x, screen.y, screen.z]; });
+        const discs = camera?.camera ? manifest.stops.map(stop => { world.set(...stop.floor); camera.camera.worldToScreen(world, screen); return [screen.x, screen.y, screen.z]; }) : [];
         return { state: { ...state, position: [...state.position] }, discs, ready, move: lastMove && { ...lastMove, moving: false } };
       },
       benchmark(seconds = 5, degreesPerSecond = 30) {

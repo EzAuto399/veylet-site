@@ -324,7 +324,7 @@ test('the page speaks to the client: no operator, payment, support or listing-bu
   const flat = handoff.replace(/\s+/g, ' ');
   assert.doesNotMatch(flat, /Not payment|operator|Veylet support|leave out the address|until the operator revokes/i);
   assert.doesNotMatch(flat, /embed code|QR|Domain|listing builder|mailto:yoda/i);
-  assert.match(flat, /<a class="client-made" href="https:\/\/veylet\.com">Made with Veylet<\/a>/);
+  assert.match(flat, /<a class="client-made" href="https:\/\/veylet\.com\/see\?utm_source=tour_watermark&amp;utm_medium=referral">Made with Veylet<\/a>/);
   assert.match(flat, /<p class="client-truth" id="client-truth" hidden>Captured on site with an iPhone\. Not to scale\.<\/p>/);
   assert.match(flat, /id="client-footnote">A private link, not listed publicly\.<\/p>/);
   assert.match(flat, /id="client-trouble" data-tour-help hidden>Trouble opening it\? Try another browser, or ask the person who sent it\.<\/p>/);

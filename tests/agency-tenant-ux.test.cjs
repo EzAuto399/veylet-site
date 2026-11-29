@@ -122,9 +122,11 @@ test('account desk status filter pills combine with text search, and enquiries e
     { id: 't1', property_id: 'p1', status: 'ready', storage_path: 'w1/t1/package.zip', created_by: 'user-1', share_token: null, created_at: '2026-10-01T00:00:00Z' },
     { id: 't2', property_id: 'p2', status: 'ready', storage_path: 'w1/t2/package.zip', created_by: 'user-1', share_token: TOKEN, created_at: '2026-10-02T00:00:00Z' },
   ];
+  let copied = '';
   const h = await loadDesk({
     tables: { tours: { data: tours }, properties: { data: properties } },
     approved: ['t2'],
+    navigator: { onLine: true, clipboard: { writeText: async t => { copied = t; } } },
     rpc: {
       get_tour_view_stats: async () => ({ data: [{ opens: 12, call_taps: 2, email_taps: 1 }] }),
       get_property_campaign_details: async () => ({ data: [{ campaign_mode: 'lease', headline: 'River apartment', bedrooms: 2, bathrooms: 1, car_spaces: 1 }] }),
@@ -159,6 +161,9 @@ test('account desk status filter pills combine with text search, and enquiries e
   assert.ok(mail, 'enquiry email is a clickable mailto: link');
   assert.ok(csvLink && csvLink.getAttribute('href').startsWith('data:text/csv;charset=utf-8,'), 'CSV download link present');
   assert.equal(updateBtn.textContent, 'Copy landlord update');
+  await updateBtn.fire('click');
+  assert.match(copied, /3D walkthrough opens: 12/);
+  assert.match(copied, /2 calls · 1 email/);
 });
 
 test('tour-player-v2 exposes accessible progressbar, Auto-tour toggle, and 44px touch Look/Zoom controls', () => {

@@ -190,23 +190,13 @@
   }
 }
 @container (max-width: 440px) {
-  .v2-stage .v2-rooms,
-  .v2-stage .v2-rooms[data-more] {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    gap: 4px;
-    padding: 2px 0;
-    -webkit-mask-image: none;
-    mask-image: none;
+  .v2-stage .v2-rooms {
+    gap: 5px;
+    padding: 3px 0;
   }
   .v2-stage .v2-rooms .v2-room-pill {
-    padding: 8px 11px;
-    font-size: 12px;
-  }
-}
-@container (max-width: 390px) {
-  .v2-stage:not(.v2-filled, :fullscreen) .v2-rooms {
-    display: none;
+    padding: 8px 12px;
+    font-size: 12.5px;
   }
 }
 @container (min-width: 760px) {

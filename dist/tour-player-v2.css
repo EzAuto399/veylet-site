@@ -955,6 +955,12 @@
 .v2-fp-lightbox-floors .v2-floor:active {
   transform: scale(0.97);
 }
+@media (pointer: coarse) {
+  .v2-map-mode { min-height: 44px; padding-inline: 10px; }
+  .v2-fp-expand { width: 44px; height: 44px; }
+  .v2-floors .v2-floor,
+  .v2-fp-lightbox-floors .v2-floor { min-height: 44px; min-width: 44px; }
+}
 
 /* Quick-jump room pill scrubber and named destination hotspots. */
 .v2-bar { flex-wrap: wrap; }

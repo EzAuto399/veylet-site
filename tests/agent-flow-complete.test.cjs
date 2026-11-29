@@ -322,7 +322,7 @@ test('dist/conversion.css defines accessible [data-app-qr-modal] dialog styles a
 test('dist/start/index.html reflects v1.1 optional practice room flow', () => {
   const html = read('start/index.html');
   assert.doesNotMatch(html, /and the app unlocks real captures once your practice room passes/);
-  assert.match(html, /you can try an optional practice room first or go straight to capturing a space room by room/);
+  assert.match(html, /Try an optional practice room first or go straight to capturing your first space room by room/);
 });
 
 /* ---- Desk harness for Release-5 controls & printable open-home sheet -------- */
