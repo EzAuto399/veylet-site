@@ -35,6 +35,58 @@
         ],
         "createdAt": "2026-11-30T04:26:58.546Z",
         "reason": "Design-system review: all seven generated pages use Veylet Studio Paper #f4f1e9, documented in .impeccable/design.json and already accepted on their dist sources."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "cloudflare/output/site/open/capture/index.html",
+          "cloudflare/output/site/privacy/index.html",
+          "cloudflare/output/site/report/index.html",
+          "cloudflare/output/site/request/index.html",
+          "cloudflare/output/site/see/index.html",
+          "cloudflare/output/site/start/index.html",
+          "cloudflare/output/site/status/index.html"
+        ],
+        "createdAt": "2026-11-30T04:36:32.018Z",
+        "reason": "Design review: the computed background is the documented Studio Paper token #f4f1e9 on these generated pages."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "cloudflare/output/site/see/see.css",
+          "cloudflare/output/site/showcase.css"
+        ],
+        "createdAt": "2026-11-30T04:36:32.031Z",
+        "reason": "Design review: the transparent top and bottom borders form the triangular play glyph in the paused control."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "cloudflare/output/site/start/index.html"
+        ],
+        "createdAt": "2026-11-30T04:36:32.042Z",
+        "reason": "Design review: the remaining three alerts are edge-to-edge illustrations inside move-stage frames. The captions are inset, and the mobile section heading has separate verified padding."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "cloudflare/output/site/see/index.html"
+        ],
+        "createdAt": "2026-11-30T04:36:32.055Z",
+        "reason": "Design review: the phone video fills its display. The FAQ has no computed border in either tested layout and its heading is inset."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "cloudflare/output/site/request/index.html"
+        ],
+        "createdAt": "2026-11-30T04:36:32.067Z",
+        "reason": "Design review: the desktop form has interior padding. On mobile the surrounding border and background are removed, making the page gutter the inset."
       }
     ]
   }

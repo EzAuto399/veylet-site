@@ -246,7 +246,7 @@
     {
       "path": "404.html",
       "bytes": 2931,
-      "sha256": "fea48c288f6bdc6da15e958db235b7f6c8a6a98206c66b9871a4085755d9ff72",
+      "sha256": "10b99d2266f7a3b3da4d28a6d9f39a60fc67e6b45edd3defd750722202095786",
       "headerProfile": 1
     },
     {
@@ -264,7 +264,7 @@
     {
       "path": "about/index.html",
       "bytes": 8679,
-      "sha256": "4351c16bcebb87ff6017d8ae57bb4ceda05ea3a7362bdc3abff9c3a42c4bbd8c",
+      "sha256": "714cde01e7be2365ead06357bc5dda3493f4143b54f6da0908653d1c47ddae2a",
       "headerProfile": 1
     },
     {
@@ -294,7 +294,7 @@
     {
       "path": "account/index.html",
       "bytes": 26065,
-      "sha256": "bd46f46c50c5d65a9483150fc7297740fd7063bae8690e5ba7dc99e80cce6e8e",
+      "sha256": "930540e3efa1211e4f4534825a654be298603e39ccdb3c1b086605dfab2365a5",
       "headerProfile": 1
     },
     {
@@ -324,229 +324,229 @@
     {
       "path": "app/account/index.html",
       "bytes": 12475,
-      "sha256": "131e434bbbdca1d4a8167917c887a97af8aa28a6e24b3c685813a3f7d87682ae",
+      "sha256": "90cfdfe01fc3c4f3f5af829b14eba12b8e98c365706115301b900d92390820e1",
       "headerProfile": 5
     },
     {
       "path": "app/help/approve-and-share/index.html",
       "bytes": 5432,
-      "sha256": "ac8618802cee08147b6e5e07f95e720178caf70f0bcb49a26bd7bcdc8c7f37a7",
+      "sha256": "8a80d061f31c34e1ed7d5a065465bf47a0683ef44d59ca8e94de58afe1621744",
       "headerProfile": 5
     },
     {
       "path": "app/help/delete-account/index.html",
       "bytes": 4132,
-      "sha256": "56b28b286dff42e34423683ded3958899a388da01d7b5844358c28f880a82552",
+      "sha256": "0336a942c703d340437e4357fed5d6cd3e155c92929201b82d6765d528522b34",
       "headerProfile": 5
     },
     {
       "path": "app/help/doorways/index.html",
       "bytes": 4144,
-      "sha256": "76d9da67c7694c4521c15502b19865e5c378e12f30d31b89b6df8caecd730ea5",
+      "sha256": "c5ab233056f65325c0997c0987394ac38daaaca6fd265a1655117b5d9f26aac3",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/ai_visual/index.html",
       "bytes": 946,
-      "sha256": "3e8bcea75153c2f51087d5a0e9c0971c33a3802b88aa189fdf38b876ee16f005",
+      "sha256": "8aaf711a0a05a927f790e371b1c422e78669ce2a2e573c2f0311109ad31b2fa7",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/coverage/index.html",
       "bytes": 884,
-      "sha256": "b118df9633e814c2b12dc6f3737e28c1a08855b817a1d2c9e7b7f2bb6c8b6f7a",
+      "sha256": "9cc07ba78d58ec1cd84ff20a412638f9721f03190339b2f7ae5a30bd3bf2d8da",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/few_views/index.html",
       "bytes": 952,
-      "sha256": "a31578efa72641df706eb07aab6aee1c7c222fa1321dddc8c08001c9fe55cdbb",
+      "sha256": "3d655fe3c9cbbedab0ca959b089bc9846b262e890386b920b63467125f20df51",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/floaters/index.html",
       "bytes": 914,
-      "sha256": "e32866b85aa53ec22f68c85a1497e278fbbbf9554215fc6e8c3b3273d500f215",
+      "sha256": "39b2c19dc4e8da543e24e252fbe0a9898ab1bbbadac63e383274abccfee0ca41",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/no_depth/index.html",
       "bytes": 4312,
-      "sha256": "735664cf40928563b00e277d071b6ecefe4f529238de34ef7db7b4405e4e16d5",
+      "sha256": "2ea05ddfffced0699846b4c6a7d45b0d32e826b8aadcd85f760cf3e8a8eaf8df",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/no_floor/index.html",
       "bytes": 899,
-      "sha256": "bb79c4fff424ef4ec4f7bac9121e64fed2ec972e1bb6c27dd20945842eb5d9dc",
+      "sha256": "6f542885c2cf6e11539dc3af8055a9137021a304347b7d55999b11178e829a9c",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/no_frames/index.html",
       "bytes": 4443,
-      "sha256": "089861176377b4ab280f74dec2c89172054e29446156cc8b7357d3bfad7e3d4c",
+      "sha256": "1c260c872a98a3bca5fad8f625ab4cd0c19e8540a65525e47a5146528772eb5c",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/not_connected/index.html",
       "bytes": 933,
-      "sha256": "e08aff88febc4b03bafb70ce40718932886d3af417f88b2a0011cad47d3dbfa9",
+      "sha256": "bb6b0012ccfe59351ec0b0690b5983418fbf0e81df268fe6b09c8984c4e4b708",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/not_property/index.html",
       "bytes": 4101,
-      "sha256": "06e89a7b74d978fc02468fa659740547a184b9a7232066b24f53d5b5208f95bf",
+      "sha256": "27f5eac2081e39a8bff42ccacd9cefaee4588fb855d40100b456aca2ebecad88",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/phone_budget/index.html",
       "bytes": 4192,
-      "sha256": "25340c7bd95453e02a121efb9cd1572f0ab16ff55cd86afd3816b41d48618cea",
+      "sha256": "cf57cdeed94b451b43ae6d23eb140478ffcb79c7fd261e88f27a2b42dad709bc",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/photo_match/index.html",
       "bytes": 887,
-      "sha256": "ec84a9f7e962e920008bad0997517afca18dab80b24216c2ae651fc1c07bd8a3",
+      "sha256": "f1018018d7cabd83d44d3248b48acf0f2359b5c75a2d8b79d46f78baeca39d2b",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/upload_limits/index.html",
       "bytes": 4166,
-      "sha256": "32bc50c68c4ee8ded503f8a4c6db0a60782fae45e1e5a9006a32dede6d3e03eb",
+      "sha256": "2fda71eaa8cff91ad4c4b762f807f96c2e7fb99f4a5dd4e66da61dc6785fe40b",
       "headerProfile": 5
     },
     {
       "path": "app/help/fix/worth-a-look/index.html",
       "bytes": 6249,
-      "sha256": "421f32301609db747c13a1ebb40f72da48d0f508fef97bfbfb37f16b7efc97ba",
+      "sha256": "2703285db504f17b4372a223b43bcb5adb99f710723a2ac10582b2c91a711456",
       "headerProfile": 5
     },
     {
       "path": "app/help/index.html",
       "bytes": 10053,
-      "sha256": "d496c451bcea01d0ed774b9b3c1c38f255c2875abf1374c2774cfe470a6e3209",
+      "sha256": "a890fbf07ab6196140ddd2db54ac6f183bf9f840fcc5ef95b83f53a86aeaa5a9",
       "headerProfile": 5
     },
     {
       "path": "app/help/install-and-sign-in/index.html",
       "bytes": 4106,
-      "sha256": "cb8815b085696c8ed69dae95f91f8ecfc3a75aa06239dc42706702051cd6bd5d",
+      "sha256": "9921a287523428c5d62dec134121ab24b69dad71e53510cc5773ac0345261c4d",
       "headerProfile": 5
     },
     {
       "path": "app/help/light-mirrors-windows/index.html",
       "bytes": 4122,
-      "sha256": "a731d19998e0f250fe7e0096ff39af085e755e874c4c35c9287e0fee7b62f50c",
+      "sha256": "5b6cccd66bfd742c1e91d3c287baaa9433d96b5967d3b000d926f4300e6925ee",
       "headerProfile": 5
     },
     {
       "path": "app/help/pause-or-turn-off/index.html",
       "bytes": 4538,
-      "sha256": "517cdb7b1d5600dc18191fb9d9329ca57cce18712f686c0f2844d46248b2c79c",
+      "sha256": "f04e142984d31c1dc7af9d767c89e533a778c87f81ea2fcc2f9d8b04f13918fd",
       "headerProfile": 5
     },
     {
       "path": "app/help/phone-check/index.html",
       "bytes": 4639,
-      "sha256": "27c39e73dd18e43145974cb10f464a2e7548713ae0931f5e78e807a1ba0ba6cf",
+      "sha256": "4eeda3218dcd31b5976b40866c47575c67e91c6a24c13ebb3e8110dd636814f4",
       "headerProfile": 5
     },
     {
       "path": "app/help/practice-room/index.html",
       "bytes": 4722,
-      "sha256": "591a9a30b7bcf7123f37399d1d40e125cfc6136ed76e48417de438fd284658e5",
+      "sha256": "2b08301f77fc70d429c5603094cca604b5fa7f591f1f3dee44153d755a2fd6cd",
       "headerProfile": 5
     },
     {
       "path": "app/help/privacy-and-consent/index.html",
       "bytes": 4380,
-      "sha256": "bae3387dbee2b1ac134bc0a6f8a8b4d9f0707cb86dac5c00be1a8de37c1736dc",
+      "sha256": "09e9fe8e9d7a6fdaa9165f355cefe57c301cfe0b1eedb8ae2c50612c726c2a51",
       "headerProfile": 5
     },
     {
       "path": "app/help/render-status/index.html",
       "bytes": 4988,
-      "sha256": "a0ce1a099b6a842fdd2a8a487fe43c263727fe03938ea9767e5b4f79a35be601",
+      "sha256": "5daa017586ffabbeafee5c833ff52ec1978fe7d62768cc376030658d943ce5aa",
       "headerProfile": 5
     },
     {
       "path": "app/help/share-your-walkthrough/index.html",
       "bytes": 4987,
-      "sha256": "4eeeac3c4acb3a5da5ce3cc1c02aa9069a42b287405744accc068ae68df5ac59",
+      "sha256": "1ffffadde8ead4ef107368a9905f20e8e1926017f8daefcef45cae03dc766b46",
       "headerProfile": 5
     },
     {
       "path": "app/help/uploading/index.html",
       "bytes": 4193,
-      "sha256": "ac9bb085d6a81b877f5b7e76b7535b41e00dc04cea24c7c9ad6c6359ef4ec5c1",
+      "sha256": "d14ebe27c8255e464c83168dcf06752e940b0ac09075f4e9c68d7fa8f4cf4ec9",
       "headerProfile": 5
     },
     {
       "path": "app/help/walk-a-room/index.html",
       "bytes": 4575,
-      "sha256": "2ffd900d4b275f407501b9185316c544b83d235de276853f584c69d7b470800f",
+      "sha256": "96d7294213b13d70096a76b05a9a62a6d19b0638879e7b31a297b4890db09915",
       "headerProfile": 5
     },
     {
       "path": "app/help/website/index.html",
       "bytes": 4799,
-      "sha256": "e27f86054792772ce520041fc822dc03aec4ec2bdeff13da74394b85ad4b36b1",
+      "sha256": "569a0f52108760e2efcf4db63fe68fb29709744e893029f0b7c2756631239ef2",
       "headerProfile": 5
     },
     {
       "path": "app/help/what-you-need/index.html",
       "bytes": 4057,
-      "sha256": "9229eb2968a04d55b3ce70925908c8ab811bf449a1312468a2b47372a9231706",
+      "sha256": "043b505e2aeda93652eb1e0f5910fed86f0a02df9ceb7ba9d9253d5673c56395",
       "headerProfile": 5
     },
     {
       "path": "app/help/what-your-client-sees/index.html",
       "bytes": 4795,
-      "sha256": "32153bd10ec3c976ab490b61f877369a54f4315e028749564be54182d2adcee3",
+      "sha256": "c99bf8cb46fffc1fb6fc2b9ad8d8ee3ce149aac04958c61c3f742bc58edcd882",
       "headerProfile": 5
     },
     {
       "path": "app/help/whole-home/index.html",
       "bytes": 4277,
-      "sha256": "7aeefe10659895d34e44cfab3d4af7722e1b4ffec9e691e2b715328905e5697f",
+      "sha256": "502a209eeb695086163cdd3008609ff66942da7d7fab45c3a267a74ce7766f63",
       "headerProfile": 5
     },
     {
       "path": "app/help/your-plan/index.html",
       "bytes": 5036,
-      "sha256": "27c111189ee322647c90a179a5d61318690a4ffff17715203b4879f38e964c54",
+      "sha256": "a4e2df200858c791215664a01c209ac6bd6784c9731563237362dfc263260cb7",
       "headerProfile": 5
     },
     {
       "path": "app/privacy/index.html",
       "bytes": 15535,
-      "sha256": "ab58445831196e1476fea5658b57940bff8e1cf1d72c121cdb5bb886101f9453",
+      "sha256": "2ce3fde5c243decd49592c72a5735c1314f89a1e61c038139e5ea3bd4ca3da6d",
       "headerProfile": 5
     },
     {
       "path": "app/status/index.html",
       "bytes": 3369,
-      "sha256": "6f1ecfd0b93662d4937c0fbb2d03c1202084cecf93dc87f78749919455ddb059",
+      "sha256": "43a981b1e1f571753f1a80c00e8eccccc841afc843b08796c9d607bc8d0099a4",
       "headerProfile": 5
     },
     {
       "path": "app/support/index.html",
       "bytes": 4169,
-      "sha256": "b4731b17255a0828442a1aca88b9658f5e275610d7f286bca11c51e3b3d0b94a",
+      "sha256": "c83b57ccb9bc65f337617833bec042b2da57ba3409123b63cadb23de461822ed",
       "headerProfile": 5
     },
     {
       "path": "app/terms/index.html",
       "bytes": 11722,
-      "sha256": "4e92b5d2c369605271062802341203581146080bc7e0d875a1fc5c21fc869f47",
+      "sha256": "6996dac276f0bda608eb1647ef45afb0c53663e41e683ce9551926bd738807fd",
       "headerProfile": 5
     },
     {
       "path": "auth/callback/index.html",
       "bytes": 2852,
-      "sha256": "bd10fd7d771a9e6ea5f0548459ef4289fab8c1097209318e42a3c1f60831c8f5",
+      "sha256": "9269476b2067ee8dd10431bd8abf93497378cbda1c37c81b2233c372a93ad694",
       "headerProfile": 1
     },
     {
@@ -558,7 +558,7 @@
     {
       "path": "build-info.json",
       "bytes": 2790,
-      "sha256": "0c767c7f8979fe79af16e672580193c69b26bb0295a5fbefb6d7fe2243b9e674",
+      "sha256": "2ddae9650e9cf50683b5f96132584fec1808563aff74b0163984fcc6aff6e759",
       "headerProfile": 6
     },
     {
@@ -618,151 +618,151 @@
     {
       "path": "guides/3d-tour-cost-australia/index.html",
       "bytes": 26617,
-      "sha256": "c919f027c1c56268280ac8212b85d8f5a7b1fff887ca6e7f78acf17f45886039",
+      "sha256": "e2369d1378db6c893e4947c3e7ccfa5f6ca3dd47260744ff72bf95fa02902cab",
       "headerProfile": 1
     },
     {
       "path": "guides/3d-tours-realestate-com-au-domain/index.html",
       "bytes": 25345,
-      "sha256": "29155ec88d3a08bff5e5b8526c105179f28ee7483c57ea0ea6038bbb0b6211b5",
+      "sha256": "9ee83e3fe9629511d83183e1184d7021a9fc338bf5135a11e124ec95ca634c52",
       "headerProfile": 1
     },
     {
       "path": "guides/do-3d-tours-help-sell-faster/index.html",
       "bytes": 22198,
-      "sha256": "0a3e03bcadd991b0eb641ec5bc86d687ecb7449ef56c818e30c0018c90a29436",
+      "sha256": "12ad714cac0dbfde858c76873ef638352a5a1b9ae988a0614b4a0be3f82d53d6",
       "headerProfile": 1
     },
     {
       "path": "guides/index.html",
       "bytes": 10565,
-      "sha256": "a3ee97d7250c9b61dcb9e8a342a7b2c1b1d0a75bfb2db019d76be520471ab229",
+      "sha256": "a5d1babe9abd33b6233d7d470405b38397c5d2445604460c3316fb4baba81759",
       "headerProfile": 1
     },
     {
       "path": "guides/iphone-lidar-vs-matterport/index.html",
       "bytes": 20499,
-      "sha256": "3281227ec14a7efe7cbfb544393c4f89c539f5c4007ae1f5986294175135d7b4",
+      "sha256": "03a2cfc49329ef80fae65c91d5a31fab0df6e959561f2a1564be9cbbc322e0b7",
       "headerProfile": 1
     },
     {
       "path": "guides/privacy-3d-home-tour/index.html",
       "bytes": 22572,
-      "sha256": "84e2b59483f3e7f28256b03b557d89e61da5be3cfa0ac06a17a04dfe59b719e4",
+      "sha256": "6cd3416fb95206a619a8e3d3187e64226ccb35c660d6c1919b35137190f0caaa",
       "headerProfile": 1
     },
     {
       "path": "guides/rental-virtual-inspections-australia/index.html",
       "bytes": 16204,
-      "sha256": "51788c80eeb742cb6fddb9c30472c5fbc0da4acf81af330a9f44bf53a776ed48",
+      "sha256": "952f0039737e0e4a85526016696b21d283b49df7236e26f6a03067d3eb080a34",
       "headerProfile": 1
     },
     {
       "path": "guides/what-is-a-3d-walkthrough/index.html",
       "bytes": 18644,
-      "sha256": "a21a8677570e43b1208819ea3939b287156d841985d783dbacc2a37118753f2f",
+      "sha256": "adac538494070e480bbf61632f3ac9498f3e09039970c783e3f848922692003e",
       "headerProfile": 1
     },
     {
       "path": "handoff/index.html",
       "bytes": 8813,
-      "sha256": "21055577b1ea7afe334c81e94607812fea541a4afded0065cc86a37e80fb0d48",
+      "sha256": "148182cd3331c0835f8ae060b90321d548f85998be69064770d77301c51bfea8",
       "headerProfile": 1
     },
     {
       "path": "help/approve-and-share/index.html",
       "bytes": 8350,
-      "sha256": "adc8208a799b2fc26757d162eca85d7c56efb1fa3d56fb85995e9cc390615b3b",
+      "sha256": "94549b3ba0d5be91ce2d83511fb6d22d746bbbaa359f222ffd2e8e277cb4c32f",
       "headerProfile": 1
     },
     {
       "path": "help/delete-account/index.html",
       "bytes": 7024,
-      "sha256": "19691024e3f86f09541ac2328a7edcac5b3af5a534c36445872cc9f5741f45dc",
+      "sha256": "c7b39da7a6cb93de1762429c3535789aa05a2844b65b6786d18f81f348522886",
       "headerProfile": 1
     },
     {
       "path": "help/doorways/index.html",
       "bytes": 6914,
-      "sha256": "84935d0d630330d1c10727a57277da9747678d63a6f0c20a4fa5622d45f04d05",
+      "sha256": "a9e3c26866eddd33ec8530df04bc9ce6ff7d532830ae62d42678a0ba6672b1bf",
       "headerProfile": 1
     },
     {
       "path": "help/fix/ai_visual/index.html",
       "bytes": 938,
-      "sha256": "00f6d2c48ca244c843e40d4782ab87c362ca1ef70562901b02a4a506f2016eb8",
+      "sha256": "b98ea6ec66a8349d5c6f226b9fb5af9d374dc0a6021333743cf67b1b5ed148a2",
       "headerProfile": 1
     },
     {
       "path": "help/fix/coverage/index.html",
       "bytes": 876,
-      "sha256": "c2024b844bfc4a816f4565d3704b07567937d8f0ebaf60bae23bc2adae88ff92",
+      "sha256": "4f3d79560c71a3aeb162d37ac89776473bd627a52199083f6c71e0f9c3249db8",
       "headerProfile": 1
     },
     {
       "path": "help/fix/few_views/index.html",
       "bytes": 944,
-      "sha256": "c4b0fd6a86399c43f4c2ab7a4a51e86211199285a85d887cd8f882afa34c68d9",
+      "sha256": "da30cf09fdb7054cf91eab7718a0a3c35c22eef3bc3d9f05d48cff54b2381313",
       "headerProfile": 1
     },
     {
       "path": "help/fix/floaters/index.html",
       "bytes": 906,
-      "sha256": "b8a664257cf53d298fa97e2fa8ac5e2df2a88d9b94f84084247a55ca973f9db7",
+      "sha256": "19ef10afcedd6634742de1e8221fd8abff00415970732fde4ff497b8636df996",
       "headerProfile": 1
     },
     {
       "path": "help/fix/no_depth/index.html",
       "bytes": 7127,
-      "sha256": "e26b75de739d52bdaaa1020bd28b74c04b84a703b4f655176200a60b0731f7e5",
+      "sha256": "758b6fa7280747979ea5ed9720fab69af87446a5823cf713364ea12c4bc60c37",
       "headerProfile": 1
     },
     {
       "path": "help/fix/no_floor/index.html",
       "bytes": 891,
-      "sha256": "6ed8aa663e982d62b42137e8f4c52198fa5991f871fcfb6c2d21d96bfc604cb5",
+      "sha256": "e5a5dd2441d4ccffc7c3d74e957f78c5084280de0dfd359a58cb25e9895c5175",
       "headerProfile": 1
     },
     {
       "path": "help/fix/no_frames/index.html",
       "bytes": 7254,
-      "sha256": "6e8a7332ecdd19c1c223298ab35ff88a3d09577bc51dc44db02fdc67e106c897",
+      "sha256": "58108c095cc0f5e584b9cd53ef7983754b5cde0b7d0d16be24a37fdf17fdc030",
       "headerProfile": 1
     },
     {
       "path": "help/fix/not_connected/index.html",
       "bytes": 925,
-      "sha256": "88b41d52bb569702ba82b0040648210a14500cd5ee6e5645e3fd158ab30e6df4",
+      "sha256": "2ad6383b969bf571549d0eee8a5b5f070c86142c8405e90b83793741511b7a4e",
       "headerProfile": 1
     },
     {
       "path": "help/fix/not_property/index.html",
       "bytes": 6945,
-      "sha256": "6321841823e42dd0019ff0eab8ae692df1ea3b487e448971cc2c433f75facc40",
+      "sha256": "5141e22ba62617212c513c8fde3e67f93f7ec8149c81f7c9268f69d0cef29309",
       "headerProfile": 1
     },
     {
       "path": "help/fix/phone_budget/index.html",
       "bytes": 7085,
-      "sha256": "b9645c51cb77a49317393a6cae8524803d73c9baeb14e413fbf537debe30cf41",
+      "sha256": "358e16a6957a8c033ae4b57e751b9549c37fbc359dff70bf0b24ff23d99c2e24",
       "headerProfile": 1
     },
     {
       "path": "help/fix/photo_match/index.html",
       "bytes": 879,
-      "sha256": "e70a80515d21944129e691622471f07fd32b80a804200da9c5267d6c051b8c5c",
+      "sha256": "44ecde6e81493827617f0055f8aa8713fe0031fe7ad9599ff18b41b4d9ad5a75",
       "headerProfile": 1
     },
     {
       "path": "help/fix/upload_limits/index.html",
       "bytes": 7010,
-      "sha256": "6df4f0b51e0bf623fdb0b4e2858baaafafb5bae8e48136588959cb8acaa6e00e",
+      "sha256": "c25663636f24e47b7edde95870e19c60ce5b31531e9b2d76d1eecc46a4d83a98",
       "headerProfile": 1
     },
     {
       "path": "help/fix/worth-a-look/index.html",
       "bytes": 9169,
-      "sha256": "909916041386ec6f4c83045aa6c20fe6d6e8a0dd4f368dcceb419837c38ffb57",
+      "sha256": "7c113423e03e0b2642f7b9d3b2538e7f317a7dbfcc9e27d704e77507c0336bde",
       "headerProfile": 1
     },
     {
@@ -774,97 +774,97 @@
     {
       "path": "help/index.html",
       "bytes": 17775,
-      "sha256": "9fcac27c6e530b66ed9855e661c3dc4306b0fe2769163783b775050ede22b36f",
+      "sha256": "4b54b501aede74b7455b7747cc919b13a28810d271f97dcdd4c493a4c771cc87",
       "headerProfile": 1
     },
     {
       "path": "help/install-and-sign-in/index.html",
       "bytes": 7012,
-      "sha256": "ef104b51fee72e3c2b5cb32a4c381f226322af00af680e129398280232931563",
+      "sha256": "705420e6de8d5a636836908cba968c7ba695e89ef006e15737eb042af1601cfd",
       "headerProfile": 1
     },
     {
       "path": "help/light-mirrors-windows/index.html",
       "bytes": 6965,
-      "sha256": "bd919948a3ee3d5f9023933055428004227bc8d23f0cf7ee5e0ea44903fcd05c",
+      "sha256": "88acb1e69b48af55db06811a1e3034226d1f3e3b84f3f35038a3d626aba0c19f",
       "headerProfile": 1
     },
     {
       "path": "help/pause-or-turn-off/index.html",
       "bytes": 7418,
-      "sha256": "d4af6996904f740b4fbe42a772a79d669fb28c6c29d01c74a66482365cb8ee43",
+      "sha256": "6c70812daee31b78124eeff6c54c74cc2627b6d8d2ecda5da8f9d1daaa3b05cd",
       "headerProfile": 1
     },
     {
       "path": "help/phone-check/index.html",
       "bytes": 7529,
-      "sha256": "4bfcc4536c9fdfbb2b283c2096a9416b2164384c09b791f21c56cd55d0d8d822",
+      "sha256": "fe06648a3212b4419240c31bd865e8f21849ecb415347de496fa652930d7e570",
       "headerProfile": 1
     },
     {
       "path": "help/practice-room/index.html",
       "bytes": 7634,
-      "sha256": "3bf2cf25f6bc6329b9878c13c970f406b47dd357cfb48b50c0f20a934ed498c9",
+      "sha256": "27f09d31ef8ade0702dd8c86fde2d9a7437166b6b957a1f7c24e050065633ed2",
       "headerProfile": 1
     },
     {
       "path": "help/privacy-and-consent/index.html",
       "bytes": 7338,
-      "sha256": "f0c56c7997bcad0d90f7f6d04e390565ea48cb1d96b2d01fc24aadcc2ef69d30",
+      "sha256": "a95fba4cc731b44d59cd576c22fae73464b10a09700ddae50888903ec4fb296c",
       "headerProfile": 1
     },
     {
       "path": "help/render-status/index.html",
       "bytes": 7893,
-      "sha256": "9040e27b63306464c81279f683d5a4cb6ee4741ae6e6b204bde06a0392958456",
+      "sha256": "d55fac433003ecd51ce2e29b282c611b0113e593686399592caeaf29b03ad96b",
       "headerProfile": 1
     },
     {
       "path": "help/share-your-walkthrough/index.html",
       "bytes": 7980,
-      "sha256": "53d5a06e3a6bd1ce43405b750c1f8a1165dd63ec7a5306408465411e6652126c",
+      "sha256": "ead093cca48574c8e9e5cd97620e7a0b40bb17bbbd9f93f6017a4bef09e77132",
       "headerProfile": 1
     },
     {
       "path": "help/uploading/index.html",
       "bytes": 6985,
-      "sha256": "83a4705def6815722cf43c104d9643b06dcd5d0016057cd2bb2abee766140f7a",
+      "sha256": "8e805fee6d02bc432194a19b9b0b38b94073df1958fc374041678338bef8911d",
       "headerProfile": 1
     },
     {
       "path": "help/walk-a-room/index.html",
       "bytes": 7467,
-      "sha256": "d2363af20ae8c0e01df53968042e4035b55fe4a49e41e58153bd50e406d3b1d5",
+      "sha256": "8445c2ba04e68f4f6f9beb3ee12db99e71f28bde158ea5be069af45192782040",
       "headerProfile": 1
     },
     {
       "path": "help/website/index.html",
       "bytes": 7630,
-      "sha256": "54fe665218347df7f4a6b58c5f9c821d2920bc28c9e0db92accede491f8296cf",
+      "sha256": "367bc88468404d13572f4c4ae6f8d5c2b340cf104b289fb78e23f9f6e20fc651",
       "headerProfile": 1
     },
     {
       "path": "help/what-you-need/index.html",
       "bytes": 6923,
-      "sha256": "1d8b094fb351c900d25a45924a844e1c59c73f2c63e1fe53cc78c9cc3d51a96c",
+      "sha256": "fdaed5335a5e5d1654fcd3f9752fd07b41c1e20a9343b0d5deb42cb12471634e",
       "headerProfile": 1
     },
     {
       "path": "help/what-your-client-sees/index.html",
       "bytes": 7747,
-      "sha256": "841ff46b22056630051763c7b16c8e29e02d8385e4d601facf7d6a00d22d5698",
+      "sha256": "0ed62a002451177ef235b344e7ecd65d0841a0ef25b3fa57612d425bcdc459bb",
       "headerProfile": 1
     },
     {
       "path": "help/whole-home/index.html",
       "bytes": 7119,
-      "sha256": "50ab667163b9a861a09653a13d3960b2ac7adbfff20d635956771aacafa52deb",
+      "sha256": "ffbb8d1f6f848f4612593972b00481eae11392d13e6c6d89fdd5e86a216f2942",
       "headerProfile": 1
     },
     {
       "path": "help/your-plan/index.html",
       "bytes": 8259,
-      "sha256": "494a19f207f22e2f0385ff1b1276563fdbade94a50b6234ccd47f35028da077f",
+      "sha256": "4e23b140d7c2cc856ccf175db45567b791cd2cf8d620090b2fa2c2c778591a97",
       "headerProfile": 1
     },
     {
@@ -888,7 +888,7 @@
     {
       "path": "index.html",
       "bytes": 25808,
-      "sha256": "cd9e58eeb205e38f59cc308d44eb5bda7f46fedcf32c19ef3010d29ae8c42f76",
+      "sha256": "26ea9332823c0e1bbc9100e2826345063a62e73534cb77d17fa92024946dc247",
       "headerProfile": 1
     },
     {
@@ -900,7 +900,7 @@
     {
       "path": "join/index.html",
       "bytes": 4670,
-      "sha256": "9a9a408e35b07975cddcc661d85ae84f2ed9d93e397ebef1259a04ff593655d3",
+      "sha256": "1834ff5a8d582fbc7c14db74cb1fa13aeb924d45e60dae2e08fabb19274c3982",
       "headerProfile": 1
     },
     {
@@ -1398,7 +1398,7 @@
     {
       "path": "offer/index.html",
       "bytes": 48492,
-      "sha256": "5acdbc71a139db2981687badc75b780579df382211aaa610c3f2cf4a4b675166",
+      "sha256": "c32cbdf32c8fb2dec4ac5652b554fdd95bdc9f6e45f2c2409dda6a7bf0aa64a0",
       "headerProfile": 1
     },
     {
@@ -1416,7 +1416,7 @@
     {
       "path": "open/capture/index.html",
       "bytes": 4519,
-      "sha256": "060724e266c0f38cd3b5bea77892b6fb4e87011faeabee39e516aa6af2479bf8",
+      "sha256": "be5d2d7a7ae8e28addcf963517b2eab01e79ecf3f85097e25f663dbac011fefa",
       "headerProfile": 1
     },
     {
@@ -1434,13 +1434,13 @@
     {
       "path": "play/index.html",
       "bytes": 8867,
-      "sha256": "6fdafcc9795c4f7a1aaf8568ff63d765611348f423fea471dd64eef7deddfe7a",
+      "sha256": "734896b428c803ab20dffc5dcdf0c89d927c16171d66aafd142084d34ccbc134",
       "headerProfile": 1
     },
     {
       "path": "privacy/index.html",
       "bytes": 28314,
-      "sha256": "a80041482155b112e85d03b5eeddec360d6d1af0798a176958037067dd947230",
+      "sha256": "9756912766bce86876c6ade7a20db572903de4cdf052060de9b7680218d8b113",
       "headerProfile": 1
     },
     {
@@ -1452,7 +1452,7 @@
     {
       "path": "report/index.html",
       "bytes": 6246,
-      "sha256": "a29652ee12e8de20c5beb08d613454821f791c2b9e1b7ee95048c0b1554f3d76",
+      "sha256": "886ee17eead6ce4673321f73b58782d76551359288d0f6da54a7ce39f21bc0a4",
       "headerProfile": 1
     },
     {
@@ -1464,7 +1464,7 @@
     {
       "path": "request/index.html",
       "bytes": 14598,
-      "sha256": "bd976a74ec293dc7e0ffdde6c794f3a293b2e022f4b192a91a42f3117eaefcd1",
+      "sha256": "78454884f558a4701bd164874a2f2ffa1c5f4d94025fb2cf0b6a406eb05b69f1",
       "headerProfile": 1
     },
     {
@@ -2202,7 +2202,7 @@
     {
       "path": "see/index.html",
       "bytes": 33530,
-      "sha256": "663e1a02dbdff9e571913bf2c3ec0fe886b92a5f73afc7cd019c88aec8d1a450",
+      "sha256": "c43258ba55b0614858f49a8ffbe453966d5a3bde3756c88231c40b3f2e5eeb87",
       "headerProfile": 1
     },
     {
@@ -2219,8 +2219,8 @@
     },
     {
       "path": "showcase.css",
-      "bytes": 31760,
-      "sha256": "a4dae5ed75168cd1f97f6d46e7d81b8a29ac9102f877a09347ba186ab25998ea",
+      "bytes": 31799,
+      "sha256": "f9cae5199560a3984981e71d8bb6b6012c590d8de40662c966220e43ff8857ef",
       "headerProfile": 3
     },
     {
@@ -2250,7 +2250,7 @@
     {
       "path": "start/index.html",
       "bytes": 24041,
-      "sha256": "4b1ca7972aa7b9bd5d2c5dd1ba45da435e6e389869ceb2db96e0d69a9bb4492d",
+      "sha256": "e70413d0364589bbcf8249cff5f3b160a3f87653b4860e2f2e027ec31ce029d8",
       "headerProfile": 1
     },
     {
@@ -2268,7 +2268,7 @@
     {
       "path": "status/index.html",
       "bytes": 4971,
-      "sha256": "b528f4dc1004f8d8478fb755e87f67bc172b122b9fbfd90e3a56eb54dc7fcac9",
+      "sha256": "f3dabcb745c3d4e426786e2d21a703d76d12cfe82d3fee109dddc6df85c1939e",
       "headerProfile": 1
     },
     {
@@ -2286,13 +2286,13 @@
     {
       "path": "studio/index.html",
       "bytes": 14756,
-      "sha256": "525dbac83c3f345fc0b619ccd398f964317bfbaafeb0f764aa1cbdfb694131c1",
+      "sha256": "670679d594f1a2d9761cfec9b0edb3612867aa02b23a278fd9c51e83346880d8",
       "headerProfile": 18
     },
     {
       "path": "style.css",
-      "bytes": 61224,
-      "sha256": "140b0d0f00e13c14226430b5d1750219b6e296d43af075622d0b8be6c184f489",
+      "bytes": 61230,
+      "sha256": "02e4d4f32c3936abc3ae0c14919fb3f1827e3d59810308c0e5332d19dc3a29ac",
       "headerProfile": 3
     },
     {
@@ -2304,19 +2304,19 @@
     {
       "path": "support/index.html",
       "bytes": 7043,
-      "sha256": "3fbc9556a100f19382cb13bd0066e143f2e0100337303326fc692749ec78af6a",
+      "sha256": "94ffa041fa68445c1af7bcbe3e597159f8ce379fe5fb5de91c4883f962187357",
       "headerProfile": 1
     },
     {
       "path": "terms/index.html",
       "bytes": 17871,
-      "sha256": "3768a156145ef99b7390302fc7645cdbc57c5b13d9abed972fd38018d0e96a63",
+      "sha256": "30a18f64d486b881c6a359f28483b0a3ccca7a876eafbe1d139183bf8cb36c07",
       "headerProfile": 1
     },
     {
       "path": "thanks/index.html",
       "bytes": 2532,
-      "sha256": "97a6ce5b1ed6a524678866beb0e04d7903e548f904b17decda99ccc484c3e40f",
+      "sha256": "4703260235d23028aad4293fb63851736a62fb2eb280d230a035a67a92f9b353",
       "headerProfile": 1
     },
     {
@@ -2370,7 +2370,7 @@
     {
       "path": "unsubscribe/index.html",
       "bytes": 3962,
-      "sha256": "6bac8b220310a9de28d7a2ebe202accdc11fbfd9141c99f515e031e8cce881a1",
+      "sha256": "cdcf0e6e72bea997e9d7277a025a676024c4f290e2620412c64b9a5d97121d4c",
       "headerProfile": 1
     },
     {
@@ -2448,7 +2448,7 @@
     {
       "path": "waitlist/index.html",
       "bytes": 11447,
-      "sha256": "691975e263d8b3519ca0ab223f4897d2ee6719a72752535ff0bb748a29f9827d",
+      "sha256": "b730d2e8fc74d37cd52cc89811cfe83c171ca5f5c8390ae8c05ffc7f728883d0",
       "headerProfile": 1
     },
     {
@@ -2466,7 +2466,7 @@
     {
       "path": "website-guide/index.html",
       "bytes": 15149,
-      "sha256": "113a081e0628bc49f11cc26d265f1c42bafe2ed9e15ea624a15afa5a1b539cf9",
+      "sha256": "44d66acfc5bd75a776a516ad6f978f2ca0a381b921b733706600a0450041949b",
       "headerProfile": 1
     }
   ],

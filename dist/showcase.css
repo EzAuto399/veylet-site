@@ -1026,6 +1026,7 @@
 
 /* ---------- /start and /request ---------- */
 .start-app {
+  padding-top: clamp(28px, 4vw, 40px);
   padding-bottom: 0;
 }
 .start-app .app-copy h2 {

@@ -1164,7 +1164,7 @@ nav a {
 }
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
-    background: #2c4939;
+    background: var(--accent);
   }
   nav a:hover,
   .text-link:hover {
