@@ -1381,7 +1381,7 @@ const llms = fs.readFileSync(path.join(__dirname, '../dist/llms.txt'), 'utf8');
 test('the terms state the subscription the App Store listing points at', () => {
   const flat = terms.replace(/\s+/g, ' ');
   for (const phrase of [
-    'Last updated 11 November 2026',
+    'Last updated 30 November 2026',
     'New subscriptions start in the app through Apple.',
     '1 month free with 30 rooms in total',
     'Existing signed App Store, card and invoice agreements retain their agreed dates, prices and allowances.',

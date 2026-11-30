@@ -47,7 +47,7 @@ test('the canonical offer is 2026-11-11.1 and separates payment channels and una
   // 2026-09-29.2 was restated on 29 September 2026: no price moved.
   assert.match(record.history.at(-2).restated, /members' annual \(A\$990\) is removed; it is not sold, quoted or started/);
   assert.deepEqual(record.audience, { who: 'anyone: agents, property managers and freelancers', separateTiers: false,
-    rule: 'admitted weekly from the waitlist, on the same plan and prices for everyone; one trial per ABN and workspace; new accounts are admitted within the weekly admission budget' });
+    rule: 'Get started in the app within available self-service capacity. Everyone has the same plan and prices. One trial per ABN and workspace.' });
   assert.doesNotMatch(JSON.stringify(record), /open sign-up/);
   assert.equal(record.freeMonths.renderAttemptCap, undefined);
   assert.equal(record.freeMonths.fairUse, undefined);
@@ -95,7 +95,7 @@ test('the canonical offer is 2026-11-11.1 and separates payment channels and una
   assert.match(record.freeMonths.reminderStatus, /^planned: reminder email 7 days before the first charge \(not yet operational\)$/);
   assert.match(record.freeMonths.renewalNotice, /Veylet email reminders are not yet operational/);
   // The practice-room gate is the app's today, not the server's: the record says so in these words.
-  assert.equal(record.freeMonths.verification, 'one trial per agency (ABN) and workspace; the app unlocks real captures once the practice room passes (checked in the app, not yet enforced on the server)');
+  assert.equal(record.freeMonths.verification, 'One trial per agency (ABN) and workspace, subject to Apple introductory offer eligibility. The practice room is optional.');
   assert.match(record.freeMonths.paymentSetup, /App Store.*written studio invoice terms/);
   assert.match(record.freeMonths.morePacks, /^top-up packs are not sold yet, in the app or on the website/);
   assert.match(plan.webAudScope, /existing signed website card or studio invoice agreements only/);

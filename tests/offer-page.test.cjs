@@ -478,7 +478,7 @@ test('what counts: a room, connecting spaces, when rooms are used, the free mont
   assert.equal(terms.Hosting, 'Every released walkthrough stays live while your account has a running plan: the free month, monthly or yearly. '
     + `${plan.hosting.liveTours.rule} When the plan ends, its links, embeds and QR codes keep working for ${graceDays} days, then go offline, and banked rooms lapse after the ${graceDays} days. Restart the plan and the same links come back at once. `
     + `To keep a single walkthrough online without a plan, ask us for a hosting extension: ${aud(hostingYear)} a year per walkthrough.`);
-  assert.equal(terms['Listing videos and photos'], 'Included in the plan: a landscape listing video, a vertical social video and still photos of each released walkthrough. Files you download are yours to keep.');
+  assert.equal(terms['Listing videos and photos'], 'Video and still exports are not open yet. Once available, the plan includes landscape and vertical videos and still photos. Files you download are yours to keep.');
   assert.equal(terms['Buyer views, QR sign and vendor report'], 'Every released walkthrough includes first-party view and channel counts (direct link, QR code, website embed and portal), call and email tap counts, a print-ready open-home QR sign card, a pre-capture home readiness checklist and a one-tap vendor report for weekly campaign updates.');
   // Starting needs a payment method on file, in each channel's own words.
   assert.match(terms.Starting, /Start in the app through Apple’s 1-month free introductory offer, if eligible/);
@@ -894,9 +894,9 @@ test('no public page gates the annual behind membership', () => {
 test('the terms state the free months, the plan’s rooms, referrals, how rooms are counted, packs, renewal and hosting', () => {
   const terms = read('terms/index.html').replace(/\s+/g, ' ');
   for (const phrase of [
-    'Last updated 11 November 2026',
+    'Last updated 30 November 2026',
     `An eligible new account gets ${free.months} free month with ${free.includedRooms} rooms included, on the Veylet plan monthly or yearly.`,
-    'There is one trial per agency (ABN) and workspace, and real captures unlock in the app once your practice room passes.',
+    'There is one trial per agency (ABN) and workspace. The practice room is optional.',
     'Starting it needs a payment method on file.',
     'The first charge is on the day it ends, at the price of the plan you chose; if you cancel before then, nothing is charged.',
     'More rooms during the free month come only from a pack the account owner chooses to buy.',

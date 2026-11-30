@@ -156,7 +156,7 @@ test('every price on the page is offer.json 2026-11-11.1, set on data-price elem
   assert.doesNotMatch(terms, /in total, not \d+ a month/, 'the free month is no longer set against the monthly allowance');
   assert.ok(terms.includes(`${offer.freeMonths.months} free month`));
   assert.ok(terms.includes(offer.guarantee.text.replace("'", '’')), 'the first-walkthrough redo');
-  assert.ok(terms.includes('stills of each walkthrough, included in the plan.'), 'listing videos are in the plan');
+  assert.ok(terms.includes('Video and still exports are not open yet.'), 'the offer discloses export availability');
   assert.doesNotMatch(body, /exports open/i, 'no promise of a feature that is off (spec v2 5.2 rule 7)');
   assert.ok(terms.includes('Start straight away in the app. You need a recent iPhone Pro or iPad Pro.'));
   assert.match(terms, /New trials start through Apple’s free introductory offer in the app, if eligible/);
