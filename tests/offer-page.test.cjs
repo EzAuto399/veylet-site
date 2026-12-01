@@ -478,7 +478,7 @@ test('what counts: a room, connecting spaces, when rooms are used, the free mont
   assert.equal(terms.Hosting, 'Every released walkthrough stays live while your account has a running plan: the free month, monthly or yearly. '
     + `${plan.hosting.liveTours.rule} When the plan ends, its links, embeds and QR codes keep working for ${graceDays} days, then go offline, and banked rooms lapse after the ${graceDays} days. Restart the plan and the same links come back at once. `
     + `To keep a single walkthrough online without a plan, ask us for a hosting extension: ${aud(hostingYear)} a year per walkthrough.`);
-  assert.equal(terms['Listing videos and photos'], 'Video and still exports are not open yet. Once available, the plan includes landscape and vertical videos and still photos. Files you download are yours to keep.');
+  assert.equal(terms['Listing videos and photos'], 'Video and photo downloads are currently unavailable for new tours. Files you’ve already downloaded are yours to keep.');
   assert.equal(terms['Buyer views, QR sign and vendor report'], 'Every released walkthrough includes first-party view and channel counts (direct link, QR code, website embed and portal), call and email tap counts, a print-ready open-home QR sign card, a pre-capture home readiness checklist and a one-tap vendor report for weekly campaign updates.');
   // Starting needs a payment method on file, in each channel's own words.
   assert.match(terms.Starting, /Start in the app through Apple’s 1-month free introductory offer, if eligible/);
@@ -686,7 +686,7 @@ test('the offer page head and structured description state this offer', () => {
     `${aud(plan.appAud)} a month in the App Store`, `up to ${banked} banked`,
     `${aud(plan.annualAppAud)} upfront a year in the App Store`,
     `the same ${plan.annualIncluded} rooms a year, to use any time in the plan year, for ${aud(saving)} (${savingsPercent}%) less than 12 monthly payments`,
-    'We’ll email you when it’s ready.',
+    'Check your account for the preview. We also send a review email.',
     'If your first walkthrough isn’t listing-ready, we redo it free.']) {
     assert.ok(page.description.includes(phrase), `WebPage description: ${phrase}`);
   }

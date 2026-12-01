@@ -91,7 +91,7 @@
 .v2:not([data-state="ready"]) .v2-canvas { opacity: 0; }
 .v2-canvas:active { cursor: grabbing; }
 .v2-canvas:focus-visible { outline: 3px solid var(--v2-sage); outline-offset: -3px; }
-.v2[data-state="fallback"] .v2-poster { opacity: 1; }
+.v2[data-state="fallback"][data-poster="shown"] .v2-poster { opacity: 1; }
 
 /* Stops drawn on the floor: an ellipse reads as a disc seen at an angle. */
 .v2-hotspots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -285,6 +285,29 @@
 }
 .v2-status:empty { display: none; }
 .v2[data-state="opening"] .v2-status { bottom: 24px; }
+.v2[data-state="opening"]:not([data-poster="shown"], [data-preview="shown"], [data-pano="pano"]) .v2-status:not(:empty) {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v2[data-state="opening"] .v2-status:not(:empty)::before {
+    content: "";
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin-inline-end: 8px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.12em;
+    animation: v2-spin 900ms linear infinite;
+  }
+  @keyframes v2-spin { to { transform: rotate(1turn); } }
+}
 /* Once the controls show, the player moves the status into them and it hangs from their top edge: it clears the
    bar whatever the bar's height (one row, a row of room names, or wrapped), with no offset to keep in step. */
 .v2-bar > .v2-status { bottom: calc(100% + 8px); max-width: 100%; }

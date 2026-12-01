@@ -178,7 +178,7 @@ test('CTA click listener and record() fire cta_click and sample_tour_open with s
   await new Promise(resolve => setImmediate(resolve));
 });
 
-test('dist/see/see.js wires sample_tour_open through VeyletFirstTouch.record once on player start', async () => {
+test('sample click and first visible player frame are distinct, and retry never counts as a frame', async () => {
   const { createDocument } = require('./fake-dom.cjs');
   const scripts = [];
   const document = createDocument({ onHeadAppend: node => { if (node.tagName === 'SCRIPT') scripts.push(node); } });
@@ -200,18 +200,27 @@ test('dist/see/see.js wires sample_tour_open through VeyletFirstTouch.record onc
     location: { reload() {} },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     addEventListener() {},
-    VeyletFirstTouch: { record: (win, stageName) => recorded.push({ sameLoc: win.location === window.location, stageName }) },
+    VeyletFirstTouch: { record: (win, name, props) => recorded.push([name, props.destination || '', props.placement]) },
   };
   const ctx = vm.createContext(window);
   window.window = ctx;
   vm.runInContext(seeJs, ctx);
   press.click();
-  assert.deepEqual(recorded, [{ sameLoc: true, stageName: 'sample_tour_open' }]);
-  // Retrying after a failed load does not emit a duplicate sample_tour_open on the same page.
+  assert.deepEqual(recorded, [['cta_click', 'sample_tour', 'player']]);
+  // A failed asset load records player_load_error once; retry never counts as a second open or frame.
   scripts[0].onerror();
   await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(recorded, [['cta_click', 'sample_tour', 'player'], ['control_click', 'player_load_error', 'player']]);
   press.click();
-  assert.equal(recorded.length, 1);
+  assert.equal(recorded.length, 2);
+  window.VeyletPlayerV2 = { start: () => Promise.resolve({ readiness: 'viewer-ready' }) };
+  scripts[1].onload();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(recorded, [
+    ['cta_click', 'sample_tour', 'player'],
+    ['control_click', 'player_load_error', 'player'],
+    ['sample_tour_open', '', 'first_frame'],
+  ]);
 });
 
 test('first-touch.js runs before analytics.js so UTMs and fbclid click source survive prepareLanding()', () => {
@@ -310,6 +319,161 @@ test('decorateAppStoreHref and DOM link decoration propagate utm_content/utm_cam
     `${baseHref}?ct=${'a'.repeat(40)}&mt=8`,
     'strips invalid chars and truncates to 40 chars'
   );
+  for (const content of ['carousel_vacancy', 'carousel_price', 'video_room_edit']) {
+    const touch = { utm_source: 'facebook', utm_medium: 'paid_social', utm_campaign: 'seq_leasing_offices_pilot', utm_content: content };
+    const expected = content === 'video_room_edit' ? content : 'seq_leasing_carousel';
+    assert.equal(decorate(baseHref, touch, '12345678'), baseHref + '?pt=12345678&ct=' + expected + '&mt=8');
+  }
+  for (const landing of ['see', 'offer']) {
+    const tags = [...fs.readFileSync(path.join(dist, landing, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
+    assert.ok(tags.includes('/supabase-public.js') && tags.indexOf('/supabase-public.js') < tags.indexOf('/first-touch.js'));
+  }
   assert.equal(decorate(baseHref, { utm_source: 'facebook' }), baseHref, 'no-op without utm_content or utm_campaign');
   assert.equal(decorate('https://veylet.com/offer', { utm_content: 'vid_v1' }), 'https://veylet.com/offer');
+});
+
+test('emits coarse zero-PII client_context, scroll_depth, dwell_bucket, control_click, and 10x20 tap_cell events', () => {
+  const winListeners = {};
+  const docListeners = {};
+  const observed = [];
+  let ioCallback = null;
+  const timers = [];
+  let clock = 1000;
+  const detailsA = { open: false };
+  const detailsB = { open: false };
+  const faqSummary = {
+    closest: sel => (sel === 'summary' ? faqSummary : sel === 'details' ? detailsB : sel === 'section[id]' ? offerSection : null),
+  };
+  const offerSection = { id: 'offer', getAttribute: name => (name === 'id' ? 'offer' : null) };
+  const showBtn = {
+    getAttribute: name => (name === 'data-show' ? 'watch' : null),
+    closest: sel => (sel === '[data-show]' || sel.includes('button') ? showBtn : null),
+  };
+  const cutBtn = {
+    getAttribute: name => (name === 'data-cut-choice' ? 'listing' : null),
+    closest: sel => (sel === '[data-cut-choice]' || sel.includes('button') ? cutBtn : null),
+  };
+  const videoToggle = { closest: sel => (sel === '[data-video-toggle]' ? videoToggle : null) };
+  const stageText = {
+    closest: sel => (sel === '[data-see-stage]' ? stageText : null),
+  };
+
+  const doc = {
+    readyState: 'complete',
+    visibilityState: 'visible',
+    documentElement: { scrollHeight: 2000, clientHeight: 500, clientWidth: 400, scrollTop: 0 },
+    body: { scrollHeight: 2000 },
+    querySelectorAll: sel => (sel === 'section[id]' ? [offerSection] : sel === 'details' ? [detailsA, detailsB] : []),
+    addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn); },
+  };
+  const requests = [];
+  const store = storage();
+  class MockDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [clock])); }
+    static now() { return clock; }
+  }
+  class MockObserver {
+    constructor(cb) { ioCallback = cb; }
+    observe(el) { observed.push(el); }
+    unobserve() {}
+  }
+  const win = {
+    location: { search: '?utm_source=facebook&utm_campaign=seq_pilot&utm_content=carousel_vacancy&fbclid=IwAR0secret', pathname: '/see' },
+    navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) [FBAN/FBIOS;FBAV/490.0]', maxTouchPoints: 5 },
+    innerWidth: 390,
+    innerHeight: 500,
+    scrollY: 0,
+    sessionStorage: store,
+    document: doc,
+    IntersectionObserver: MockObserver,
+    addEventListener(type, fn) { (winListeners[type] = winListeners[type] || []).push(fn); },
+    setTimeout(fn, delay) { timers.push({ fn, delay, cancelled: false }); return timers.length; },
+    clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cancelled = true; },
+    fetch: async (url, init) => { requests.push(JSON.parse(init.body)); return { ok: true, status: 200 }; },
+  };
+  vm.runInNewContext(script, { window: win, Date: MockDate, JSON, Object, String, Math, Number, Uint8Array, decodeURIComponent });
+
+  // 1. landing_view + client_context
+  assert.equal(requests[0].p_stage, 'landing_view');
+  assert.equal(requests[1].p_stage, 'client_context');
+  assert.equal(requests[1].p_destination, 'ios');
+  assert.equal(requests[1].p_placement, 'fb_inapp:mobile');
+  assert.equal(observed.length, 1);
+
+  // 2. Section visibility + scroll milestones (50% triggers 25 and 50 once)
+  ioCallback([{ isIntersecting: true, target: offerSection }]);
+  win.scrollY = 500; // (500 + 500) / 2000 = 50%
+  for (const fn of winListeners.scroll) fn();
+  for (const fn of winListeners.scroll) fn();
+  const scrollEvents = requests.filter(r => r.p_stage === 'scroll_depth');
+  assert.deepEqual(scrollEvents.map(r => [r.p_destination, r.p_placement]), [
+    ['sec_offer', 'section'],
+    ['25', 'milestone'],
+    ['50', 'milestone'],
+  ]);
+
+  // 3. Control clicks + tap heatmap (dead tap vs interactive button + 10-tap cap)
+  for (const fn of docListeners.click) {
+    fn({ target: showBtn, clientX: 50, clientY: 100 });
+    fn({ target: cutBtn, clientX: 120, clientY: 200 });
+    fn({ target: videoToggle });
+    fn({ target: faqSummary });
+    fn({ target: stageText, clientX: 195, clientY: 250 }); // scrollY=500 -> (250+500)/2000*20 = 7 -> x5_y7
+  }
+  const controls = requests.filter(r => r.p_stage === 'control_click');
+  assert.deepEqual(controls.map(r => [r.p_destination, r.p_placement]), [
+    ['mode_watch', 'stage'],
+    ['cut_listing', 'stage'],
+    ['video_toggle', 'stage'],
+    ['faq_open', 'faq_2'],
+  ]);
+  const taps = requests.filter(r => r.p_stage === 'tap_cell');
+  assert.deepEqual(taps.map(r => [r.p_destination, r.p_placement]), [
+    ['x1_y6', 'body'],
+    ['x3_y7', 'body'],
+    ['x5_y7', 'stage:dead'],
+  ]);
+  // 10-tap cap per page load
+  for (let i = 0; i < 12; i += 1) {
+    for (const fn of docListeners.click) fn({ target: stageText, clientX: 10 + i, clientY: 20 });
+  }
+  assert.equal(requests.filter(r => r.p_stage === 'tap_cell').length, 10);
+
+  // 4. Dwell 10s milestone timer + exit bucket on visibility hidden
+  clock += 10000;
+  timers[0].fn();
+  clock += 25000; // total 35s -> 30_90s on exit
+  doc.visibilityState = 'hidden';
+  for (const fn of docListeners.visibilitychange) fn();
+  const dwells = requests.filter(r => r.p_stage === 'dwell_bucket');
+  assert.deepEqual(dwells.map(r => [r.p_destination, r.p_placement]), [
+    ['10_30s', 'timer'],
+    ['30_90s', 'exit'],
+  ]);
+
+  // 5. Android Instagram in-app & Desktop classification checks
+  const androidReqs = [];
+  const desktopReqs = [];
+  visit('', '/offer', storage(), {
+    windowOverrides: {
+      navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 14) Instagram 340.0' },
+      innerWidth: 412,
+    },
+    fetch: async (_u, init) => { androidReqs.push(JSON.parse(init.body)); return { ok: true }; },
+  });
+  assert.deepEqual(
+    androidReqs.find(r => r.p_stage === 'client_context'),
+    { ...androidReqs.find(r => r.p_stage === 'client_context'), p_destination: 'android', p_placement: 'ig_inapp:mobile' }
+  );
+  visit('', '/offer', storage(), {
+    windowOverrides: {
+      navigator: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+      innerWidth: 1440,
+    },
+    fetch: async (_u, init) => { desktopReqs.push(JSON.parse(init.body)); return { ok: true }; },
+  });
+  assert.deepEqual(
+    desktopReqs.find(r => r.p_stage === 'client_context'),
+    { ...desktopReqs.find(r => r.p_stage === 'client_context'), p_destination: 'desktop', p_placement: 'browser:desktop' }
+  );
 });

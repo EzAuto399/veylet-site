@@ -34,6 +34,12 @@ test('empty desk: the sample walkthrough card comes first, labelled, with the po
   const poster = card.all().find(el => el.tagName === 'IMG');
   assert.equal(poster.src, '/samples/eyeful-apartment/poster.webp');
   assert.equal(poster.alt, '', 'the link beside it carries the words');
+  const posterStatus = card.all().find(el => el.getAttribute('role') === 'status');
+  assert.equal(poster.hidden, true);
+  assert.equal(posterStatus.textContent, 'Loading preview…');
+  await poster.fire('load');
+  assert.equal(poster.hidden, false);
+  assert.equal(posterStatus.hidden, true);
   const link = h.control(card, 'sample-walkthrough');
   assert.equal(link.tagName, 'A');
   assert.equal(link.textContent, 'See what your buyers get');

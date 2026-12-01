@@ -2578,3 +2578,59 @@ test('Funnel (last 14 days) renders public funnel, milestones, and campaign sour
   assert.equal(h.ids['studio-funnel-summary'].textContent, '');
   assert.equal(h.ids['studio-funnel-body'].children.length, 0);
 });
+
+test('Studio funnel renders engagement cards, creative table, and 10x20 tap heatmap when Release 13 fields arrive', async () => {
+  const richFunnel = {
+    days: 14,
+    events: {
+      landing_view: { total: 35, unique_sessions: 34 },
+      landing_view_see: { total: 30, unique_sessions: 30 },
+      sample_tour_open: { total: 2, unique_sessions: 2 },
+      cta_click_app_store: { total: 1, unique_sessions: 1 },
+      cta_click_all: { total: 2, unique_sessions: 2 },
+    },
+    by_source: [
+      { utm_source: 'facebook', utm_campaign: 'seq_leasing_offices_pilot', click_kind: 'meta', total: 35, unique_sessions: 34, landing_views: 34, sample_tour_opens: 2, app_store_clicks: 1 },
+    ],
+    downstream: { workspaces_created: 0, trials_started: 0, captures_uploaded: 0, tours_live: 0 },
+    engagement: {
+      by_platform: [{ platform: 'ios', sessions: 22, engaged_10s: 4, scrolled_50: 3, cta_clicks: 1 }],
+      by_browser: [{ browser: 'fb_inapp:mobile', sessions: 28, engaged_10s: 5, scrolled_50: 4, cta_clicks: 1 }],
+      dwell_buckets: [{ bucket: 'lt_3s', sessions: 19 }, { bucket: '10_30s', sessions: 5 }],
+      scroll_depth: [{ page: '/see', milestone: '50', sessions: 4 }],
+      controls: [{ page: '/see', control: 'mode_watch', placement: 'stage', events: 3, sessions: 3 }],
+      by_content: [{ utm_campaign: 'seq_leasing_offices_pilot', utm_content: 'carousel_vacancy', sessions: 28, engaged_10s: 4, scrolled_50: 3, sample_opens: 1, cta_clicks: 1 }],
+    },
+    heatmap: {
+      pages: [
+        {
+          page: '/see',
+          total_taps: 14,
+          dead_taps: 6,
+          unique_sessions: 9,
+          sections: [{ section: 'stage', taps: 10, dead_taps: 5 }],
+          grid: [{ cell: 'x4_y3', taps: 6, dead_taps: 4 }],
+        },
+      ],
+    },
+  };
+
+  const h = await load({ funnel: richFunnel });
+  const body = h.ids['studio-funnel-body'];
+  const text = body.text();
+  for (const expected of [
+    'Engagement & devices', 'Devices & browsers', 'Dwell & scroll', 'Controls & FAQs',
+    'Platform · ios', 'Browser · fb_inapp:mobile', 'Dwell · Under 3s', 'Scroll · /see 50', 'mode_watch',
+    'By ad creative', 'carousel_vacancy', 'Tap heatmap & dead clicks', '14 taps · 6 dead (43%) · 9 sessions',
+  ]) {
+    assert.ok(text.includes(expected), expected);
+  }
+  const grid = body.all().find(el => el.className === 'studio-heatmap-grid');
+  assert.ok(grid, 'renders heatmap grid');
+  assert.equal(grid.children.length, 200);
+  const hotCell = grid.children[3 * 10 + 4];
+  assert.equal(hotCell.textContent, '6');
+  assert.equal(hotCell.attributes.title, 'x4_y3: 6 taps, 4 dead');
+  assert.equal(hotCell.style.properties['--heat'], '1.00');
+  assert.match(styles, /\.studio-heatmap-grid/);
+});

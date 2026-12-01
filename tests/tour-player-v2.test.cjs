@@ -2471,14 +2471,27 @@ test('progressive pano_preview boots without scene, supports pre-boot drag, and 
   }
   assert.ok(glDeleted.length >= 1, 'LRU evicts oldest pano WebGL texture when >3 textures are cached');
 
-  // 2. delivery_tier: 'pano_preview' with scene: null boots straight to ready pano-only mode
-  const previewManifest = manifest({
-    delivery_tier: 'pano_preview',
-    scene: null,
-    stops: slowManifest.stops.slice(0, 2),
-  });
+  // The preview producer sends the room name on each stop, with no poster or floor map.
+  // The public tour host adds a revision to each image path; private reviews keep the raw path.
+  const previewManifest = {
+    format: 'veylet.tour-package', package_format_version: 2, delivery_tier: 'pano_preview', scene: null,
+    stops: slowManifest.stops.slice(0, 2).map(({ id, position, target, pano }, i) => ({
+      id, position, target, pano: { ...pano }, room: ['Living room', 'Kitchen'][i],
+    })),
+    files: slowManifest.stops.slice(0, 2).map(({ pano }) => ({ path: pano.path, bytes: 4096, sha256: 'a'.repeat(64) })),
+    bytes: { total: 8192 },
+  };
+  assert.equal(window.VeyletPlayerV2.validateManifest(previewManifest).rooms[0].name, 'Living room');
+  for (const stop of previewManifest.stops) stop.pano.path = 'r/12345678/' + stop.pano.path;
+  const mixed = structuredClone(previewManifest);
+  mixed.stops[1].pano.path = 'r/87654321/panos/s2.webp';
+  assert.throws(() => window.VeyletPlayerV2.validateManifest(mixed), /stop_pano/);
+  const pendingPanos = [];
   const doc2 = createDocument({
-    onImage: node => { setImmediate(() => node.dispatch('load')); },
+    onImage: node => {
+      if (node.src.includes('/panos/')) pendingPanos.push(node);
+      else setImmediate(() => node.dispatch('load'));
+    },
     onHeadAppend: node => { if (node.tagName === 'LINK') setImmediate(() => node.onload && node.onload()); },
   });
   const win2 = { matchMedia: () => ({ matches: true }), screen: { width: 390, height: 844 }, devicePixelRatio: 2 };
@@ -2495,13 +2508,68 @@ test('progressive pano_preview boots without scene, supports pre-boot drag, and 
   const stage2 = doc2.createElement('div');
   stage2.clientWidth = 390; stage2.clientHeight = 700; stage2.hidden = true;
   doc2.body.append(stage2);
-  const res2 = await win2.VeyletPlayerV2.start(stage2, {
+  const previewResult = win2.VeyletPlayerV2.start(stage2, {
     base: 'https://veylet.com/pkg/', env: phoneWebgl2, page: { href: 'https://veylet.com/handoff', origin: 'https://veylet.com' },
   });
   for (let i = 0; i < 6; i++) await tick();
   const root2 = byClass(stage2, 'v2');
+  assert.equal(stage2.hidden, false);
+  assert.equal(root2.dataset.state, 'opening');
+  assert.equal(byClass(stage2, 'v2-status').textContent, 'Loading preview…');
+  assert.equal(byClass(stage2, 'v2-progress').hidden, false);
+  assert.equal(byClass(stage2, 'v2-bar').hidden, true);
+  byClass(stage2, 'v2-pano').getContext = () => glMock;
+  pendingPanos[0].dispatch('load');
+  const res2 = await previewResult;
   assert.equal(res2.readiness, 'viewer-ready', 'pano_preview resolves readiness=viewer-ready without 3DGS scene');
   assert.equal(root2.dataset.state, 'ready');
   assert.equal(root2.dataset.pano, 'pano');
+  assert.equal(byClass(stage2, 'v2-progress').hidden, true);
+  win2.VeyletPlayerV2.current.goToStop(1);
+  assert.equal(byClass(stage2, 'v2-status').textContent, 'Loading this view…');
+  pendingPanos[1].dispatch('error');
+  assert.equal(root2.dataset.state, 'fallback');
+  assert.match(byClass(stage2, 'v2-fallback').textContent, /The preview couldn’t load.*Try again/s);
 });
+
+test('released single-scene tour with r/<rev>/ prefixed scene.lod_meta prefetches coarse files under r/<rev>/ and reports real percent', async () => {
+  const rev = 'r/1234567890abcdef/';
+  const baseM = manifest({ files: firstLevel });
+  baseM.scene.lod_meta = rev + baseM.scene.lod_meta;
+  const revServed = Object.fromEntries(Object.keys(firstLevelServed).map(k => [rev + k, {}]));
+  const x = await started({ manifest: baseM, files: revServed, slowEngine: true });
+  assert.equal(byClass(x.stage, 'v2-progress').classList.contains('v2-progress-wait'), false, 'coarse files match despite r/<rev>/ prefix');
+  assert.equal(byClass(x.stage, 'v2-status').textContent, 'Loading the walkthrough · 60%');
+});
+
+test('syncPano keeps live 3D splats visible and unpaused when pano WebGL context is unavailable, and caps decoded pano images', async () => {
+  const m = manifest();
+  m.stops = Array.from({ length: 8 }, (_, i) => ({
+    id: `s${i + 1}`, room: 'r1', position: [i * 0.5, 1.5, 0], target: [i * 0.5, 1.5, -2], floor: [i * 0.5, 0, 0],
+    pano: { path: `panos/s${i + 1}.webp`, width: 2048, height: 1024, yaw_offset_degrees: 0 },
+  }));
+  const loadedImgs = [];
+  const doc = createDocument({
+    onImage: node => {
+      if (node.src.includes('/panos/')) { loadedImgs.push(node); setImmediate(() => node.dispatch('load')); }
+      else setImmediate(() => node.dispatch('load'));
+    },
+    onHeadAppend: node => { if (node.tagName === 'LINK') setImmediate(() => node.onload && node.onload()); },
+  });
+  const x = await readyPlayer({ reduced: true, manifest: m, context: { document: doc } });
+  byClass(x.stage, 'v2-pano').getContext = () => null;
+  x.window.VeyletPlayerV2.current.goToStop(1);
+  for (let i = 0; i < 6; i++) await tick();
+  const root = byClass(x.stage, 'v2');
+  assert.equal(root.dataset.pano, 'splat', 'failed WebGL pano draw must not hide live 3D splats');
+  assert.equal(byClass(x.stage, 'v2-pano').style.opacity, '0');
+  assert.equal(x.window.VeyletPlayerV2.current.stats().pano.splatPaused, false);
+
+  for (let s = 1; s < 8; s++) {
+    x.window.VeyletPlayerV2.current.goToStop(s);
+    for (let i = 0; i < 4; i++) await tick();
+  }
+  assert.ok(x.window.VeyletPlayerV2.current.stats().pano.loaded <= 6, 'decoded pano image cache stays bounded');
+});
+
 

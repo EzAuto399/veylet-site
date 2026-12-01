@@ -142,7 +142,7 @@ test('every price on the page is offer.json 2026-11-11.1, set on data-price elem
   assert.equal(offer.allowanceUnit, 'room');
   assert.equal(offer.freeMonths.includedRooms, plan.includedPerMonth, 'the line states one allowance for both');
   assert.equal(offer.freeMonths.months, 1, 'the line says the first month');
-  assert.equal(heroLine, `${plan.includedPerMonth} rooms a month · the first month free · then ${aud(plan.appAud)} a month through the App Store`);
+  assert.equal(heroLine, `Eligible subscribers get ${offer.freeMonths.includedRooms} rooms in their first month free. Then ${aud(plan.appAud)} a month through the App Store`);
   const statement = flat(element('class="statement see-statement"', 'aside'));
   assert.ok(statement.includes(`${aud(plan.appAud)} a month through the App Store`));
   assert.ok(statement.includes(`${aud(plan.annualAppAud)} upfront a year through the App Store`));
@@ -156,7 +156,7 @@ test('every price on the page is offer.json 2026-11-11.1, set on data-price elem
   assert.doesNotMatch(terms, /in total, not \d+ a month/, 'the free month is no longer set against the monthly allowance');
   assert.ok(terms.includes(`${offer.freeMonths.months} free month`));
   assert.ok(terms.includes(offer.guarantee.text.replace("'", '’')), 'the first-walkthrough redo');
-  assert.ok(terms.includes('Video and still exports are not open yet.'), 'the offer discloses export availability');
+  assert.ok(terms.includes('You can watch both sample videos above. Video and photo downloads are currently unavailable for new tours.'), 'the sample downloads and customer availability are distinguished');
   assert.doesNotMatch(body, /exports open/i, 'no promise of a feature that is off (spec v2 5.2 rule 7)');
   assert.ok(terms.includes('Start straight away in the app. You need a recent iPhone Pro or iPad Pro.'));
   assert.match(terms, /New trials start through Apple’s free introductory offer in the app, if eligible/);
@@ -427,7 +427,7 @@ test('the iPhone answer is the same in the visible FAQ and the structured data, 
   assert.ok(question && shown);
   assert.equal(flat(shown[1]), question.acceptedAnswer.text, 'visible and JSON-LD answers match');
   assert.ok(question.acceptedAnswer.text.startsWith('Not this one. It’s an apartment from Meta’s Eyeful Tower research dataset (MIT licence)'));
-  assert.ok(question.acceptedAnswer.text.includes(`Your first month is free with ${offer.freeMonths.includedRooms} rooms included`));
+  assert.ok(question.acceptedAnswer.text.includes(`Eligible subscribers get their first month free with ${offer.freeMonths.includedRooms} rooms included`));
   assert.equal(offer.freeMonths.months, 1);
   assert.ok(question.acceptedAnswer.text.endsWith('Every walkthrough is checked, and nothing is shared until you approve it.'));
 });

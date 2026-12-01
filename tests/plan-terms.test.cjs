@@ -11,9 +11,11 @@ test('dist/plan-terms.js is exactly the generated output', () => {
 });
 
 test('the desks and their pages share one copy of the plan facts', () => {
-  for (const page of ['dist/account/index.html', 'dist/app/account/index.html', 'dist/studio/index.html']) {
+  for (const page of ['dist/account/index.html', 'dist/app/account/index.html', 'dist/auth/callback/index.html', 'dist/studio/index.html']) {
     const html = read(page);
-    assert.ok(html.indexOf('src="/plan-terms.js') < html.indexOf(page.includes('studio') ? 'src="/studio.js' : 'src="/account.js'),
+    const termsIndex = html.indexOf('src="/plan-terms.js');
+    const deskIndex = html.indexOf(page.includes('studio') ? 'src="/studio.js' : 'src="/account.js');
+    assert.ok(termsIndex >= 0 && termsIndex < deskIndex,
       `${page} loads plan-terms.js before its desk script`);
   }
   const shared = {};

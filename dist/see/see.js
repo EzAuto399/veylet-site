@@ -4,7 +4,7 @@
 // steps. Motion runs only through gsap.matchMedia, never under reduced motion, and every loop
 // stops off screen and while the tab is hidden.
 (() => {
-  const PLAYER_URL = '/tour-player-v2.js?v=5160e9da5f755ba5';
+  const PLAYER_URL = '/tour-player-v2.js?v=14891d7027b3fbaa';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = window.matchMedia('(max-width: 800px)');
   const hero = document.querySelector('[data-see-hero]');
@@ -145,13 +145,22 @@
     }));
     // Idle until a press; one start in flight at a time; a failed load returns to idle for Try again.
     let state = 'idle';
-    let recordedOpen = false;
+    let recordedPress = false;
+    let recordedError = false;
+    const recordPlayerError = () => {
+      if (recordedError) return;
+      recordedError = true;
+      if (window.VeyletFirstTouch && typeof window.VeyletFirstTouch.record === 'function') {
+        window.VeyletFirstTouch.record(window, 'control_click', { destination: 'player_load_error', placement: 'player' });
+      }
+    };
     const poster = on => {
       if (on) playerBox.dataset.poster = ''; else delete playerBox.dataset.poster;
       delete playerBox.dataset.pressed;
     };
     const failed = () => {
       state = 'idle';
+      recordPlayerError();
       poster(true);
       delete start.dataset.state;
       press.disabled = false;
@@ -162,10 +171,10 @@
     const begin = async () => {
       if (state !== 'idle') return;
       state = 'loading';
-      if (!recordedOpen) {
-        recordedOpen = true;
+      if (!recordedPress) {
+        recordedPress = true;
         if (window.VeyletFirstTouch && typeof window.VeyletFirstTouch.record === 'function') {
-          window.VeyletFirstTouch.record(window, 'sample_tour_open');
+          window.VeyletFirstTouch.record(window, 'cta_click', { destination: 'sample_tour', placement: 'player' });
         }
       }
       poster(false);
@@ -179,11 +188,15 @@
       // Focus stays in the frame while the player replaces the poster with its own interface.
       playerBox.focus({ preventScroll: true });
       window.VeyletPlayerV2.start(playerBox, { base, waitForTap: false, onRetry: () => location.reload() })
-        .then(() => {
+        .then(result => {
+          if (result?.readiness === 'viewer-ready' && window.VeyletFirstTouch?.record) {
+            window.VeyletFirstTouch.record(window, 'sample_tour_open', { placement: 'first_frame' });
+          }
           const canvas = playerBox.querySelector('.v2-canvas');
           if (canvas && !canvas.hidden && document.activeElement === playerBox) canvas.focus({ preventScroll: true });
         })
         .catch(() => {
+          recordPlayerError();
           const note = document.createElement('p');
           note.className = 'see-player-note';
           note.setAttribute('role', 'status');

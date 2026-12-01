@@ -1,21 +1,21 @@
-# Veylet — full text
+# Veylet
 
-> Veylet makes 3D walkthroughs for homes, businesses and venues. Anyone with a supported iPhone captures a space with the Veylet app; Veylet processes and checks it automatically and hosts a walkthrough the account reviews and approves before sharing, shared as a link or a website embed that viewers open with no app. Early accounts are onboarding in south-east Queensland, Australia; no client-accepted tour is available yet.
+> Veylet is an Australian 3D property tour app for real-estate agents, property managers and anyone who wants to share a space. Capture with a supported iPhone Pro or iPad Pro, then review and approve the walkthrough Veylet processes and hosts. Viewers open it by browser link, QR code or website embed without installing an app or making an account.
 
 Short answers:
 - Who it is for: anyone: agents, property managers and freelancers, on the same plan and prices; there is no separate tier.
 - What it is: the product is the Veylet iPhone app plus automatic processing. You capture; Veylet processes, checks and hosts the walkthrough automatically; you review and approve it before sharing.
 - Processing: automatic, with no person checking. An automatic quality check stops a render that cannot work, such as one where the photos or the shape of the rooms did not record, and asks for a recapture of the rooms it names; anything else it finds is flagged as worth a look for you to check before you approve. The check looks at how well the photos match, coverage, stray artefacts and walkable paths. We'll email you when it's ready. An AI visual check is planned and comes only once the privacy notice covers it; it does not run today.
-- Status: open on the Australian App Store (no waitlist); early customers are onboarding in south-east Queensland. Room images and animations on the site are labelled illustrations, not captured-property proof.
-- The app: Veylet: 3D Property Tours is on the App Store (https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913); anyone with a supported iPhone Pro or iPad Pro can download, sign in and start a free month straight away.
+- Availability: [Veylet: 3D Property Tours on the Australian App Store](https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913). Download and sign in directly. The free month is for eligible subscribers.
+- Capture devices: iPhone 12 Pro and later Pro or Pro Max models, and LiDAR-equipped iPad Pro models from 2020 onward. See [device requirements](https://veylet.com/help/what-you-need).
 - Sending: Send from the app: it uploads in the background. Check your account for rendering status.
 - Price in one line: eligible subscribers receive 1 free month with 30 rooms in total, then the Veylet plan through the App Store: A$139.99/month for 30 rooms each paid month (up to 40 banked on top of the month's 30), the same 30 as the free month, or A$1,399.99 upfront/year for a 360-room annual pool (the same 30 a month) with no annual rollover. Halls, stairs and connecting spaces are free with up to 2 standing spots. Yearly saves A$279.89 (16.7%) against 12 monthly payments. Top-up packs and Super fast renders are not on sale yet. Totals in AUD. Details: https://veylet.com/offer
 - See a result (a public research capture processed by Veylet, shown as a 3D walkthrough and as the walkthrough video; not a client property): https://veylet.com/see
-- Viewers: tour viewers need no app. Studio visits are not currently offered.
+- Property portals: Veylet has no built-in realestate.com.au or Domain integration. Use a link, QR code or [agency website embed](https://veylet.com/website-guide). See [Australian portal rules](https://veylet.com/guides/3d-tours-realestate-com-au-domain).
+- In-person help: [request a free first capture session in south-east Queensland](https://veylet.com/request?capture=unsure).
 - Contact: support@veylet.com
 
-
-This file is the full public text of the pages linked from https://veylet.com/llms.txt, generated from the published pages. If anything here differs from a live page, the live page is authoritative.
+This file collects public answers from Veylet’s website. Use each linked source page for its current wording.
 
 
 ## 3D walkthroughs captured on your iPhone — Veylet
@@ -27,7 +27,7 @@ Veylet makes 3D walkthroughs of homes, businesses and venues that people can loo
 ### You capture the space. We make the walkthrough.
 The app shows route checks while you walk, and an automatic quality check assesses capture quality before you approve anything.
 No camera to buy
-- Your iPhone does the capture, in about 3 minutes a room, and the app coaches you as you walk.
+- Your iPhone does the capture, in about 1 minute a room, and the app coaches you as you walk.
 Only what you approve counts
 - Check the result and privacy first. A tour uses rooms only when it passes the check and you approve it.
 A link and an embed
@@ -68,7 +68,7 @@ Source: https://veylet.com/offer
 
 For real-estate agents and property managers across Australia. Buyers and tenants walk through the space on their phone before they visit. You walk it once with the Veylet app on your iPhone; Veylet checks the capture automatically, hosts it and hands you a 3D walkthrough to review, with a private link and a website embed. No camera to buy, no course, and nobody sees it before you approve it.
 Get the app See how a first walkthrough runs
-Now on the App Store. Download the app, try the optional practice room or capture your first space, and start your free month (30 rooms included) straight away. The prices here are the App Store prices. A capture that is not good enough is never counted.
+Now on the App Store. Download the app, try the optional practice room or capture your first space, and start your free month (30 rooms included) straight away. Room top-ups and Super fast renders are currently unavailable. A capture that is not good enough is never counted.
 You only use rooms when a tour passes the check and you approve it. A capture that fails the automatic quality check, or that you don’t approve for release, uses none. A correction, or a permitted recapture of every original room, keeps the same link and uses no rooms.
 If your first walkthrough isn’t listing-ready, we redo it free. The redo corrects your account’s first accepted walkthrough on the same link and uses no rooms; a new capture visit is not included.
 
@@ -97,8 +97,6 @@ When rooms are used
 - On the monthly plan, 30 rooms a month, however you are billed. Unused rooms carry over, up to 40 banked on top of the month’s 30.
 360 a year
 - On the yearly plan, 360 rooms to use any time in the plan year: a yearly pool with no monthly limit. It resets on each plan-year anniversary, and unused ones do not carry into the next year.
-Packs
-- A pack of 30 rooms is A$169 and a pack of 100 is A$499. Packs aren’t on sale yet, in the app or on this website. Once they are, a pack’s rooms are used after the ones your free month or plan includes, and stay valid 12 months from purchase.
 Your first walkthrough
 - If your first walkthrough isn’t listing-ready, we redo it free. The redo corrects your account’s first accepted walkthrough on the same link and uses no rooms; a new capture visit is not included.
 A capture that is not good enough
@@ -136,29 +134,12 @@ A Veylet room, monthly
 A Veylet room, annual
 - A$3.89 each
 - A$1,399.99 a year for 360 rooms, when you use all of them.
-One-time pack of 30 rooms
-- A$169 once, valid 12 months not on sale yet
-One-time pack of 100 rooms
-- A$499 once, valid 12 months not on sale yet
-Packs aren’t on sale yet, in the app or on this website. Once they are, pack rooms are used after the ones your free month or plan includes.
-
-#### What you pay at 30, 50 or 80 rooms a month.
-On the monthly App Store plan, after the free month. Above 30 rooms the extra comes from a one-time pack, once packs are on sale; they aren’t yet. At these rates a pack is used up long before its 12 months run out.
-30 a month
-- A$139.99 a month
-- The 30 rooms the plan includes.
-50 a month
-- A$139.99 a month A$499 every five months
-- The plan’s 30, and 20 a month from a pack of 100.
-80 a month
-- A$139.99 a month A$499 every two months
-- The plan’s 30, and 50 a month from a pack of 100.
 Referrals. When an office you refer becomes a paying account, you each get 10 bonus rooms. Share your own link from your account.
 Founding agencies, by invitation only. At most five agencies, on the normal plan and pack prices, with no locked or special price. Their perks: priority rendering, a free pack of 30 rooms for each referred office that becomes a paying account (up to four), and a direct line to the founder. Veylet invites agencies directly; there is nothing to sign up for here.
 New subscriptions use the App Store. Existing signed agreements retain their terms. The App Store sells the Veylet plan monthly and yearly. Top-up packs and Super fast renders aren’t on sale yet, and this website takes no card payment.
 
 ### Other work, by agreement.
-We agree any additional work in writing before it starts. In-person capture and office visits are not currently offered.
+We agree any additional work in writing before it starts. In south-east Queensland, Veylet offers a free first capture session. Request it at https://veylet.com/request?capture=unsure.
 Editing and derivatives
 - A$120 an hour, written estimate first
 - Thirty-minute minimum. An indicative floor plan from the same capture is coming and will be quoted when available. The same export availability applies to assisted captures.
@@ -194,6 +175,18 @@ Not yet. The sample walkthrough on veylet.com/see is a public research capture p
 ### Start with one space.
 Get the app on a recent iPhone Pro or iPad Pro, sign in and start your free month with 30 rooms included straight away. Nothing is charged during the free month, and the first charge is on the day it ends. Questions first? Write to Veylet support at support@veylet.com and a person replies.
 Get the app See how a first walkthrough runs
+
+## Make a 3D property tour with an iPhone
+Source: https://veylet.com/start
+
+Capture the property room by room with Veylet on a LiDAR-equipped iPhone Pro. Review the walkthrough, then share it by browser link, QR code or website embed. Buyers and tenants can open it without an app or account.
+
+Capture needs an iPhone 12 Pro or newer Pro or Pro Max, or a LiDAR-equipped iPad Pro from 2020 onward. Use iOS or iPadOS 17 or later and keep at least 3 GB free. The App Store compatibility list covers installing the app. To confirm you can record a tour, look for “Ready to capture” in Account. See https://veylet.com/help/what-you-need.
+
+1. Walk each room. Get permission to capture and share the property and clear private items first. Hold your iPhone upright, turn slowly at each spot until the ring closes, and show both sides of doorways so rooms connect.
+2. Send from the app. Tap Finish & save, check the route, then tap Send to Veylet. The app uploads in the background. Check your account for rendering status.
+3. Review before sharing. Veylet builds and checks the tour. When it’s ready, open your account on your phone and check that rooms connect and that each view is safe to share.
+4. Approve and share. Tap Approve and share for a browser link, open-home QR code and website embed.
 
 ## Embed a 3D walkthrough on your website — Veylet
 Source: https://veylet.com/website-guide
@@ -254,10 +247,10 @@ Your first walkthrough · Website guide · The offer · Terms · Privacy
 ## Guides to 3D walkthroughs and virtual tours — Veylet
 Source: https://veylet.com/guides
 
-Plain answers to the questions people ask before they commission, capture or share a 3D tour of a home, business or venue. Each guide answers first and lists the sources it relies on, with the date they were checked.
+Compare costs, capture tools and Australian listing portals before you make a tour. To capture your first property with an iPhone, see https://veylet.com/start.
 - What is a 3D walkthrough? A precise definition, how it differs from a 360° photo tour and a video, and what a viewer can and cannot do.
 - What does a 3D tour cost in Australia? Published prices from Australian photographers, Matterport and iGUIDE, and what moves a quote up or down.
-- Your phone or a dedicated 3D camera? How capturing with a phone differs from capturing with a dedicated 3D camera, and who each suits.
+- Veylet vs Matterport for iPhone 3D property tours. Compare phone capture, prices, website sharing and Australian portal support.
 - Is it safe to put a 3D tour of your home online? What a 3D tour of a home can reveal, and what to check before one is shared.
 - Will a 3D tour show on realestate.com.au or Domain? How realestate.com.au and Domain handle 3D tours, and where else a tour can be shared.
 - Do 3D tours help a property sell or lease faster? What the published evidence says, who published it, and what it cannot show.
@@ -462,11 +455,16 @@ Get the app See the offer
 - Your phone or a dedicated 3D camera? How capturing with a phone differs from capturing with a dedicated 3D camera, and who each suits.
 - Will a 3D tour show on realestate.com.au or Domain? How realestate.com.au and Domain handle 3D tours, and where else a tour can be shared.
 
-## Phone or Matterport camera: which suits a 3D tour? — Veylet
+## Veylet vs Matterport for iPhone 3D property tours
 Source: https://veylet.com/guides/iphone-lidar-vs-matterport
 
-Either can make a 3D tour. A supported iPhone or iPad needs nothing extra if you already own one and suits smaller homes and simpler spaces, though it sees less far. A dedicated camera such as Matterport’s Pro3 costs thousands of dollars and is set up at each spot, but it reaches further and records more detail.
-Veylet · Updated 30 September 2026
+Both Veylet and Matterport can turn a compatible iPhone capture into an interactive 3D property tour. Veylet suits Australian agents and property managers who want to approve a walkthrough and share it by browser link, QR code or agency website embed. Matterport is a supported supplier on realestate.com.au, supports phone capture and also works with its dedicated cameras. Veylet has no built-in integration with realestate.com.au or Domain.
+Veylet · Updated 1 December 2026
+
+### Which app fits the way you share listings?
+- Agency website, direct links and rental enquiries: Veylet hosts the walkthrough after you approve it. Buyers and tenants open it in a browser without an app or account. Website instructions: https://veylet.com/website-guide. Research sample: https://veylet.com/see.
+- A 3D tour inside a realestate.com.au listing: REA lists Matterport as a supported supplier and asks for the direct Matterport tour link. iGUIDE is its only fully integrated supplier. Portal guide: https://veylet.com/guides/3d-tours-realestate-com-au-domain.
+- Comparing subscriptions: eligible Veylet subscribers receive one free month with 30 rooms, then A$139.99 a month for 30 rooms or A$1,399.99 a year for 360 rooms through the Australian App Store. See https://veylet.com/offer. Matterport counts active spaces and offers a free plan with phone capture. See https://matterport.com/plans.
 
 ### Which iPhones and iPads work with Veylet?
 Every iPhone Pro and Pro Max from the iPhone 12 Pro to the iPhone 18 Pro works, as does every iPad Pro since 2020; no other iPhone or iPad does. Apple’s comparison pages list each model. The Veylet app checks automatically whether your device is ready to capture, as the offer page sets out.
@@ -526,6 +524,8 @@ No. The Veylet app works with recent iPhone Pro and iPad Pro models on iOS 17 or
 - Apple Newsroom — Apple unveils new iPad Pro with breakthrough LiDAR Scanner and brings trackpad support to iPadOS (18 March 2020), accessed 24 September 2026.
 - Matterport — LiDAR vs Photogrammetry: Key Differences and Use Cases, accessed 24 September 2026.
 - Matterport — Pro3 3D Camera for Scanning and Virtual Tours, accessed 24 September 2026.
+- Matterport — Subscription plans and supported devices, accessed 1 December 2026: https://matterport.com/plans
+- realestate.com.au Help Centre — Supported 3D tour suppliers, accessed 1 December 2026: https://help.realestate.com.au/hc/en-us/articles/360000354766-Supported-3D-tour-suppliers
 - Matterport Store — Pro3 specifications and FAQs, accessed 24 September 2026.
 - Wang, Liu, Wang, Dong and El Saddik — Empirical Studies of Large Scale Environment Scanning by Consumer Electronics (arXiv:2506.14771; accepted by IEEE Consumer Electronics Magazine), accessed 24 September 2026.
 - Polycam — Pricing, accessed 24 September 2026.
@@ -625,7 +625,7 @@ Get the app See the offer
 Source: https://veylet.com/guides/3d-tours-realestate-com-au-domain
 
 Only if the portal accepts the tour’s supplier. realestate.com.au shows 3D tours only from suppliers on its published list, and iGUIDE is the only fully integrated one. Domain takes a direct https link to a tour and includes Matterport tours with eligible Platinum Edge sale listings. A Veylet walkthrough is not a supported portal tour: share it by private link or on your own website.
-Veylet · Updated 24 September 2026
+Veylet · Updated 1 December 2026
 
 ### What does realestate.com.au accept?
 realestate.com.au shows a 3D tour only when it comes from a supplier on its published list. REA’s help centre page for agents, last edited on 15 September 2026, sorts supported tours into immersive walkthroughs, which let a buyer move through the home, and 360° panoramic tours made of linked photos.
@@ -642,7 +642,7 @@ Domain lets an agent add a tour link in a listing’s Virtual Tour field, and se
 - A listing has two link fields, Video Tour and Virtual Tour, so it can carry two of a video, a virtual tour and a 3D panorama, not all three.
 - The Matterport Suite is included in the Platinum Edge subscription for residential sale listings in designated areas, booked through Domain Skylight and captured by Domain’s photographers. It is not available for rentals, commercial listings, projects, developments or vacant land.
 - If Domain captures a property that is not then published as a live Platinum Edge sale listing within 60 days, it charges a $500 fee.
-- Domain licenses the Matterport 3D tour and drone media for Domain and the agency’s own website only. Its 2D photos and floor plans can be used on any platform, including other websites.
+- Domain’s bundled Matterport tours appear on Domain. Domain prohibits sharing the bundled 3D tour and drone media on other listing portals and says agency website embedding is planned. The licence allows 2D photos and floor plans to be used across platforms.
 Elite Agent reported in April 2026 that the rollout would reach more than 1,700 suburbs in Sydney, Melbourne, Brisbane, Perth, Adelaide and the Gold Coast from 1 July 2026. Domain is owned by CoStar Group, which completed its purchase of Matterport in February 2025.
 
 ### Will a Veylet walkthrough show on either portal?
@@ -660,7 +660,7 @@ Anywhere you control the page: a private link you send, and an embed on the agen
 The offer page lists what is included and says plainly that a listing on a property portal is not. Getting started explains how a walkthrough is captured, checked and reviewed before anyone sees it.
 
 ### How often do these rules change?
-Often enough to check before every campaign: both portals changed their 3D tour arrangements within the past year, and we checked the rules below on 24 September 2026.
+Check both portals before each campaign. Domain updated its guidance on where bundled Matterport tours can be shared in November 2026.
 - Rule
 - realestate.com.au
 - Domain
@@ -688,7 +688,7 @@ Veylet has no affiliation with REA Group, Domain or any tour supplier named here
 ### Questions people ask
 Its help centre names iGUIDE as the only fully integrated tour and lists other supported suppliers, including Matterport, Kuula, DIAKRIT, Metareal, REALSEE and iStaging. The list changes, so check it before you book a capture.
 It is included in the Platinum Edge subscription for eligible residential sale listings in designated areas. Domain charges a $500 fee if a property it captures is not published as a live Platinum Edge sale listing within 60 days.
-No. Domain licenses the 3D tour and drone media for Domain and the agency’s own website only, and prohibits uploading or embedding them on other portals. Its 2D photos and floor plans can be used anywhere.
+Domain’s bundled Matterport tours display on Domain, and Domain prohibits sharing them on other listing portals. Domain says embedding on an agency website is planned. Its licence allows the 2D photos and floor plans to be used across platforms.
 Not as a supported portal tour. Veylet is not on realestate.com.au’s supplier list and has no integration with Domain. Share the walkthrough by private link, or embed it on your agency’s own website.
 No. Both portals take a web address in a tour field, not HTML, so an iframe will not run there. Keep the embed for a website you control.
 It applies to REA through an enquiry form and follows REA’s integration guidelines. The form asks for the hosting platform, three links to live Australian listings that use its tours and how many agency offices use it.
@@ -699,6 +699,7 @@ It applies to REA through an enquiry form and follows REA’s integration guidel
 - realestate.com.au Help Centre — How to become an accepted 3D photography provider with us, accessed 24 September 2026.
 - Domain Help Centre — Add a Virtual Tour to your listing, accessed 24 September 2026.
 - Domain Help Centre — Matterport Key Terms & Conditions Summary, accessed 24 September 2026.
+- Domain Help Centre — Where agencies can share bundled Matterport media, accessed 1 December 2026: https://help.domain.com.au/hc/en-au/articles/59235043159449-Matterport-3D-assets-platform-exclusivity-and-usage-guidelines
 - Elite Agent — Domain rolls out 3D property tours nationwide as CEO flags major shift in listings experience, 15 April 2026, accessed 24 September 2026.
 - Elite Agent — iGUIDE launches in Australia to level up property search with immersive 3D technology, 25 March 2026, accessed 24 September 2026.
 - Matterport — CoStar Group Completes Acquisition of Matterport, 28 February 2025, accessed 24 September 2026.
@@ -1012,7 +1013,7 @@ All help topics
 ## A whole home, room by room — Veylet help
 Source: https://veylet.com/help/whole-home
 
-A whole home is captured one room at a time in one capture. It takes about 3 minutes a room.
+A whole home is captured one room at a time in one capture. It takes about 1 minute a room.
 - Create a new listing. Give it a name you will recognise, not the full address, and choose the whole home.
 - Start in the first room and capture it as usual: see walk a room.
 - At each doorway, tap Next room and name the room: Living, Kitchen, Bedroom, Bathroom, Hall, or Other for any name up to 32 characters.
@@ -1347,7 +1348,7 @@ Embed code
 Link for portals and CRM
 - In your Veylet account, open Website, then Copy link for portals and CRM and paste it into a portal’s virtual tour field or your CRM. It shows the walkthrough only: no contact card, links or QR code.
 Open as your client shows the page exactly as the person you send it to will see it.
-While your plan is active, use the link anywhere: embed it on any website, use the link for portals and CRM in portals and your CRM. Once video exports open, you can also make listing videos for realestate.com.au and social media; listing videos and stills are included in the plan once exports open, and files you download are yours to keep.
+While your plan is active, share the link or QR code, or embed the walkthrough on a website you control. Use links where the destination accepts them. Veylet has no built-in integration with realestate.com.au or Domain. Once video exports open, you can also make listing videos for realestate.com.au and social media; listing videos and stills are included in the plan once exports open, and files you download are yours to keep.
 
 ### If it doesn’t work
 Listing portals do not accept the embed code. Use the link for portals and CRM there instead.

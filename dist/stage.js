@@ -35,6 +35,17 @@ window.VEYLET_STAGE = 'app';
     for (var i = 0; i < found.length; i++) fn(found[i]);
   }
 
+  function resolveAppStoreHref(existingHref, baseHref) {
+    if (typeof baseHref !== 'string' || baseHref.indexOf('apps.apple.com/') === -1) return baseHref;
+    if (typeof existingHref === 'string' && existingHref.indexOf(baseHref + '?') === 0) return existingHref;
+    var ft = typeof window !== 'undefined' ? window.VeyletFirstTouch : null;
+    if (ft && typeof ft.decorateAppStoreHref === 'function' && typeof ft.read === 'function') {
+      var decorated = ft.decorateAppStoreHref(baseHref, ft.read(window), window.VEYLET_APP_STORE_PT);
+      if (typeof decorated === 'string' && decorated) return decorated;
+    }
+    return baseHref;
+  }
+
   /** Writes one stage's words into the page's marked elements; returns the stage used. */
   function apply(doc, value) {
     var stage = resolve(value);
@@ -42,16 +53,17 @@ window.VEYLET_STAGE = 'app';
     if (doc.documentElement) doc.documentElement.setAttribute('data-launch-stage', stage);
     each(doc, '[data-launch-label]', function (el) { el.textContent = words.label; });
     each(doc, '[data-launch-cta]', function (el) {
+      var existingHref = typeof el.getAttribute === 'function' ? el.getAttribute('href') : '';
       var icon = el.querySelector('.icon-arrow');
       el.textContent = words.cta.text;
       if (icon) el.append(' ', icon);
-      el.setAttribute('href', words.cta.href);
+      el.setAttribute('href', resolveAppStoreHref(existingHref, words.cta.href));
       el.hidden = false;
     });
     each(doc, '[data-launch-account]', function (el) {
       el.textContent = words.account;
       var link = doc.createElement('a');
-      link.setAttribute('href', words.accountLink.href);
+      link.setAttribute('href', resolveAppStoreHref('', words.accountLink.href));
       link.textContent = words.accountLink.text;
       el.append(' ', link, '.');
     });
@@ -64,8 +76,10 @@ window.VEYLET_STAGE = 'app';
   var mountedDocs = typeof WeakSet === 'function' ? new WeakSet() : null;
 
   function isDesktopFinePointer() {
-    return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      && Boolean(window.matchMedia(DESKTOP_QR_QUERY).matches);
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function' || !window.matchMedia(DESKTOP_QR_QUERY).matches) return false;
+    var nav = window.navigator || (typeof navigator !== 'undefined' ? navigator : null);
+    if (nav && typeof nav.maxTouchPoints === 'number' && nav.maxTouchPoints > 1 && (/iPad|iPhone/i.test(nav.userAgent || '') || nav.platform === 'MacIntel')) return false;
+    return true;
   }
 
   function svgEl(doc, tag, attrs) {

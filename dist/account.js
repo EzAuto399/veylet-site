@@ -872,7 +872,14 @@
     const share = window.VeyletSharing;
     if (!show || APP_MODE || typeof share?.appraisalPreviewUrl !== 'function') { sampleEl.hidden = true; sampleEl.replaceChildren(); return; }
     const poster = document.createElement('img'); poster.className = 'sample-poster';
-    poster.src = '/samples/eyeful-apartment/poster.webp'; poster.alt = ''; poster.width = 1600; poster.height = 900; poster.decoding = 'async';
+    poster.alt = ''; poster.width = 1600; poster.height = 900; poster.decoding = 'async'; poster.hidden = true;
+    const media = document.createElement('div'); media.className = 'sample-media';
+    const status = document.createElement('span'); status.setAttribute('role', 'status');
+    status.textContent = 'Loading preview…';
+    media.append(poster, status);
+    poster.addEventListener('load', () => { poster.hidden = false; status.hidden = true; }, { once: true });
+    poster.addEventListener('error', () => { status.textContent = 'Preview unavailable'; }, { once: true });
+    poster.src = '/samples/eyeful-apartment/poster.webp';
     const label = document.createElement('p'); label.className = 'sample-label';
     const glyph = document.createElement('span'); glyph.className = 'portal'; glyph.setAttribute('aria-hidden', 'true');
     label.append(glyph, 'Sample walkthrough');
@@ -887,7 +894,7 @@
     note.textContent = 'A research apartment, not a client listing. It opens as your buyers see it, with your contact details.';
     const words = document.createElement('div'); words.className = 'sample-words';
     words.append(label, heading, note);
-    sampleEl.replaceChildren(poster, words); sampleEl.hidden = false;
+    sampleEl.replaceChildren(media, words); sampleEl.hidden = false;
   }
 
   // Guidance describes already-visible records. It never approves, uploads,

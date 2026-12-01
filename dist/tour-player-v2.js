@@ -12,7 +12,7 @@
  */
 (() => {
   const ENGINE_URL = '/vendor/playcanvas-2.23.2.min.js?v=dc5be7cc192c8e49';
-  const STYLE_URL = '/tour-player-v2.css?v=b5938e6dd018c6c1';
+  const STYLE_URL = '/tour-player-v2.css?v=a5b198437696e89b';
   const FORMAT = 2;
   // Released tours are served from the tour host; previews and QA from this origin.
   const PACKAGE_ORIGINS = Object.freeze(['https://tours.veylet.com']);
@@ -76,6 +76,19 @@
     let sceneRevision = null;
     if (isPanoPreview) {
       if (!hasRawPano) bad('scene');
+      sceneRevision = revisionOf(json.stops.find(stop => stop?.pano)?.pano.path)[0];
+      // The first package contains named camera stops and their panoramas. The full
+      // package adds room IDs, a floor map and posters later.
+      if (json.stops.length > 60) bad('stops');
+      if (json.rooms === undefined) {
+        const names = [...new Set(json.stops.map(stop => stop?.room))];
+        const rooms = names.map((name, i) => ({ id: 'r' + (i + 1), name }));
+        const stops = json.stops.map(stop => ({
+          ...stop, room: rooms[names.indexOf(stop?.room)].id, floor: stop?.floor ?? stop?.position,
+        }));
+        json = { ...json, rooms, stops };
+      }
+      json = { walkable: null, start_stop: 0, truth_label: 'Panorama preview. Not to scale.', ...json };
     } else {
       const sceneMeta = revisionOf(rawScene.lod_meta)[1];
       if (!safePath(sceneMeta) || !sceneMeta.endsWith('lod-meta.json') || REVISION.test(sceneMeta)) bad('scene');
@@ -88,7 +101,7 @@
     }
     const poster = json.poster || {};
     const shared = poster.fov_degrees;
-    const posters = {
+    const posters = isPanoPreview && json.poster == null ? null : {
       landscape: image({ fov_degrees: shared, ...poster.landscape }, 'poster'),
       portrait: image({ fov_degrees: shared, ...poster.portrait }, 'poster'),
       preview: image({ fov_degrees: shared, ...poster.preview }, 'preview'),
@@ -116,7 +129,8 @@
         if (typeof panoPath !== 'string') bad('stop_pano');
         const [panoRev, panoRel] = revisionOf(panoPath);
         if (REVISION.test(panoRel) || /^r\//i.test(panoRel) || !safePath(panoRel) || !panoRel.endsWith('.webp')) bad('stop_pano');
-        if (panoRev && (!safePath(panoPath) || panoRev !== sceneRevision)) bad('stop_pano');
+        if (panoRev && !safePath(panoPath)) bad('stop_pano');
+        if ((isPanoPreview || panoRev) && panoRev !== sceneRevision) bad('stop_pano');
         const { width, height } = stop.pano;
         if (!Number.isInteger(width) || width < 256 || width > 8192 || !Number.isInteger(height) || height < 128 || height > 4096) bad('stop_pano');
         const rawYaw = stop.pano.yaw_offset_degrees;
@@ -600,13 +614,14 @@
 
   /** The camera field of view that shows exactly what the cover-fitted poster shows. */
   function fieldOfView(aspect, poster, zoom = 1) {
+    if (!poster) return { horizontal: false, fov: clamp(70 * zoom, 20, 120) };
     const posterAspect = poster.width / poster.height;
     if (aspect <= posterAspect) return { horizontal: false, fov: clamp(poster.fov * zoom, 20, 120) };
     const horizontal = 2 * Math.atan(Math.tan(poster.fov * Math.PI / 360) * posterAspect) * 180 / Math.PI;
     return { horizontal: true, fov: clamp(horizontal * zoom, 20, 130) };
   }
 
-  const posterFor = (manifest, aspect) => aspect < 1 ? manifest.posters.portrait : manifest.posters.landscape;
+  const posterFor = (manifest, aspect) => aspect < 1 ? manifest.posters?.portrait : manifest.posters?.landscape;
 
   const PANO_FADE_MS = 250;
   /** Hybrid pano/splat blend state: stationary at a stop with a loaded pano renders crisp pano and pauses settled splats; moving or missing pano fades to 3DGS. */
@@ -1005,6 +1020,7 @@
   }
 
   const FALLBACK_WORDS = {
+    'preview-unavailable': ['The preview couldn’t load.', 'Check your connection and try again.'],
     'no-graphics': ['3D can’t open in this browser.', 'This picture is from the walkthrough. Try opening this link in Safari or Chrome.'],
     'engine-unavailable': ['3D didn’t load.', 'Check your connection and try again. This picture is from the walkthrough.'],
     'context-lost': ['3D stopped on this device.', 'This can happen when many tabs are open. Try again, or close other tabs first.'],
@@ -1103,8 +1119,11 @@
     const previewOnly = !manifest.scene;
     const hasPanos = manifest.stops.some(stop => Boolean(stop.pano));
     const MAX_PANO_TEXTURES = 3;
+    const MAX_PANO_IMAGES = 6;
     const panoCache = new Map();
+    let onPreviewFrame = null;
     const panoTextureLru = [];
+    const panoImageLru = [];
     let panoMoving = false, panoMoveTimer = null, splatPaused = false, currentPanoOpacity = 0, explorePressed = !waitForTap;
     let panoGl = null, panoProg = null, panoLocs = null, panoBuf = null;
     let transitionHadLoadedPano = false;
@@ -1165,11 +1184,12 @@
         if (!entry.texture) {
           const tex = gl.createTexture();
           gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, entry.img);
+          if (gl.getError && gl.getError() !== gl.NO_ERROR) { gl.deleteTexture(tex); return false; }
           entry.texture = tex;
         }
         const existingIdx = panoTextureLru.indexOf(p.path);
@@ -1212,6 +1232,7 @@
         gl.uniform2f(panoLocs.uTanHalf, tanY * a, tanY);
         gl.uniform1f(panoLocs.uYawOffset, (p.yawOffsetDegrees || 0) * Math.PI / 180);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        return !gl.isContextLost?.();
       } catch { /* fallback to pure 3DGS if WebGL upload fails */ }
     }
     let setSplatPaused = paused => { splatPaused = paused; };
@@ -1366,28 +1387,59 @@
       const blend = panoBlendState({
         atStop, moving: panoMoving, panoLoaded, reducedMotion: reduced(), splatReady: ready && phase === 'complete',
       });
-      currentPanoOpacity = blend.panoOpacity;
-      ui.pano.style.transition = blend.transitionMs > 0 ? `opacity ${blend.transitionMs}ms ease-out` : 'none';
+      const hasCanvasApi = typeof ui.pano.getContext === 'function';
+      let drawn = false;
       if (blend.panoOpacity > 0) {
         ui.pano.hidden = false;
-        renderPanoFrame();
+        drawn = renderPanoFrame() === true;
       }
-      ui.pano.style.opacity = String(blend.panoOpacity);
-      ui.root.dataset.pano = blend.mode;
-      setSplatPaused(blend.pauseSplat);
+      const effective = blend.panoOpacity > 0 && hasCanvasApi && !drawn && !previewOnly
+        ? { mode: 'splat', panoOpacity: 0, pauseSplat: false, transitionMs: 0 }
+        : blend;
+      currentPanoOpacity = effective.panoOpacity;
+      ui.pano.style.transition = effective.transitionMs > 0 ? `opacity ${effective.transitionMs}ms ease-out` : 'none';
+      ui.pano.style.opacity = String(effective.panoOpacity);
+      ui.root.dataset.pano = effective.mode;
+      setSplatPaused(effective.pauseSplat);
       if (stats?.pano) {
-        stats.pano.mode = blend.mode;
-        stats.pano.opacity = blend.panoOpacity;
-        stats.pano.splatPaused = blend.pauseSplat;
+        stats.pano.mode = effective.mode;
+        stats.pano.opacity = effective.panoOpacity;
+        stats.pano.splatPaused = effective.pauseSplat;
         stats.pano.loaded = [...panoCache.values()].filter(e => e.status === 'loaded').length;
         stats.pano.failed = [...panoCache.values()].filter(e => e.status === 'failed').length;
+      }
+      if (onPreviewFrame && !panoMoving) onPreviewFrame(drawn);
+    }
+    function touchPanoImageLru(path) {
+      const idx = panoImageLru.indexOf(path);
+      if (idx !== -1) panoImageLru.splice(idx, 1);
+      panoImageLru.push(path);
+      const activePath = state.stop >= 0 ? manifest.stops[state.stop]?.pano?.path : null;
+      let guard = panoImageLru.length;
+      while (panoImageLru.length > MAX_PANO_IMAGES && guard-- > 0) {
+        const candidate = panoImageLru.shift();
+        if (candidate === path || candidate === activePath) { panoImageLru.push(candidate); continue; }
+        const texIdx = panoTextureLru.indexOf(candidate);
+        if (texIdx !== -1) panoTextureLru.splice(texIdx, 1);
+        const evicted = panoCache.get(candidate);
+        if (evicted) {
+          if (evicted.texture && panoGl) {
+            try { panoGl.deleteTexture(evicted.texture); } catch { /* context already gone */ }
+            evicted.texture = null;
+          }
+          if (evicted.img) { evicted.img.src = ''; evicted.img = null; }
+          panoCache.delete(candidate);
+        }
       }
     }
     function ensurePano(index) {
       const p = manifest.stops[index]?.pano;
       if (!p) return null;
       const existing = panoCache.get(p.path);
-      if (existing) return existing;
+      if (existing) {
+        if (existing.status === 'loaded') touchPanoImageLru(p.path);
+        return existing;
+      }
       const entry = { status: 'loading', img: null, pano: p, texture: null };
       panoCache.set(p.path, entry);
       const img = document.createElement('img');
@@ -1402,6 +1454,7 @@
       const finish = () => {
         if (torndown) return;
         entry.status = 'loaded';
+        touchPanoImageLru(p.path);
         if (state.stop === index && explorePressed) {
           if (!ready) becomeVisible();
           syncPano();
@@ -1419,9 +1472,9 @@
     ui.preview.addEventListener('load', () => { mark('preview'); ui.root.dataset.preview = 'shown'; becomeVisible(); }, { once: true });
     ui.poster.addEventListener('load', () => { mark('poster'); ui.root.dataset.poster = 'shown'; becomeVisible(); }, { once: true });
     ui.poster.addEventListener('error', () => becomeVisible(), { once: true });
-    ui.preview.src = base + manifest.posters.preview.path;
+    if (manifest.posters) ui.preview.src = base + manifest.posters.preview.path;
     if (!waitForTap && manifest.stops[opening]?.pano) ensurePano(opening);
-    ui.poster.src = base + posterSpec.path;
+    if (posterSpec) ui.poster.src = base + posterSpec.path;
 
     let viewer = null, torndown = false, settled = false, stats = null;
     let maxLoading = 0, sawLoading = false, readyFrames = 0;
@@ -1503,6 +1556,8 @@
     function teardown() {
       if (torndown) return;
       torndown = true;
+      onPreviewFrame = null;
+      cancelDeadline();
       delete ui.root.dataset.looking;
       cancelLookInertia();
       if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
@@ -1520,7 +1575,7 @@
       }
       try { viewer?.destroy(); } catch { /* already gone */ }
     }
-    signal?.addEventListener('abort', () => { teardown(); ui.root.remove(); }, { once: true });
+    signal?.addEventListener('abort', () => { teardown(); ui.root.remove(); settle({ readiness: 'viewer-failed', reason: 'playback-cancelled', marks }); }, { once: true });
 
     // ----- the first files, fetched beside the engine, and one bar for the whole wait -----
     // The coarsest level is what the first 3D frame is made of. Fetching it while the engine downloads warms
@@ -1577,8 +1632,18 @@
       if (first.started) return;
       first.started = true;
       const scene = manifest.scene;
-      const folder = scene.lodMeta.slice(0, scene.lodMeta.lastIndexOf('/') + 1);
-      const files = scene.chunked ? [] : manifest.files.filter(file => file.bytes > 0 && (file.path === scene.lodMeta || file.path.startsWith(folder + (scene.levels - 1) + '_')));
+      const [revPrefix, relMeta] = revisionOf(scene.lodMeta);
+      const folder = relMeta.slice(0, relMeta.lastIndexOf('/') + 1);
+      const files = scene.chunked ? [] : manifest.files
+        .filter(file => {
+          if (!(file.bytes > 0)) return false;
+          const relPath = revisionOf(file.path)[1];
+          return relPath === relMeta || relPath.startsWith(folder + (scene.levels - 1) + '_');
+        })
+        .map(file => ({
+          path: revPrefix && !REVISION.test(file.path) ? revPrefix + file.path : file.path,
+          bytes: file.bytes,
+        }));
       first.total = files.reduce((sum, file) => sum + file.bytes, 0);
       ui.progress.hidden = false;
       // No list to count: the bar still moves, slowly, so the wait is seen to be alive.
@@ -1619,6 +1684,11 @@
     let promoteCurrent = () => {};
     let governor = createGovernor(profile);
     if (previewOnly) {
+      ui.status.textContent = 'Loading preview…';
+      ui.progress.hidden = false;
+      ui.progress.removeAttribute('aria-valuenow');
+      ui.progress.classList.add('v2-progress-wait');
+      becomeVisible();
       if (!manifest.stops[opening]?.pano) {
         const firstPanoIdx = manifest.stops.findIndex(stop => Boolean(stop.pano));
         if (firstPanoIdx >= 0) {
@@ -1631,7 +1701,7 @@
       }
       if (manifest.stops[state.stop]?.pano) ensurePano(state.stop);
       walkable = await walkablePromise;
-      becomeVisible();
+      if (signal?.aborted) throw new PlayerError('playback-cancelled');
     } else {
       ui.status.textContent = LOADING_WORDS;
       ui.status.append(loadingPercent);
@@ -2939,21 +3009,7 @@
       buildMap();
       markCurrent();
       ui.canvas.hidden = false;
-      ui.bar.hidden = false;
-      ui.progress.hidden = true;
-      ui.bar.append(ui.status);
-      ui.status.textContent = '3D walkthrough enhancing';
-      ui.root.dataset.state = 'ready';
-      ready = true;
-      phase = 'complete';
       toggleMap(false);
-      fitBar();
-      applyCamera();
-      syncPano();
-      engagementStop(manifest.stops[state.stop >= 0 ? state.stop : manifest.start]?.id || null);
-      tellStop(state.stop);
-      scheduleIdlePanoPrefetch();
-      settle({ readiness: 'viewer-ready', marks, stats });
       viewer = {
         destroy() {
           engagementStop(null);
@@ -2965,6 +3021,42 @@
           setPseudo(false);
         },
       };
+      let pendingStop = null;
+      onPreviewFrame = drawn => {
+        const pano = manifest.stops[state.stop]?.pano;
+        const entry = pano && panoCache.get(pano.path);
+        if (!entry || entry.status === 'failed' || (entry.status === 'loaded' && !drawn)) {
+          fail('preview-unavailable');
+          return;
+        }
+        if (!drawn) {
+          if (pendingStop === state.stop) return;
+          pendingStop = state.stop;
+          ui.status.textContent = ready ? 'Loading this view…' : 'Loading preview…';
+          ui.progress.hidden = false;
+          cancelDeadline();
+          cancelDeadline = visibleDeadline(() => fail('preview-unavailable'), 45000);
+          return;
+        }
+        if (ready && pendingStop === null) return;
+        pendingStop = null;
+        cancelDeadline();
+        ui.progress.hidden = true;
+        ui.status.textContent = '3D walkthrough enhancing';
+        if (ready) return;
+        ui.bar.hidden = false;
+        ui.bar.append(ui.status);
+        ui.root.dataset.state = 'ready';
+        ready = true;
+        phase = 'complete';
+        fitBar();
+        engagementStop(manifest.stops[state.stop].id);
+        tellStop(state.stop);
+        scheduleIdlePanoPrefetch();
+        settle({ readiness: 'viewer-ready', marks, stats });
+      };
+      if (!hasPanos) return fail('preview-unavailable');
+      syncPano();
     } else {
     // ----- chunked packages: the room you are in, the rooms beyond its doorways, nothing further -----
     // Phases after the first frame: 'room' while newly held chunks load at the coarsest level (the room you walked

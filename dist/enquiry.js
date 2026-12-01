@@ -20,7 +20,7 @@
   const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
   const SPACES = ['Home', 'Clinic', 'Hospitality', 'Venue', 'Showroom', 'Interior or installation', 'Other'];
   const ENQUIRY_AS = ['A property agency or team', 'A homeowner or occupier', 'A business or venue', 'Something else'];
-  // The named parameters of rpc/submit_enquiry this form sends (its optional p_description is not asked).
+  // Required contract of the normal form. The optional description can carry a source the enquirer chose to share.
   const PARAMS = ['p_name_and_business', 'p_email', 'p_space_category', 'p_location', 'p_audience', 'p_capture_route',
     'p_device_model', 'p_timing', 'p_size_and_rooms', 'p_enquiry_as', 'p_agency_fit', 'p_honey'];
   const LIMITS = { name_and_business: 200, email: 254, location: 80, audience: 1500, timing: 300, size_and_rooms: 300,
@@ -148,9 +148,33 @@
     return form.querySelector('[name="' + name + '"]');
   }
 
+  // Only these public ads can supply the optional source note. No query string, click ID or session ID enters the enquiry.
+  function suggestedSource(win) {
+    const ads = {
+      video_room_edit: 'the Facebook virtual tour video',
+      carousel_vacancy: 'the Facebook vacancy visit card',
+      carousel_price: 'the Facebook agency pricing card',
+    };
+    try {
+      const touch = JSON.parse(win.sessionStorage.getItem('veylet.firstTouch') || 'null');
+      return touch?.utm_source === 'facebook' && touch.utm_medium === 'paid_social' &&
+        touch.utm_campaign === 'seq_leasing_offices_pilot' && Object.hasOwn(ads, touch.utm_content)
+        ? ads[touch.utm_content] : '';
+    } catch { return ''; }
+  }
+
   function wire(win, form) {
     const doc = win.document;
     const route = form.dataset.enquiryRoute;
+    const source = suggestedSource(win);
+    const sourceChoice = doc.getElementById('request-share-source');
+    const sourceLabel = doc.getElementById('request-source-label');
+    const sourceField = doc.getElementById('request-source-field');
+    if (source && sourceChoice && sourceLabel && sourceField) {
+      sourceChoice.checked = false;
+      sourceLabel.textContent = 'Include ' + source + ' as the source of my enquiry (optional)';
+      sourceField.hidden = false;
+    }
     const captureLabels = { self: 'I will capture it', unsure: 'Capture it with me' };
     const choices = [...(form.querySelectorAll?.('[name="capture_route"]') || [])];
     const deviceField = doc.getElementById('request-device-field');
@@ -233,6 +257,9 @@
 
     async function send() {
       const answers = answersFrom(new win.FormData(form));
+      if (source && sourceField && !sourceField.hidden && sourceChoice?.checked) {
+        answers.p_description = 'Enquirer shared source: ' + source + '.';
+      }
       const refused = problem(answers);
       if (refused) { measure(win, 'invalid', answers); return show({ state: 'invalid', field: refused }); }
       const config = win.VEYLET_SUPABASE;

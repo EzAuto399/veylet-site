@@ -45,6 +45,7 @@ test('nothing promises video exports while they are off (spec v2 5.2 rule 7)', (
   const hits = walk().filter(file => file !== HOME).filter(file => /when (?:video )?exports open/i.test(read(file)));
   assert.deepEqual(hits, []);
   for (const file of ['see/index.html', 'offer/index.html']) assert.doesNotMatch(read(file), /exports open/i, file);
+  assert.doesNotMatch(words(read('start/index.html')), /listing videos?|YouTube Video URL/i, 'approving a tour does not promise a video download');
 });
 
 test('the 404 offers the sample walkthrough among its ways forward', () => {

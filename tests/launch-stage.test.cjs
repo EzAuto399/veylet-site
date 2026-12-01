@@ -254,3 +254,53 @@ test('each guide’s main button is the App Store button, with no waitlist butto
   assert.doesNotMatch(llmsFull, /Pilot status|TestFlight|invitation comes|from your invitation|Join the waitlist See/, 'llms-full.txt');
   assert.doesNotMatch(read('llms.txt'), /TestFlight|invited pilot/, 'llms.txt');
 });
+
+test('stage.js preserves campaign-decorated App Store hrefs and skips desktop QR modal on touch iPads', () => {
+  const decoratedHref = 'https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913?pt=123456&ct=fb_launch_01&mt=8';
+  const win = load({
+    VeyletFirstTouch: {
+      read: () => ({ utm_campaign: 'fb_launch_01' }),
+      decorateAppStoreHref: href => `${href}?pt=123456&ct=fb_launch_01&mt=8`,
+    },
+  });
+  const page = fakePage();
+  page.cta.setAttribute('href', decoratedHref);
+  win.VeyletStage.apply(page.doc, 'app');
+  assert.equal(page.cta.getAttribute('href'), decoratedHref, 'existing ct/pt/mt query on data-launch-cta survives stage.js apply()');
+  assert.equal(page.account.links()[0].getAttribute('href'), decoratedHref, 'newly created account link also gets decorated');
+
+  // Touch iPad with Magic Keyboard (fine pointer + maxTouchPoints > 1) opens App Store directly without QR interception.
+  const { createDocument } = require('./fake-dom.cjs');
+  const ipadDoc = createDocument();
+  const link = ipadDoc.createElement('a');
+  link.setAttribute('href', decoratedHref);
+  ipadDoc.body.append(link);
+  const ipadWin = load({
+    matchMedia: () => ({ matches: true }),
+    navigator: { platform: 'MacIntel', maxTouchPoints: 5, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+  });
+  ipadWin.VeyletStage.mountAppQrModal(ipadDoc);
+  let prevented = false;
+  for (const fn of ipadDoc.listeners.get('click') || []) {
+    fn({ button: 0, target: link, defaultPrevented: false, preventDefault() { prevented = true; } });
+  }
+  assert.equal(prevented, false, 'iPad with trackpad does not intercept App Store click with phone QR modal');
+
+  // True desktop fine pointer (maxTouchPoints === 0) DOES intercept with the QR modal and preserves ct/pt/mt.
+  const deskDoc = createDocument();
+  const deskLink = deskDoc.createElement('a');
+  deskLink.setAttribute('href', decoratedHref);
+  deskDoc.body.append(deskLink);
+  const deskWin = load({
+    matchMedia: () => ({ matches: true }),
+    navigator: { platform: 'MacIntel', maxTouchPoints: 0, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+  });
+  deskWin.VeyletStage.mountAppQrModal(deskDoc);
+  let deskPrevented = false;
+  for (const fn of deskDoc.listeners.get('click') || []) {
+    fn({ button: 0, target: deskLink, defaultPrevented: false, preventDefault() { deskPrevented = true; } });
+  }
+  assert.equal(deskPrevented, true, 'desktop browser opens QR modal');
+  assert.equal(deskDoc.querySelector('[data-app-qr-direct]').getAttribute('href'), decoratedHref);
+});
+

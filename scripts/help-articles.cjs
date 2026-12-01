@@ -161,7 +161,7 @@ const ARTICLES = [
   {
     slug: 'whole-home', group: 'capturing', title: 'A whole home, room by room', short: 'Whole home',
     description: 'Capture a whole home one room at a time: create the listing, name each room at its doorway, and finish with the phone check.',
-    lead: 'A whole home is captured one room at a time in one capture. It takes about 3 minutes a room.',
+    lead: 'A whole home is captured one room at a time in one capture. It takes about 1 minute a room.',
     body: [{ steps: [
       'Create a new listing. Give it a name you will recognise, not the full address, and choose the whole home.',
       'Start in the first room and capture it as usual: see [walk a room](help:walk-a-room).',

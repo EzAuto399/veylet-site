@@ -2226,6 +2226,111 @@
     wrap.append(table);
     return wrap;
   }
+  const DWELL_LABELS = {
+    lt_3s: 'Under 3s',
+    '3_10s': '3–10s',
+    '10_30s': '10–30s',
+    '30_90s': '30–90s',
+    '90s_plus': '90s+',
+  };
+  function funnelEngagementText(row) {
+    return countText(row.sessions) + ' sess · ' +
+      countText(row.engaged_10s) + ' 10s+ · ' +
+      countText(row.scrolled_50) + ' 50%+ · ' +
+      countText(row.cta_clicks) + ' CTA';
+  }
+  function funnelContentTable(contents) {
+    const wrap = element('div', 'studio-funnel-table-wrap');
+    const table = element('table', 'studio-table studio-funnel-table');
+    table.append(element('caption', undefined, 'Engagement by utm_campaign and utm_content in the last ' + FUNNEL_DAYS + ' days.'));
+    const thead = element('thead');
+    const headRow = element('tr');
+    for (const heading of ['Campaign', 'Creative', 'Sessions', '10s+', '50% scroll', 'Sample opens', 'CTA clicks']) {
+      const th = element('th', undefined, heading);
+      th.setAttribute('scope', 'col');
+      headRow.append(th);
+    }
+    thead.append(headRow);
+    const tbody = element('tbody');
+    for (const row of contents) {
+      if (!row || typeof row !== 'object') continue;
+      const tr = element('tr', 'studio-row');
+      const campCell = element('th');
+      campCell.setAttribute('scope', 'row');
+      campCell.textContent = row.utm_campaign || DASH;
+      tr.append(campCell);
+      cell(tr, 'Creative').textContent = row.utm_content || DASH;
+      cell(tr, 'Sessions', 'studio-figure').textContent = countText(row.sessions);
+      cell(tr, '10s+', 'studio-figure').textContent = countText(row.engaged_10s);
+      cell(tr, '50% scroll', 'studio-figure').textContent = countText(row.scrolled_50);
+      cell(tr, 'Sample opens', 'studio-figure').textContent = countText(row.sample_opens);
+      cell(tr, 'CTA clicks', 'studio-figure').textContent = countText(row.cta_clicks);
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    wrap.append(table);
+    return wrap;
+  }
+  function funnelHeatmapSection(pages) {
+    const wrap = element('div', 'studio-heatmap-list');
+    for (const page of pages) {
+      if (!page || typeof page !== 'object') continue;
+      const card = element('section', 'studio-funnel-card studio-heatmap-card');
+      const totalTaps = count(page.total_taps);
+      const deadTaps = count(page.dead_taps);
+      const deadPct = totalTaps > 0 ? Math.round((deadTaps / totalTaps) * 100) : 0;
+      card.append(
+        element('h4', 'studio-heatmap-title', page.page || '/'),
+        element('p', 'contact-note studio-heatmap-meta',
+          countText(totalTaps) + ' taps · ' + countText(deadTaps) + ' dead (' + deadPct + '%) · ' +
+          countText(page.unique_sessions) + ' sessions')
+      );
+      const layout = element('div', 'studio-heatmap-layout');
+      const gridEl = element('div', 'studio-heatmap-grid');
+      gridEl.setAttribute('role', 'img');
+      gridEl.setAttribute('aria-label', '10 by 20 tap grid for ' + (page.page || '/'));
+      const cellMap = new Map();
+      let maxTaps = 1;
+      for (const item of (Array.isArray(page.grid) ? page.grid : [])) {
+        if (!item || typeof item.cell !== 'string') continue;
+        const taps = count(item.taps);
+        const dead = count(item.dead_taps);
+        cellMap.set(item.cell, { taps, dead });
+        if (taps > maxTaps) maxTaps = taps;
+      }
+      for (let y = 0; y < 20; y += 1) {
+        for (let x = 0; x < 10; x += 1) {
+          const key = 'x' + x + '_y' + y;
+          const entry = cellMap.get(key);
+          const cellEl = element('span', 'studio-heatmap-cell' +
+            (entry ? ' is-hot' + (entry.dead > 0 ? ' has-dead' : '') : ''),
+            entry ? String(entry.taps) : '');
+          if (entry) {
+            const heat = Math.max(0.18, Math.min(1, entry.taps / maxTaps));
+            cellEl.style.setProperty('--heat', heat.toFixed(2));
+            const label = key + ': ' + entry.taps + ' taps, ' + entry.dead + ' dead';
+            cellEl.setAttribute('title', label);
+            cellEl.setAttribute('aria-label', label);
+          }
+          gridEl.append(cellEl);
+        }
+      }
+      const sectionsDl = element('dl', 'leaving-list plan-list');
+      const sections = Array.isArray(page.sections) ? page.sections : [];
+      if (sections.length) {
+        for (const sec of sections) {
+          deletionTerm(sectionsDl, sec.section || 'body',
+            countText(sec.taps) + ' taps · ' + countText(sec.dead_taps) + ' dead', true);
+        }
+      } else {
+        deletionTerm(sectionsDl, 'Sections', 'No section taps recorded', true);
+      }
+      layout.append(gridEl, sectionsDl);
+      card.append(layout);
+      wrap.append(card);
+    }
+    return wrap;
+  }
   async function loadFunnel() {
     if (!funnelBody) return;
     const version = ++funnelVersion;
@@ -2277,7 +2382,50 @@
       ])
     );
     const sourceHead = element('h3', 'studio-funnel-subhead', 'By campaign & source');
-    funnelShow(false, grid, sourceHead, funnelSourceTable(sources));
+    const parts = [grid, sourceHead, funnelSourceTable(sources)];
+
+    const engagement = answer.engagement && typeof answer.engagement === 'object' ? answer.engagement : null;
+    if (engagement) {
+      const deviceRows = [];
+      for (const row of (Array.isArray(engagement.by_platform) ? engagement.by_platform : [])) {
+        deviceRows.push(['Platform · ' + (row.platform || 'other'), funnelEngagementText(row)]);
+      }
+      for (const row of (Array.isArray(engagement.by_browser) ? engagement.by_browser : [])) {
+        deviceRows.push(['Browser · ' + (row.browser || 'browser'), funnelEngagementText(row)]);
+      }
+      const dwellScrollRows = [];
+      for (const row of (Array.isArray(engagement.dwell_buckets) ? engagement.dwell_buckets : [])) {
+        dwellScrollRows.push(['Dwell · ' + (DWELL_LABELS[row.bucket] || row.bucket), countText(row.sessions) + ' sessions']);
+      }
+      for (const row of (Array.isArray(engagement.scroll_depth) ? engagement.scroll_depth.slice(0, 6) : [])) {
+        dwellScrollRows.push(['Scroll · ' + (row.page || '/') + ' ' + (row.milestone || ''), countText(row.sessions) + ' sessions']);
+      }
+      const controlRows = [];
+      for (const row of (Array.isArray(engagement.controls) ? engagement.controls.slice(0, 8) : [])) {
+        const label = (row.page || '/') + ' · ' + (row.control || '') + (row.placement ? ' (' + row.placement + ')' : '');
+        controlRows.push([label, countText(row.events) + ' (' + countText(row.sessions) + ' sess)']);
+      }
+      const engHead = element('h3', 'studio-funnel-subhead', 'Engagement & devices');
+      const engGrid = element('div', 'studio-funnel-grid studio-engagement-grid');
+      engGrid.append(
+        funnelCard('Devices & browsers', deviceRows.length ? deviceRows : [['No client context yet', '0 recorded']]),
+        funnelCard('Dwell & scroll', dwellScrollRows.length ? dwellScrollRows : [['No dwell or scroll yet', '0 recorded']]),
+        funnelCard('Controls & FAQs', controlRows.length ? controlRows : [['No control clicks yet', '0 recorded']])
+      );
+      parts.push(engHead, engGrid);
+
+      const contents = Array.isArray(engagement.by_content) ? engagement.by_content : [];
+      if (contents.length) {
+        parts.push(element('h3', 'studio-funnel-subhead', 'By ad creative'), funnelContentTable(contents));
+      }
+    }
+
+    const heatmapPages = answer.heatmap && Array.isArray(answer.heatmap.pages) ? answer.heatmap.pages : [];
+    if (heatmapPages.length) {
+      parts.push(element('h3', 'studio-funnel-subhead', 'Tap heatmap & dead clicks'), funnelHeatmapSection(heatmapPages));
+    }
+
+    funnelShow(false, ...parts);
   }
 
   async function loadAccounts() {

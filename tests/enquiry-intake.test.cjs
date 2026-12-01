@@ -27,7 +27,7 @@ const ANSWERS = {
 const FIELDS = ['device_model', 'name_and_business', 'email', 'space_category', 'location', 'audience', 'timing',
   'size_and_rooms', 'enquiry_as', 'agency_fit', '_honey'];
 
-function page(answers = [], { values = {}, config = CONFIG } = {}) {
+function page(answers = [], { values = {}, config = CONFIG, firstTouch = null } = {}) {
   const ids = elementsById(markup);
   const { fetch, requests } = recordingFetch(answers);
   const form = new Element('form');
@@ -46,6 +46,7 @@ function page(answers = [], { values = {}, config = CONFIG } = {}) {
     createElement: tag => new Element(tag) };
   const window = {
     document: doc, fetch, VEYLET_SUPABASE: config, location: { search: '' },
+    sessionStorage: { getItem: key => key === 'veylet.firstTouch' ? JSON.stringify(firstTouch) : null },
     FormData: class { constructor(target) { return target.data; } },
     localStorage: { removeItem: key => store.delete(key) }, setTimeout: callback => callback(),
     VeyletAnalytics: { track: (name, props) => { events.push({ name, props }); return true; } },
@@ -87,6 +88,28 @@ test('received: one POST to rpc/submit_enquiry with exactly the RPC parameters; 
   assert.match(/<section class="request-done"[\s\S]*?<\/section>/.exec(markup)[0], /<p>Check your inbox for a confirmation\.<\/p>/);
   assert.equal(p.store.has('veylet-draft-managed'), false, 'the kept draft is cleared once the database has it');
   assert.deepEqual(plain(p.events), [], 'no accepted-enquiry event exists, so a received enquiry is not measured');
+});
+
+test('a recognised ad source is voluntarily shared as a fixed description in the actual enquiry RPC', async () => {
+  const touch = { utm_source: 'facebook', utm_medium: 'paid_social', utm_campaign: 'seq_leasing_offices_pilot',
+    utm_content: 'carousel_price', fbclid: 'never include this' };
+  const approved = page([received()], { firstTouch: touch });
+  assert.equal(approved.ids['request-source-field'].hidden, false);
+  assert.equal(approved.ids['request-share-source'].checked, false);
+  assert.match(approved.ids['request-source-label'].textContent, /Facebook agency pricing card/);
+  approved.ids['request-share-source'].checked = true;
+  await approved.submit();
+  assert.equal(approved.requests[0].body.p_description, 'Enquirer shared source: the Facebook agency pricing card.');
+  assert.doesNotMatch(approved.requests[0].init.body, /fbclid|never include this/);
+
+  const declined = page([received()], { firstTouch: touch });
+  await declined.submit();
+  assert.equal('p_description' in declined.requests[0].body, false);
+  const unknown = page([received()], { firstTouch: { ...touch, utm_content: 'anything-else' } });
+  assert.equal(unknown.ids['request-source-field'].hidden, true);
+  unknown.ids['request-share-source'].checked = true;
+  await unknown.submit();
+  assert.equal('p_description' in unknown.requests[0].body, false);
 });
 
 test('the copy after a received enquiry carries the server reference', async () => {

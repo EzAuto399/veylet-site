@@ -1,15 +1,24 @@
 /*
  * First touch & cookieless funnel telemetry: keeps the first campaign link's utm labels, click source
  * ('meta' or 'google', never raw fbclid/gclid), and landing path in sessionStorage, plus a random
- * 32-hex session key (veylet.funnelSession) for first-party funnel events (landing_view,
- * sample_tour_open, cta_click). No cookies, no localStorage, no PII.
+ * 32-hex session key (veylet.funnelSession) for first-party funnel, engagement, and tap-grid
+ * events. No cookies, no localStorage, no PII.
  */
 (function () {
   'use strict';
   var KEY = 'veylet.firstTouch';
   var SESSION_KEY = 'veylet.funnelSession';
   var LABELS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
-  var STAGES = ['landing_view', 'sample_tour_open', 'cta_click'];
+  var STAGES = [
+    'landing_view',
+    'sample_tour_open',
+    'cta_click',
+    'client_context',
+    'scroll_depth',
+    'dwell_bucket',
+    'control_click',
+    'tap_cell',
+  ];
   var LANDING_VIEW_PAGES = ['/', '/see', '/offer', '/start', '/waitlist', '/request'];
   var LABEL = /^[A-Za-z0-9._~+:-]{1,100}$/;
   var LANDING = /^\/(?!\/)[A-Za-z0-9\/_.-]{0,199}$/;
@@ -178,6 +187,10 @@
       if (key === 'ct') return href;
     }
     var rawTag = touch && (touch.utm_content || touch.utm_campaign);
+    // Apple reports on the ad. First-party events still distinguish the two carousel cards.
+    if (touch && touch.utm_source === 'facebook' && touch.utm_medium === 'paid_social' &&
+        touch.utm_campaign === 'seq_leasing_offices_pilot' &&
+        (rawTag === 'carousel_vacancy' || rawTag === 'carousel_price')) rawTag = 'seq_leasing_carousel';
     var ct = String(rawTag || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 40);
     if (!ct) return href;
     var pt = typeof providerToken === 'string' && /^[0-9]{1,20}$/.test(providerToken) ? providerToken : '';
@@ -212,13 +225,67 @@
     } catch (ignored) { /* never break links */ }
   }
 
+  function closestMatch(node, selector) {
+    return node && typeof node.closest === 'function' ? node.closest(selector) : null;
+  }
+
+  function cleanSectionName(raw) {
+    var s = String(raw || '').replace(/[^A-Za-z0-9._~+:-]/g, '').slice(0, 60);
+    return s || '';
+  }
+
+  function detectClientContext(win) {
+    var nav = win && win.navigator;
+    var ua = String((nav && nav.userAgent) || '');
+    var touchPoints = nav && typeof nav.maxTouchPoints === 'number' ? nav.maxTouchPoints : 0;
+    var platform = 'other';
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1)) platform = 'ios';
+    else if (/Android/i.test(ua)) platform = 'android';
+    else if (/Macintosh|Windows NT|X11|Linux/i.test(ua)) platform = 'desktop';
+
+    var browser = 'browser';
+    if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua)) browser = 'fb_inapp';
+    else if (/Instagram/i.test(ua)) browser = 'ig_inapp';
+
+    var viewport = (platform === 'ios' || platform === 'android') ? 'mobile' : 'desktop';
+    if (typeof win.innerWidth === 'number' && win.innerWidth > 0) {
+      if (win.innerWidth < 768) viewport = 'mobile';
+      else if (win.innerWidth < 1024) viewport = 'tablet';
+      else viewport = 'desktop';
+    }
+    return { destination: platform, placement: browser + ':' + viewport };
+  }
+
+  function dwellBucket(ms) {
+    if (ms < 3000) return 'lt_3s';
+    if (ms < 10000) return '3_10s';
+    if (ms < 30000) return '10_30s';
+    if (ms < 90000) return '30_90s';
+    return '90s_plus';
+  }
+
+  function tapSectionName(target) {
+    if (closestMatch(target, '[data-see-stage]')) return 'stage';
+    if (closestMatch(target, 'header')) return 'header';
+    if (closestMatch(target, 'footer')) return 'footer';
+    var sec = closestMatch(target, 'section[id]');
+    if (sec) {
+      var id = (typeof sec.getAttribute === 'function' ? sec.getAttribute('id') : '') || sec.id || '';
+      var cleaned = cleanSectionName(id);
+      if (cleaned) return cleaned;
+      return 'section';
+    }
+    if (closestMatch(target, 'main')) return 'main';
+    return 'body';
+  }
+
   function bindCtaClicks(win) {
     try {
       var doc = win && win.document;
       if (!doc || typeof doc.addEventListener !== 'function') return;
       doc.addEventListener('click', function (event) {
         var target = event && event.target;
-        var link = target && typeof target.closest === 'function' ? target.closest('a[data-analytics-cta]') : null;
+        var link = closestMatch(target, 'a[data-analytics-cta]');
         if (!link) return;
         record(win, 'cta_click', {
           destination: link.getAttribute('data-analytics-cta') || '',
@@ -226,6 +293,185 @@
         });
       });
     } catch (ignored) { /* never block page clicks */ }
+  }
+
+  function bindEngagement(win) {
+    try {
+      var doc = win && win.document;
+      if (!doc || !surfaceAllowed(win) || !normalizePage(win.location && win.location.pathname)) return;
+
+      // 1. Scroll milestones (25/50/75/100) + named section visibility
+      var sentScroll = {};
+      var checkScroll = function () {
+        try {
+          var docEl = doc.documentElement;
+          var body = doc.body;
+          var scrollH = Math.max((docEl && docEl.scrollHeight) || 0, (body && body.scrollHeight) || 0);
+          var vh = win.innerHeight || (docEl && docEl.clientHeight) || 0;
+          if (!(scrollH > 0 && vh > 0)) return;
+          var sy = typeof win.scrollY === 'number' ? win.scrollY : (win.pageYOffset || (docEl && docEl.scrollTop) || 0);
+          var pct = scrollH <= vh ? 100 : Math.min(100, Math.round(((sy + vh) / scrollH) * 100));
+          var marks = [25, 50, 75, 100];
+          for (var i = 0; i < marks.length; i += 1) {
+            var m = String(marks[i]);
+            if (pct >= marks[i] && !sentScroll[m]) {
+              sentScroll[m] = true;
+              record(win, 'scroll_depth', { destination: m, placement: 'milestone' });
+            }
+          }
+        } catch (ignored) { /* ignore scroll measurement errors */ }
+      };
+      if (typeof win.addEventListener === 'function') {
+        win.addEventListener('scroll', checkScroll, { passive: true });
+      }
+
+      var observeSections = function () {
+        try {
+          if (typeof win.IntersectionObserver !== 'function' || typeof doc.querySelectorAll !== 'function') return;
+          var sections = doc.querySelectorAll('section[id]') || [];
+          if (!sections.length) return;
+          var observer = new win.IntersectionObserver(function (entries) {
+            for (var i = 0; i < entries.length; i += 1) {
+              var entry = entries[i];
+              if (!entry || !entry.isIntersecting || !entry.target) continue;
+              var rawId = (typeof entry.target.getAttribute === 'function' ? entry.target.getAttribute('id') : '') || entry.target.id || '';
+              var cleanId = cleanSectionName(rawId);
+              if (!cleanId) continue;
+              var key = 'sec_' + cleanId;
+              if (!sentScroll[key]) {
+                sentScroll[key] = true;
+                record(win, 'scroll_depth', { destination: key.slice(0, 100), placement: 'section' });
+              }
+              if (typeof observer.unobserve === 'function') observer.unobserve(entry.target);
+            }
+          }, { threshold: 0.35 });
+          for (var j = 0; j < sections.length; j += 1) observer.observe(sections[j]);
+        } catch (ignored) { /* IntersectionObserver optional */ }
+      };
+      if (doc.readyState === 'loading' && typeof doc.addEventListener === 'function') {
+        doc.addEventListener('DOMContentLoaded', observeSections);
+      } else {
+        observeSections();
+      }
+
+      // 2. Active visible dwell buckets (10s milestone timer + exit bucket)
+      var nowMs = function () { return Date.now(); };
+      var visibleMs = 0;
+      var startedAt = doc.visibilityState === 'hidden' ? 0 : nowMs();
+      var sentTenSec = false;
+      var sentExit = false;
+      var dwellTimer = null;
+
+      var currentVisibleMs = function () {
+        return visibleMs + (startedAt ? Math.max(0, nowMs() - startedAt) : 0);
+      };
+      var clearDwellTimer = function () {
+        if (dwellTimer && typeof win.clearTimeout === 'function') {
+          win.clearTimeout(dwellTimer);
+          dwellTimer = null;
+        }
+      };
+      var armTenSecTimer = function () {
+        clearDwellTimer();
+        if (sentTenSec || !startedAt || typeof win.setTimeout !== 'function') return;
+        var remaining = Math.max(1, 10000 - currentVisibleMs());
+        dwellTimer = win.setTimeout(function () {
+          dwellTimer = null;
+          if (!sentTenSec && doc.visibilityState !== 'hidden' && currentVisibleMs() >= 10000) {
+            sentTenSec = true;
+            record(win, 'dwell_bucket', { destination: '10_30s', placement: 'timer' });
+          }
+        }, remaining);
+      };
+      armTenSecTimer();
+
+      var flushExit = function () {
+        clearDwellTimer();
+        var elapsed = currentVisibleMs();
+        if (startedAt) {
+          visibleMs = elapsed;
+          startedAt = 0;
+        }
+        if (sentExit) return;
+        sentExit = true;
+        record(win, 'dwell_bucket', { destination: dwellBucket(elapsed), placement: 'exit' });
+      };
+
+      if (typeof doc.addEventListener === 'function') {
+        doc.addEventListener('visibilitychange', function () {
+          if (doc.visibilityState === 'hidden') {
+            flushExit();
+          } else {
+            if (!startedAt) startedAt = nowMs();
+            sentExit = false;
+            armTenSecTimer();
+          }
+        });
+      }
+      if (typeof win.addEventListener === 'function') {
+        win.addEventListener('pagehide', flushExit);
+      }
+
+      // 3. Controls & FAQ interactions + 10x20 tap/dead-click grid (max 10 taps/page)
+      var tapCount = 0;
+      if (typeof doc.addEventListener === 'function') {
+        doc.addEventListener('click', function (event) {
+          var target = event && event.target;
+          if (!target) return;
+
+          var showBtn = closestMatch(target, '[data-show]');
+          if (showBtn) {
+            var mode = keep(LABEL, typeof showBtn.getAttribute === 'function' ? showBtn.getAttribute('data-show') : '');
+            if (mode) record(win, 'control_click', { destination: ('mode_' + mode).slice(0, 100), placement: 'stage' });
+          }
+
+          var cutBtn = closestMatch(target, '[data-cut-choice]');
+          if (cutBtn) {
+            var cut = keep(LABEL, typeof cutBtn.getAttribute === 'function' ? cutBtn.getAttribute('data-cut-choice') : '');
+            if (cut) record(win, 'control_click', { destination: ('cut_' + cut).slice(0, 100), placement: 'stage' });
+          }
+
+          if (closestMatch(target, '[data-video-toggle]')) {
+            record(win, 'control_click', { destination: 'video_toggle', placement: 'stage' });
+          }
+
+          var summaryEl = closestMatch(target, 'summary');
+          if (summaryEl) {
+            var detailsEl = closestMatch(summaryEl, 'details');
+            if (detailsEl && !detailsEl.open) {
+              var idx = 1;
+              if (typeof doc.querySelectorAll === 'function') {
+                var allDetails = doc.querySelectorAll('details') || [];
+                for (var d = 0; d < allDetails.length; d += 1) {
+                  if (allDetails[d] === detailsEl) { idx = d + 1; break; }
+                }
+              }
+              record(win, 'control_click', { destination: 'faq_open', placement: 'faq_' + idx });
+            }
+          }
+
+          if (tapCount < 10 && typeof event.clientX === 'number' && typeof event.clientY === 'number' &&
+              Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+            var docEl = doc.documentElement;
+            var body = doc.body;
+            var vw = win.innerWidth || (docEl && docEl.clientWidth) || 0;
+            var docH = Math.max((docEl && docEl.scrollHeight) || 0, (body && body.scrollHeight) || 0, win.innerHeight || 0);
+            if (vw > 0 && docH > 0) {
+              var sy = typeof win.scrollY === 'number' ? win.scrollY : (win.pageYOffset || (docEl && docEl.scrollTop) || 0);
+              var gx = Math.max(0, Math.min(9, Math.floor((event.clientX / vw) * 10)));
+              var gy = Math.max(0, Math.min(19, Math.floor(((event.clientY + sy) / docH) * 20)));
+              var section = tapSectionName(target);
+              var interactive = !!closestMatch(target, 'a,button,summary,input,label,select,textarea,[data-explore],[role="button"]');
+              tapCount += 1;
+              record(win, 'tap_cell', {
+                destination: 'x' + gx + '_y' + gy,
+                placement: interactive ? section : section + ':dead',
+              });
+            }
+          }
+        });
+      }
+    } catch (ignored) { /* never break page behavior */ }
   }
 
   if (typeof window !== 'undefined') {
@@ -241,6 +487,10 @@
     decorateAppStoreLinks(window);
     if (LANDING_VIEW_PAGES.indexOf(normalizePage(window.location && window.location.pathname)) !== -1) {
       record(window, 'landing_view');
+      if ((window.navigator && typeof window.navigator.userAgent === 'string') || typeof window.innerWidth === 'number') {
+        record(window, 'client_context', detectClientContext(window));
+      }
+      bindEngagement(window);
     }
     bindCtaClicks(window);
   }
