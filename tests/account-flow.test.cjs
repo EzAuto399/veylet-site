@@ -1445,7 +1445,7 @@ test('the privacy notice says what is collected and what is never sold', () => {
     'We never sell, rent or trade personal information',
     'Google Analytics 4 loads only after you allow Analytics in Privacy choices.',
     'Advertising tracking, including Meta Pixel, is off.',
-    'Our site does not send custom click, form, waitlist or purchase events.',
+    'We also record button clicks to our public pages and the App Store using fixed destination and placement labels. Our site does not send form, waitlist or purchase events.',
   ]) assert.ok(flat.includes(phrase), `the privacy notice says: ${phrase}`);
 });
 
