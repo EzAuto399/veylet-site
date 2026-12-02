@@ -235,11 +235,71 @@
       return true;
     } catch { return false; }
   }
+  function makeEventId() {
+    const hex = [];
+    try {
+      const c = window.crypto || (typeof crypto !== 'undefined' ? crypto : null);
+      if (c && typeof c.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        c.getRandomValues(bytes);
+        for (let i = 0; i < 16; i += 1) hex.push(('0' + bytes[i].toString(16)).slice(-2));
+        return hex.join('');
+      }
+    } catch { /* fallback below */ }
+    for (let i = 0; i < 16; i += 1) hex.push(('0' + Math.floor(Math.random() * 256).toString(16)).slice(-2));
+    return hex.join('');
+  }
+  function readFbpCookie() {
+    try {
+      const parts = String(document.cookie || '').split(';');
+      for (const part of parts) {
+        const idx = part.indexOf('=');
+        if (idx === -1) continue;
+        if (part.slice(0, idx).trim() === '_fbp') {
+          const value = part.slice(idx + 1).trim();
+          return /^fb\.[0-9]+\.[0-9]+\.[0-9]+$/.test(value) ? value : '';
+        }
+      }
+    } catch { /* cookie read is optional */ }
+    return '';
+  }
+  function sendMetaCapi(eventName, eventId, params) {
+    if (config.metaCapiEnabled !== true || typeof config.metaCapiEndpoint !== 'string' || !config.metaCapiEndpoint) return;
+    if (typeof window.fetch !== 'function') return;
+    const path = publicUrl(window.location.href, false);
+    if (!['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'].includes(path)) return;
+    const body = { event_name: eventName, event_id: eventId, page_path: path };
+    if (params && params.placement) body.placement = params.placement;
+    const fbp = readFbpCookie();
+    if (fbp) body.fbp = fbp;
+    if (campaign.campaign_name) body.utm_campaign = campaign.campaign_name;
+    if (campaign.campaign_content) body.utm_content = campaign.campaign_content;
+    try {
+      const pending = window.fetch(config.metaCapiEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        keepalive: true,
+      });
+      if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    } catch { /* CAPI relay never blocks page interaction */ }
+  }
   function metaEvent(name, params) {
     if (!metaLoaded || !canUseMeta()) return false;
     try {
-      if (name === 'page_view') window.fbq('track', 'PageView');
-      else window.fbq('trackCustom', name === 'waitlist_submission_accepted' ? 'VeyletWaitlistSubmissionAccepted' : 'VeyletFunnelCtaClick', params);
+      if (name === 'page_view') {
+        const eventId = makeEventId();
+        window.fbq('track', 'PageView', {}, { eventID: eventId });
+        sendMetaCapi('PageView', eventId, {});
+      } else if (name === 'funnel_cta_click' && params && params.destination === 'app_store') {
+        const eventId = makeEventId();
+        window.fbq('trackCustom', 'VeyletAppStoreClick', params, { eventID: eventId });
+        sendMetaCapi('VeyletAppStoreClick', eventId, params);
+      } else {
+        window.fbq('trackCustom', name === 'waitlist_submission_accepted' ? 'VeyletWaitlistSubmissionAccepted' : 'VeyletFunnelCtaClick', params);
+      }
       return true;
     } catch { return false; }
   }

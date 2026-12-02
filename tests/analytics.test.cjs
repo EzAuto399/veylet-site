@@ -66,6 +66,7 @@ function harness(options = {}) {
   });
   const window = { document, location, navigator: { userAgent: options.ua || 'Mozilla/5.0 Safari/605.1.15' },
     localStorage: storage(local, 'local'), sessionStorage: storage(session, 'session'),
+    fetch: options.fetch,
     addEventListener: (name, fn) => { events[name] = fn; },
     setTimeout(fn, delay) { timers.push({ fn, delay }); return timers.length; }, clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cancelled = true; },
     history: { state: null, replaceState(state, title, target) {
@@ -115,6 +116,8 @@ test('GA-only release: the shipped config is the accepted GA-on, Meta-off, page-
   const shipped = harness({ useShippedConfig: true }).window.VEYLET_ANALYTICS_CONFIG;
   assert.equal(shipped.deploymentEnabled, true); assert.equal(shipped.gaEnabled, true);
   assert.equal(shipped.metaEnabled, false); assert.equal(shipped.metaPixelId, '');
+  assert.equal(shipped.metaCapiEnabled, false);
+  assert.equal(shipped.metaCapiEndpoint, 'https://hooks.veylet.com/meta/events');
   assert.equal(shipped.pageViewsOnly, true); assert.equal(shipped.ctaClicksEnabled, true);
   assert.equal(shipped.metaFormTrackingEnabled, false);
   assert.equal(shipped.consentVersion, 2); assert.match(shipped.gaMeasurementId, /^G-[A-Z0-9]+$/);
@@ -503,6 +506,53 @@ test('T6 live ad landing URLs from Meta mobile referrers record paid_social camp
     assert.equal(cta.campaign_name, 't6_iphone_pro_seq');
     assert.equal(cta.campaign_content, content);
     assert.doesNotMatch(JSON.stringify([h.ga(), h.local, h.session, h.cookieWrites]), /PRIVATE_CLICK|fbclid|_fbc=/);
+  }
+});
+
+test('when Meta Pixel + CAPI are enabled in config, PageView and App Store clicks share identical eventID and never fire on form routes', () => {
+  const capiRequests = [];
+  const fetch = async (url, init) => {
+    capiRequests.push({ url, init, body: JSON.parse(init.body) });
+    return { ok: true, status: 200 };
+  };
+  const cfg = {
+    deploymentEnabled: true, gaEnabled: true, metaEnabled: true, metaCapiEnabled: true,
+    metaCapiEndpoint: 'https://hooks.veylet.com/meta/events', pageViewsOnly: false,
+    metaPixelId: '1617470229766948', consentVersion: 2,
+  };
+  const h = harness({
+    url: 'https://veylet.com/see?utm_source=facebook&utm_medium=paid_social&utm_campaign=t6_iphone_pro_seq&utm_content=st03_while_you_have_keys',
+    cookies: '_fbp=fb.1.1700000000.123456789',
+    choice: consent(true, true),
+    config: cfg,
+    fetch,
+  });
+  assert.equal(h.track('funnel_cta_click', { destination: 'app_store', placement: 'hero' }), true);
+  assert.equal(capiRequests.length, 2);
+
+  const pixelPage = h.meta().find(args => args[0] === 'track' && args[1] === 'PageView');
+  const capiPage = capiRequests[0].body;
+  assert.equal(capiRequests[0].url, 'https://hooks.veylet.com/meta/events');
+  assert.equal(capiPage.event_name, 'PageView');
+  assert.equal(capiPage.event_id, pixelPage[3].eventID);
+  assert.equal(capiPage.page_path, '/see');
+  assert.equal(capiPage.fbp, 'fb.1.1700000000.123456789');
+  assert.equal(capiPage.utm_campaign, 't6_iphone_pro_seq');
+  assert.equal(capiPage.utm_content, 'st03_while_you_have_keys');
+
+  const pixelClick = h.meta().find(args => args[0] === 'trackCustom' && args[1] === 'VeyletAppStoreClick');
+  const capiClick = capiRequests[1].body;
+  assert.equal(capiClick.event_name, 'VeyletAppStoreClick');
+  assert.equal(capiClick.event_id, pixelClick[3].eventID);
+  assert.equal(capiClick.placement, 'hero');
+  assert.equal(capiClick.page_path, '/see');
+
+  // Form routes remain blocked from Meta CAPI
+  for (const formPath of ['/waitlist', '/request']) {
+    const before = capiRequests.length;
+    const formHarness = harness({ url: 'https://veylet.com' + formPath, choice: consent(true, true), config: cfg, fetch });
+    assert.equal(formHarness.track('funnel_cta_click', { destination: 'app_store', placement: 'body' }), true);
+    assert.equal(capiRequests.length, before);
   }
 });
 

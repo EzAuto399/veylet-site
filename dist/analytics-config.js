@@ -3,6 +3,8 @@ window.VEYLET_ANALYTICS_CONFIG = Object.freeze({
   deploymentEnabled: true,
   gaEnabled: true,
   metaEnabled: false,
+  metaCapiEnabled: false,
+  metaCapiEndpoint: 'https://hooks.veylet.com/meta/events',
   pageViewsOnly: true,
   ctaClicksEnabled: true,
   gaMeasurementId: 'G-M4SLEMNVP6',

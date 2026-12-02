@@ -299,8 +299,8 @@
     },
     {
       "path": "analytics-config.js",
-      "bytes": 2834,
-      "sha256": "b6078c80ca83b23df3ddc41cb38c29755fd5e40e45e6913d177eaed9dea24ab1",
+      "bytes": 2920,
+      "sha256": "6f02be60d9e9c26bed9ce5b7b948e7b3caf987c2b68843809af9fe4ec50965a1",
       "headerProfile": 4
     },
     {
@@ -311,8 +311,8 @@
     },
     {
       "path": "analytics.js",
-      "bytes": 23257,
-      "sha256": "00fd663ce3982b36365e051e936ef9b79b001a0d1796e83582a24ea6fea6754e",
+      "bytes": 25942,
+      "sha256": "be4a2af650d4f086537c9808881886ffa3846e9869e66b78d3aeb4771028fb69",
       "headerProfile": 4
     },
     {
@@ -558,7 +558,7 @@
     {
       "path": "build-info.json",
       "bytes": 2790,
-      "sha256": "a8e1721c8c2450aefabfc97a119330be5275f4318b4829b0e2a42dd20420456c",
+      "sha256": "5d2833255b33e0b9de9017ec63148cc809e75ce995510f779e82aa5e07e36e46",
       "headerProfile": 6
     },
     {
@@ -618,7 +618,7 @@
     {
       "path": "guides/3d-tour-cost-australia/index.html",
       "bytes": 26890,
-      "sha256": "c1f2dccf86bff0f6a6a1cd8fd69c47bba57c24f31f68a307fcdf50979c901c28",
+      "sha256": "231ba1c3fabbbd765292723df6610be738bd11150ceaaaf2c4b88c9b30d9074f",
       "headerProfile": 1
     },
     {
@@ -888,7 +888,7 @@
     {
       "path": "index.html",
       "bytes": 25807,
-      "sha256": "840cebf43df855ca3fff2ab8b60f093a758aa8f5ba1ade592d48d06a860b4031",
+      "sha256": "3b5523d46a4681fa340be5b4d8c8579456fe68d5e3d0f07e7dfb68fe2ce60ed2",
       "headerProfile": 1
     },
     {
@@ -1398,7 +1398,7 @@
     {
       "path": "offer/index.html",
       "bytes": 48614,
-      "sha256": "ac639668510d1f67bf618b48f5f893758b7998dbd395dcd1e3f72326884eec86",
+      "sha256": "588df0e25b8cade98a4a5408be1281b13307bae78709b5899f58f2a669ce4fd3",
       "headerProfile": 1
     },
     {
@@ -1440,7 +1440,7 @@
     {
       "path": "privacy/index.html",
       "bytes": 28580,
-      "sha256": "1d0c8f6c56e64f5bf2b659c94e412f9ea415f8d2d6ca795edca5dadbd14c359c",
+      "sha256": "a614dc7ff1d6a45dc2d52d0cc024a63ca5bc3c9c82d845eb25cfd9d435dc6c00",
       "headerProfile": 1
     },
     {
@@ -2202,7 +2202,7 @@
     {
       "path": "see/index.html",
       "bytes": 33740,
-      "sha256": "9ec3caa93bb1b808a4d2897cd686f959efa4f0b01a65e7dba95af77d500087fc",
+      "sha256": "5818afa55e816818217bf4ee7578cca6a9f351d8e4f1b6e5296e93c18cb3e6cf",
       "headerProfile": 1
     },
     {
@@ -2250,7 +2250,7 @@
     {
       "path": "start/index.html",
       "bytes": 24686,
-      "sha256": "585636c747985591e3e41d5f003d43e12ca0742eaa8d01bd996d8c5e54007a3c",
+      "sha256": "915461c69ee4fd553424ad7423b47199d21020a7c0a0e1268c33a1108d48ef77",
       "headerProfile": 1
     },
     {
