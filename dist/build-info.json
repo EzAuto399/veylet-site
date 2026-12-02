@@ -1,10 +1,10 @@
 {
   "name": "veylet-site",
   "version": "0.0.0",
-  "commit": "d33d99f42e3d14b2a8cb8fc51a7ab0b432a48b9f",
-  "shortCommit": "d33d99f",
+  "commit": "edf0b6a43e52ca34a491a78a88362441683e4fb9",
+  "shortCommit": "edf0b6a",
   "dirty": true,
-  "builtAt": "2026-12-02T23:10:36.786Z",
+  "builtAt": "2026-12-02T23:13:11.201Z",
   "environment": "local",
   "publicContentSha256": "9859d012414d7d1e44eec97d6106eb4a2b1f7e75f6db90dcaa6391bfff487372",
   "publicFileCount": 370,
