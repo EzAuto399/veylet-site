@@ -9,16 +9,17 @@
   const DAY = 86400000;
   const TITLES = Object.freeze({ '/': 'Veylet', '/start': 'Get started | Veylet', '/see': 'See a walkthrough | Veylet',
     '/offer': 'Plans | Veylet', '/waitlist': 'Join the waitlist | Veylet', '/request': 'Enquire | Veylet',
-    '/privacy': 'Privacy | Veylet' });
+    '/privacy': 'Privacy | Veylet', '/guides/3d-tour-cost-australia': '3D tour cost in Australia | Veylet' });
   const FORMS = ['waitlist', 'request'];
   const DESTINATIONS = ['waitlist', 'request', 'see', 'offer', 'start', 'app_store'];
   const PLACEMENTS = ['header', 'hero', 'body', 'footer', 'form', 'sticky'];
   const ERRORS = ['validation', 'network', 'unavailable', 'busy', 'unknown'];
-  const REFERRAL_HOSTS = ['facebook.com', 'www.facebook.com', 'l.facebook.com', 'm.facebook.com',
-    'instagram.com', 'www.instagram.com', 'l.instagram.com', 'google.com', 'www.google.com'];
+  const REFERRAL_HOSTS = ['facebook.com', 'www.facebook.com', 'l.facebook.com', 'lm.facebook.com', 'm.facebook.com',
+    'instagram.com', 'www.instagram.com', 'l.instagram.com', 'm.instagram.com', 'google.com', 'www.google.com'];
   const ANCHORS = Object.freeze({ '/': ['main', 'top', 'process'], '/start': ['main', 'first-session'],
     '/offer': ['main', 'answers-title', 'counts-title', 'how-title', 'services-title', 'ways-title'],
-    '/see': ['main', 'offer'], '/waitlist': ['main'], '/request': ['main'], '/privacy': ['main'] });
+    '/see': ['main', 'offer'], '/waitlist': ['main'], '/request': ['main'], '/privacy': ['main'],
+    '/guides/3d-tour-cost-australia': ['main', 'photographer', 'yourself', 'drivers', 'compare', 'veylet', 'faq-title', 'sources-title', 'next-title', 'related-title'] });
   const rejected = () => ({ analytics: false, ads: false });
   let choice = rejected(), storageReady = false, stopping = false;
   let gaLoaded = false, metaLoaded = false, gaPage = false, metaPage = false;
@@ -29,6 +30,7 @@
 
   function publicPath(path) {
     if (path === '/' || path === '/index.html') return '/';
+    if (/^\/guides\/3d-tour-cost-australia(?:\/|\/index\.html)?$/.test(path)) return '/guides/3d-tour-cost-australia';
     const match = /^\/(start|see|offer|waitlist|request|privacy)(?:\/|\/index\.html)?$/.exec(path);
     return match ? '/' + match[1] : '';
   }
@@ -68,7 +70,7 @@
     return category === 'ads' && config.metaEnabled === true && config.pageViewsOnly !== true;
   }
   function measurementPageAllowed(localAllowed = false) {
-    return config.pageViewsOnly !== true || ['/', '/start', '/offer', '/privacy'].includes(publicUrl(window.location.href, localAllowed));
+    return config.pageViewsOnly !== true || ['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'].includes(publicUrl(window.location.href, localAllowed));
   }
   function choiceFromStorage() {
     try {

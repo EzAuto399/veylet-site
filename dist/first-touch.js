@@ -19,7 +19,7 @@
     'control_click',
     'tap_cell',
   ];
-  var LANDING_VIEW_PAGES = ['/', '/see', '/offer', '/start', '/waitlist', '/request'];
+  var LANDING_VIEW_PAGES = ['/', '/see', '/offer', '/start', '/waitlist', '/request', '/guides/3d-tour-cost-australia'];
   var LABEL = /^[A-Za-z0-9._~+:-]{1,100}$/;
   var LANDING = /^\/(?!\/)[A-Za-z0-9\/_.-]{0,199}$/;
   var PAGE = /^\/[a-z0-9\/_-]{0,120}$/;

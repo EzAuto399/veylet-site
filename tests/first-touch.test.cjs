@@ -263,12 +263,12 @@ test('no cookie, no localStorage, and script order before analytics-config.js an
   // App pages (account, sign-in callback, studio, unsubscribe) are never campaign landings and load nothing extra.
   const APP = ['account', 'auth/callback', 'studio', 'unsubscribe'].map(dir => path.join(dist, dir, 'index.html'));
   for (const file of APP) assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /first-touch\.js/, path.relative(dist, file));
-  const LANDINGS = ['', 'offer', 'see', 'start', 'waitlist', 'privacy'].map(dir => path.join(dist, dir, 'index.html'));
+  const LANDINGS = ['', 'offer', 'see', 'start', 'waitlist', 'privacy', 'guides/3d-tour-cost-australia'].map(dir => path.join(dist, dir, 'index.html'));
   for (const file of LANDINGS) {
     assert.ok(pages.includes(file), path.relative(dist, file));
     assert.match(fs.readFileSync(file, 'utf8'), /<script src="\/first-touch\.js(?:\?v=[a-f\d]{16})?" defer><\/script>/, path.relative(dist, file));
   }
-  for (const rel of ['index.html', 'start/index.html', 'offer/index.html', 'privacy/index.html']) {
+  for (const rel of ['index.html', 'start/index.html', 'offer/index.html', 'privacy/index.html', 'see/index.html', 'guides/3d-tour-cost-australia/index.html']) {
     const html = fs.readFileSync(path.join(dist, rel), 'utf8');
     assert.equal(html.split('/first-touch.js').length - 1, 1, `${rel} loads first-touch.js once`);
     assert.ok(html.indexOf('/first-touch.js') < html.indexOf('/analytics-config.js'), `${rel} loads first-touch before analytics-config`);
@@ -324,10 +324,40 @@ test('decorateAppStoreHref and DOM link decoration propagate utm_content/utm_cam
     const expected = content === 'video_room_edit' ? content : 'seq_leasing_carousel';
     assert.equal(decorate(baseHref, touch, '12345678'), baseHref + '?pt=12345678&ct=' + expected + '&mt=8');
   }
-  for (const landing of ['see', 'offer']) {
+  for (const landing of ['see', 'offer', 'guides/3d-tour-cost-australia']) {
     const tags = [...fs.readFileSync(path.join(dist, landing, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
     assert.ok(tags.includes('/supabase-public.js') && tags.indexOf('/supabase-public.js') < tags.indexOf('/first-touch.js'));
   }
+
+  const guideAttrs = { href: baseHref };
+  const guideAnchor = {
+    getAttribute: name => (Object.prototype.hasOwnProperty.call(guideAttrs, name) ? guideAttrs[name] : null),
+    setAttribute: (name, value) => { guideAttrs[name] = value; },
+  };
+  const guideDoc = {
+    readyState: 'complete',
+    querySelectorAll: selector => (selector.includes('id6814273913') ? [guideAnchor] : []),
+    addEventListener() {},
+  };
+  const guideVisit = visit(
+    '?utm_source=facebook&utm_medium=paid_social&utm_campaign=t6_iphone_pro_seq&utm_content=st04_cost_per_listing&fbclid=IwAR0secret',
+    '/guides/3d-tour-cost-australia',
+    storage(),
+    {
+      document: guideDoc,
+      windowOverrides: {
+        VEYLET_APP_STORE_PT: '127733154',
+        navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) [FBAN/FBIOS;FBAV/490.0]', maxTouchPoints: 5 },
+        innerWidth: 390,
+      },
+    }
+  );
+  assert.equal(guideVisit.requests.length, 2);
+  assert.equal(JSON.parse(guideVisit.requests[0].init.body).p_stage, 'landing_view');
+  assert.equal(JSON.parse(guideVisit.requests[0].init.body).p_page, '/guides/3d-tour-cost-australia');
+  assert.equal(JSON.parse(guideVisit.requests[0].init.body).p_utm_content, 'st04_cost_per_listing');
+  assert.equal(JSON.parse(guideVisit.requests[1].init.body).p_stage, 'client_context');
+  assert.equal(guideAttrs.href, `${baseHref}?pt=127733154&ct=st04_cost_per_listing&mt=8`);
   assert.equal(decorate(baseHref, { utm_source: 'facebook' }), baseHref, 'no-op without utm_content or utm_campaign');
   assert.equal(decorate('https://veylet.com/offer', { utm_content: 'vid_v1' }), 'https://veylet.com/offer');
 });

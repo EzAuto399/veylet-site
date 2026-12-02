@@ -107,10 +107,10 @@ function harness(options = {}) {
 }
 
 const gaOnly = { deploymentEnabled: true, gaEnabled: true, metaEnabled: false, pageViewsOnly: true, consentVersion: 2 };
-const pageViewPaths = ['/', '/start', '/offer', '/privacy'];
+const pageViewPaths = ['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'];
 
 // Owner decision, 29 September 2026: the shipped config is the accepted GA-only release variant
-// (config SHA-256 46c7ebe5…): GA on, Meta off with a blank pixel ID, page views only, consent v2.
+// (GA on, Meta off with a blank pixel ID, page views only, consent v2).
 test('GA-only release: the shipped config is the accepted GA-on, Meta-off, page-view-only variant', () => {
   const shipped = harness({ useShippedConfig: true }).window.VEYLET_ANALYTICS_CONFIG;
   assert.equal(shipped.deploymentEnabled, true); assert.equal(shipped.gaEnabled, true);
@@ -119,7 +119,7 @@ test('GA-only release: the shipped config is the accepted GA-on, Meta-off, page-
   assert.equal(shipped.consentVersion, 2); assert.match(shipped.gaMeasurementId, /^G-[A-Z0-9]+$/);
 });
 
-test('GA-only release: shipped config loads only GA page views, only after analytics consent, only on four pages', () => {
+test('GA-only release: shipped config loads only GA page views, only after analytics consent, only on six pages', () => {
   for (const pathname of pageViewPaths) {
     const none = harness({ url: 'https://veylet.com' + pathname, useShippedConfig: true });
     assert.equal(none.scripts.length, 0, pathname + ' loads nothing before a choice');
@@ -143,7 +143,7 @@ test('GA-only release: shipped config loads only GA page views, only after analy
       assert.equal(h.session[ACCEPTED], undefined);
     }
   }
-  for (const pathname of ['/see', '/waitlist', '/request', '/apply', '/thanks', '/account']) {
+  for (const pathname of ['/waitlist', '/request', '/apply', '/thanks', '/account']) {
     for (const choice of [undefined, consent(true, false), consent(true, true)]) {
       const h = harness({ url: 'https://veylet.com' + pathname, choice, useShippedConfig: true });
       assert.equal(h.scripts.length, 0, pathname + ' must not attempt vendor loading');
@@ -155,7 +155,7 @@ test('GA-only release: shipped config loads only GA page views, only after analy
   }
 });
 
-test('GA-only release: four public page views require analytics consent and never load Meta', () => {
+test('GA-only release: six public page views require analytics consent and never load Meta', () => {
   for (const pathname of pageViewPaths) {
     const h = harness({ url: 'https://veylet.com' + pathname, config: gaOnly });
     assert.equal(h.scripts.length, 0);
@@ -173,8 +173,8 @@ test('GA-only release: four public page views require analytics consent and neve
   }
 });
 
-test('GA-only release: data-entry, sample, thanks and private pages never load even if runtime is included', () => {
-  for (const pathname of ['/request', '/apply', '/waitlist', '/see', '/thanks', '/account', '/auth/callback', '/studio']) {
+test('GA-only release: data-entry, thanks and private pages never load even if runtime is included', () => {
+  for (const pathname of ['/request', '/apply', '/waitlist', '/thanks', '/account', '/auth/callback', '/studio']) {
     const h = harness({ url: 'https://veylet.com' + pathname, config: gaOnly, choice: consent(true, false) });
     assert.equal(h.scripts.length, 0, pathname);
     for (const [name, params] of [['funnel_cta_click', { destination: 'offer', placement: 'hero' }],
@@ -193,7 +193,7 @@ test('GA-only release: data-entry, sample, thanks and private pages never load e
 });
 
 test('GA-only release: history transitions to excluded public routes stop and unload active measurement', () => {
-  for (const pathname of ['/request', '/apply', '/waitlist', '/see']) {
+  for (const pathname of ['/request', '/apply', '/waitlist']) {
     const h = harness({ config: gaOnly, choice: consent(true, false) });
     assert.equal(h.scripts.length, 1);
     assert.equal(h.ga().filter(args => args[0] === 'event').length, 1);
@@ -446,13 +446,50 @@ test('unknown events including manual page_view are rejected and deployment kill
   assert.equal(h.scripts.length, 0); assert.equal(h.track('page_view', {}), false);
 });
 
-test('campaign registry contains only the seven approved exact tuples, preserving both paid rows', () => {
+test('campaign registry contains only the sixteen approved exact tuples, preserving prior and T6 paid rows', () => {
   const h = harness();
+  const t6Contents = [
+    'st01_kitchen_question', 'vid01_kitchen_question', 'st02_after_work_message',
+    'st03_while_you_have_keys', 'vid02_while_you_have_keys',
+    'st04_cost_per_listing', 'vid03_cost_per_listing',
+    'st05_founder_first_capture', 'st06_what_if_it_fails',
+  ];
   assert.deepEqual(plain(h.window.VEYLET_ANALYTICS_CONFIG.campaignRegistry), [
     { source: 'facebook', medium: 'paid_social', name: 'veylet_waitlist_20260927', content: 'walkthrough_demo' },
     { source: 'instagram', medium: 'paid_social', name: 'veylet_waitlist_20260927', content: 'walkthrough_demo' },
     ...organicCampaigns,
+    ...t6Contents.map(content => ({ source: 'facebook', medium: 'paid_social', name: 't6_iphone_pro_seq', content })),
   ]);
+});
+
+test('T6 live ad landing URLs from Meta mobile referrers record paid_social campaign in GA4 after consent without fbclid or Meta', () => {
+  const liveTargets = [
+    ['/see', 'st03_while_you_have_keys'],
+    ['/see', 'vid02_while_you_have_keys'],
+    ['/guides/3d-tour-cost-australia', 'st04_cost_per_listing'],
+  ];
+  for (const [pathname, content] of liveTargets) {
+    const query = `?utm_source=facebook&utm_medium=paid_social&utm_campaign=t6_iphone_pro_seq&utm_content=${content}&fbclid=PRIVATE_CLICK_CANARY`;
+    const h = harness({
+      url: 'https://veylet.com' + pathname + query,
+      referrer: 'https://lm.facebook.com/',
+      useShippedConfig: true,
+    });
+    assert.deepEqual(h.replaced, [pathname]);
+    assert.equal(h.scripts.length, 0);
+    assert.deepEqual(h.ga(), []);
+    h.button('Accept optional').click();
+    assert.equal(h.scripts.length, 1);
+    assert.match(h.scripts[0].src, /googletagmanager/);
+    assert.equal(h.window.fbq, undefined);
+    const page = h.ga().find(args => args[0] === 'event' && args[1] === 'page_view')[2];
+    assert.equal(page.campaign_source, 'facebook');
+    assert.equal(page.campaign_medium, 'paid_social');
+    assert.equal(page.campaign_name, 't6_iphone_pro_seq');
+    assert.equal(page.campaign_content, content);
+    assert.equal(page.page_location, 'https://veylet.com' + pathname);
+    assert.doesNotMatch(JSON.stringify([h.ga(), h.local, h.session, h.cookieWrites]), /PRIVATE_CLICK|fbclid|_fbc=/);
+  }
 });
 
 test('failed consent overwrite cannot reload into an old grant, even if local removal also fails', () => {
