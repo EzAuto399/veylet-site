@@ -226,11 +226,12 @@
     addScript('https://connect.facebook.net/en_US/fbevents.js', 'ads');
   }
   function googleEvent(name, params) {
-    if (!gaLoaded || !canMeasure('analytics') || (config.pageViewsOnly === true && name !== 'page_view')) return false;
+    if (!gaLoaded || !canMeasure('analytics') || (config.pageViewsOnly === true && name !== 'page_view' && !(name === 'funnel_cta_click' && config.ctaClicksEnabled === true))) return false;
     try {
       const path = publicUrl(window.location.href, false);
+      const extra = name === 'funnel_cta_click' ? { transport_type: 'beacon' } : {};
       window.gtag('event', name, Object.assign({ send_to: config.gaMeasurementId, page_location: 'https://veylet.com' + path,
-        page_title: TITLES[path], page_referrer: '' }, campaign, params));
+        page_title: TITLES[path], page_referrer: '' }, extra, campaign, params));
       return true;
     } catch { return false; }
   }
@@ -258,7 +259,7 @@
   }
   function track(name, params) {
     try {
-      if (config.pageViewsOnly === true) return false;
+      if (config.pageViewsOnly === true && !(name === 'funnel_cta_click' && config.ctaClicksEnabled === true)) return false;
       const safe = validatedParams(name, params);
       if (!safe || stopping || (!canMeasure('analytics') && !canUseMeta()) || !probeStorage()) return false;
       if (name === 'form_start' && startedForms.has(safe.form_id)) return false;

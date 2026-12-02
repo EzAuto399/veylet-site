@@ -106,20 +106,21 @@ function harness(options = {}) {
   };
 }
 
-const gaOnly = { deploymentEnabled: true, gaEnabled: true, metaEnabled: false, pageViewsOnly: true, consentVersion: 2 };
+const gaOnly = { deploymentEnabled: true, gaEnabled: true, metaEnabled: false, pageViewsOnly: true, ctaClicksEnabled: false, consentVersion: 2 };
 const pageViewPaths = ['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'];
 
-// Owner decision, 29 September 2026: the shipped config is the accepted GA-only release variant
-// (GA on, Meta off with a blank pixel ID, page views only, consent v2).
-test('GA-only release: the shipped config is the accepted GA-on, Meta-off, page-view-only variant', () => {
+// Owner decision, 29 September 2026 (updated 3 Dec 2026 for App Store / CTA clicks):
+// GA on, Meta off with a blank pixel ID, page views + CTA clicks on six pages, consent v2.
+test('GA-only release: the shipped config is the accepted GA-on, Meta-off, page-view-plus-CTA-click variant', () => {
   const shipped = harness({ useShippedConfig: true }).window.VEYLET_ANALYTICS_CONFIG;
   assert.equal(shipped.deploymentEnabled, true); assert.equal(shipped.gaEnabled, true);
   assert.equal(shipped.metaEnabled, false); assert.equal(shipped.metaPixelId, '');
-  assert.equal(shipped.pageViewsOnly, true); assert.equal(shipped.metaFormTrackingEnabled, false);
+  assert.equal(shipped.pageViewsOnly, true); assert.equal(shipped.ctaClicksEnabled, true);
+  assert.equal(shipped.metaFormTrackingEnabled, false);
   assert.equal(shipped.consentVersion, 2); assert.match(shipped.gaMeasurementId, /^G-[A-Z0-9]+$/);
 });
 
-test('GA-only release: shipped config loads only GA page views, only after analytics consent, only on six pages', () => {
+test('GA-only release: shipped config loads only GA page views and CTA clicks, only after analytics consent, only on six pages', () => {
   for (const pathname of pageViewPaths) {
     const none = harness({ url: 'https://veylet.com' + pathname, useShippedConfig: true });
     assert.equal(none.scripts.length, 0, pathname + ' loads nothing before a choice');
@@ -137,9 +138,13 @@ test('GA-only release: shipped config loads only GA page views, only after analy
       const h = harness({ url: 'https://veylet.com' + pathname, choice, useShippedConfig: true });
       assert.equal(h.scripts.length, 1, pathname); assert.match(h.scripts[0].src, /googletagmanager/);
       assert.equal(h.window.fbq, undefined); assert.deepEqual(h.meta(), []);
-      assert.equal(h.track('funnel_cta_click', { destination: 'offer', placement: 'hero' }), false);
+      assert.equal(h.track('funnel_cta_click', { destination: 'app_store', placement: 'hero' }), true);
       assert.equal(h.track('waitlist_submission_accepted', { form_id: 'waitlist' }), false);
-      assert.deepEqual(h.ga().filter(args => args[0] === 'event').map(args => args[1]), ['page_view'], pathname);
+      const events = h.ga().filter(args => args[0] === 'event');
+      assert.deepEqual(events.map(args => args[1]), ['page_view', 'funnel_cta_click'], pathname);
+      assert.equal(events[1][2].destination, 'app_store');
+      assert.equal(events[1][2].placement, 'hero');
+      assert.equal(events[1][2].transport_type, 'beacon');
       assert.equal(h.session[ACCEPTED], undefined);
     }
   }
@@ -488,6 +493,15 @@ test('T6 live ad landing URLs from Meta mobile referrers record paid_social camp
     assert.equal(page.campaign_name, 't6_iphone_pro_seq');
     assert.equal(page.campaign_content, content);
     assert.equal(page.page_location, 'https://veylet.com' + pathname);
+    assert.equal(h.track('funnel_cta_click', { destination: 'app_store', placement: 'hero' }), true);
+    const cta = h.ga().find(args => args[0] === 'event' && args[1] === 'funnel_cta_click')[2];
+    assert.equal(cta.destination, 'app_store');
+    assert.equal(cta.placement, 'hero');
+    assert.equal(cta.transport_type, 'beacon');
+    assert.equal(cta.campaign_source, 'facebook');
+    assert.equal(cta.campaign_medium, 'paid_social');
+    assert.equal(cta.campaign_name, 't6_iphone_pro_seq');
+    assert.equal(cta.campaign_content, content);
     assert.doesNotMatch(JSON.stringify([h.ga(), h.local, h.session, h.cookieWrites]), /PRIVATE_CLICK|fbclid|_fbc=/);
   }
 });

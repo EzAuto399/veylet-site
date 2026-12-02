@@ -326,7 +326,7 @@ test('the public privacy notice describes only the accepted six-page GA measurem
     'Google Analytics 4 loads only after you allow Analytics in Privacy choices.',
     'visits to our home, getting-started, sample walkthrough, cost guide, offer and privacy pages',
     'Advertising tracking, including Meta Pixel, is off.',
-    'Our site does not send custom click, form, waitlist or purchase events.',
+    'We also record button clicks to our public pages and the App Store using fixed destination and placement labels. Our site does not send form, waitlist or purchase events.',
     'We may include approved campaign labels from public links.',
     'Withdrawal cannot recall information already sent to Google.',
   ]) assert.ok(privacy.includes(statement), statement);

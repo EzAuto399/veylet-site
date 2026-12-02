@@ -4,6 +4,7 @@ window.VEYLET_ANALYTICS_CONFIG = Object.freeze({
   gaEnabled: true,
   metaEnabled: false,
   pageViewsOnly: true,
+  ctaClicksEnabled: true,
   gaMeasurementId: 'G-M4SLEMNVP6',
   metaPixelId: '',
   // Keep Meta off data-entry pages until actual vendor payloads are inspected.
