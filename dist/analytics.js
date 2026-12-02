@@ -67,7 +67,7 @@
   }
   function categoryEnabled(category) {
     if (category === 'analytics') return config.gaEnabled === true;
-    return category === 'ads' && config.metaEnabled === true && config.pageViewsOnly !== true;
+    return category === 'ads' && config.metaEnabled === true;
   }
   function measurementPageAllowed(localAllowed = false) {
     return config.pageViewsOnly !== true || ['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'].includes(publicUrl(window.location.href, localAllowed));
@@ -110,7 +110,7 @@
   }
   function canUseMeta() {
     const path = publicUrl(window.location.href, false);
-    return canMeasure('ads') && (['/', '/start', '/see', '/offer'].includes(path) ||
+    return canMeasure('ads') && (['/', '/start', '/see', '/offer', '/privacy', '/guides/3d-tour-cost-australia'].includes(path) ||
       (config.metaFormTrackingEnabled === true && FORMS.includes(path.slice(1))));
   }
   function cleanupCookies() {

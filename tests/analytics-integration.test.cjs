@@ -320,16 +320,17 @@ test('missing, rejecting or throwing analytics cannot prevent real waitlist comp
   }
 });
 
-test('the public privacy notice describes only the accepted six-page GA measurement', () => {
+test('the public privacy notice describes only the accepted six-page GA and Meta Pixel measurement', () => {
   const privacy = read('privacy/index.html').replace(/\s+/g, ' ');
   for (const statement of [
     'Google Analytics 4 loads only after you allow Analytics in Privacy choices.',
     'visits to our home, getting-started, sample walkthrough, cost guide, offer and privacy pages',
-    'Advertising tracking, including Meta Pixel, is off.',
+    'Optional advertising measurement (Meta Pixel) loads only after you allow Advertising in Privacy choices. It is separate from Analytics: allowing one does not allow the other. On these six public pages only, it records page views and public or App Store button clicks using fixed labels—never form contents, names, email addresses or captures—and never runs on enquiry, waitlist, account or private walkthrough pages.',
     'We also record button clicks to our public pages and the App Store using fixed destination and placement labels. Our site does not send form, waitlist or purchase events.',
     'We may include approved campaign labels from public links.',
-    'Withdrawal cannot recall information already sent to Google.',
+    'Withdrawal cannot recall information already sent to Google or Meta.',
   ]) assert.ok(privacy.includes(statement), statement);
   assert.match(privacy, /href="https:\/\/policies\.google\.com\/privacy"/);
-  assert.doesNotMatch(privacy, /Analytics and Advertising separately|If you allow Advertising|we run no advertising cookies and no third-party trackers/);
+  assert.match(privacy, /href="https:\/\/www\.facebook\.com\/privacy\/policy\/"/);
+  assert.doesNotMatch(privacy, /Advertising tracking, including Meta Pixel, is off\./);
 });

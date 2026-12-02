@@ -2,13 +2,13 @@
 window.VEYLET_ANALYTICS_CONFIG = Object.freeze({
   deploymentEnabled: true,
   gaEnabled: true,
-  metaEnabled: false,
+  metaEnabled: true,
   metaCapiEnabled: false,
   metaCapiEndpoint: 'https://hooks.veylet.com/meta/events',
   pageViewsOnly: true,
   ctaClicksEnabled: true,
   gaMeasurementId: 'G-M4SLEMNVP6',
-  metaPixelId: '',
+  metaPixelId: '1617470229766948',
   // Keep Meta off data-entry pages until actual vendor payloads are inspected.
   metaFormTrackingEnabled: false,
   consentVersion: 2,

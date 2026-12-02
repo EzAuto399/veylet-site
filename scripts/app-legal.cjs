@@ -78,10 +78,11 @@ const runIn = html => html.replace(RUN_IN, '<p>\n        <strong>$1</strong> ');
 const appLink = html => html.replaceAll('href="/account"', 'href="/app/account"');
 
 // Privacy: the sections marked for owner legal review are not in the app copy;
-// the public page's one link to Google's policy becomes plain words.
+// the public page's links to vendor policies become plain words.
 const DRAFT_1110 = /\s*<!-- DRAFT 2026-11-10: owner legal review required before release -->\s*<h2>[^<]*<\/h2>\s*<p>[\s\S]*?<\/p>\s*<!-- \/DRAFT 2026-11-10 -->/g;
 const DRAFT_1112 = /\s*<!-- DRAFT 2026-11-12: owner legal review required before release -->\s*<h2>[^<]*<\/h2>[\s\S]*?<!-- \/DRAFT 2026-11-12 -->/g;
 const GOOGLE_LINK = '<a href="https://policies.google.com/privacy">Privacy Policy</a>';
+const META_LINK = '<a href="https://www.facebook.com/privacy/policy/">Privacy Policy</a>';
 
 // Terms: sections about purchases the app does not sell are cut whole
 // (heading + paragraph + review comments).
@@ -164,7 +165,7 @@ function terms() {
 function privacy() {
   let inner = innerOf(fs.readFileSync(path.join(DIST, 'privacy/index.html'), 'utf8'));
   inner = inner.replace(DRAFT_1110, '').replace(DRAFT_1112, '');
-  inner = appLink(runIn(inner)).replace(GOOGLE_LINK, 'Privacy Policy');
+  inner = appLink(runIn(inner)).replace(GOOGLE_LINK, 'Privacy Policy').replace(META_LINK, 'Privacy Policy');
   const s = shell(SHELL.privacy);
   return s.head + inner + s.foot;
 }
