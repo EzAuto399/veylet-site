@@ -305,8 +305,8 @@
     },
     {
       "path": "analytics.css",
-      "bytes": 3902,
-      "sha256": "a2b7a841de52edbc165f2527b6e93bfaac2cd0a4750785a82fc3b6cf40aded4e",
+      "bytes": 3846,
+      "sha256": "2be6160cb2dc9472c58488df9baa0b7eaa0ec13e9e34fa5b357e9e2720165640",
       "headerProfile": 3
     },
     {
@@ -317,8 +317,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 3551,
-      "sha256": "76c424e761c30cd924a1507f9d0d30669f3172bbabdaf0a2f2370b67b0980397",
+      "bytes": 4729,
+      "sha256": "0f28d8e2420392ffc44a59b22eaf760e602aa7c2cc16d8a703ff8b510236d52d",
       "headerProfile": 4
     },
     {
@@ -558,7 +558,7 @@
     {
       "path": "build-info.json",
       "bytes": 2790,
-      "sha256": "03bdd71b5a45d9fa3b9649b7a3f7ece5c4602e11e803cdc72637aba95d48c5fb",
+      "sha256": "06fed40929e222339dbbc30d0acc2a56fc0082d933666a70056032e19c10dba1",
       "headerProfile": 6
     },
     {
@@ -618,7 +618,7 @@
     {
       "path": "guides/3d-tour-cost-australia/index.html",
       "bytes": 26890,
-      "sha256": "b43ff7444609cb72c20bbf295c1a2edfffd077153dd8b7cd34fb9b89a0eab048",
+      "sha256": "44a5ad9d3bb6b99fa29b17dd9c1fbe9a7eab80ebada2d1514f47ef36f0fd0b33",
       "headerProfile": 1
     },
     {
@@ -887,8 +887,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 25807,
-      "sha256": "559982cc439579d583c3f9d5c05ddc978eab452a4ef1d9263cad3717b01aa468",
+      "bytes": 25924,
+      "sha256": "865dc5eea1adc7a2e3434b67a07ca4ec4a64148dfad1123ecef3c9fd5ce796a2",
       "headerProfile": 1
     },
     {
@@ -1013,14 +1013,14 @@
     },
     {
       "path": "media/app-captures.webp",
-      "bytes": 40698,
-      "sha256": "35c4cf33fc6672e413a1b1b7f80b56557874c4b466ec0695ca5aa94377399a0e",
+      "bytes": 28006,
+      "sha256": "79185b94fafc8c5668577a041cc5e1e087c65ef432d15c2e9eae64454c984b2c",
       "headerProfile": 9
     },
     {
       "path": "media/app-ready-to-send.webp",
-      "bytes": 56118,
-      "sha256": "4c1b4704eed1e0f918b4a975ae21780c788f98dd27dc0a753ebb2743f9eecdd0",
+      "bytes": 33766,
+      "sha256": "bcb29f6b262b92eff27818d508c99aeab5742fe35c29f8f4f7ec35b67c992af2",
       "headerProfile": 9
     },
     {
@@ -1398,7 +1398,7 @@
     {
       "path": "offer/index.html",
       "bytes": 48614,
-      "sha256": "cbb5a871b944517d25a5a17b2b3fd98b31d4b93b64a7509e9e37dda1cc30e0cd",
+      "sha256": "41e72126548025857e2f6a4c85d1425fb6abd627d672976e547b254aba38bec7",
       "headerProfile": 1
     },
     {
@@ -1409,14 +1409,14 @@
     },
     {
       "path": "open/capture/capture.js",
-      "bytes": 1904,
-      "sha256": "14c520f2529bdc10a55d6d8b4eeb7ac4b4d30cb8ce7e04e1ec8b039d38660631",
+      "bytes": 2041,
+      "sha256": "dcefe981fe8a998af327e86e42158d019109815623e6ba180a21c322baaa60da",
       "headerProfile": 4
     },
     {
       "path": "open/capture/index.html",
-      "bytes": 4519,
-      "sha256": "7909e5474c53974accc96be735a90650ee4cd70acd766d4904a5e4025ae83123",
+      "bytes": 4600,
+      "sha256": "c5438692b10582ea45bef1261931e1fa1de27bb0478d44716f8ac130d90f64cd",
       "headerProfile": 1
     },
     {
@@ -1440,7 +1440,7 @@
     {
       "path": "privacy/index.html",
       "bytes": 29183,
-      "sha256": "dc0ee48458baffd0065cf655f2affc4298648c3873e59596f54fd374f2e91ce8",
+      "sha256": "7e38b4821a6c7f2b80366eb775f3132960263af9bae3486c2c633f9f405a4cb3",
       "headerProfile": 1
     },
     {
@@ -2201,20 +2201,20 @@
     },
     {
       "path": "see/index.html",
-      "bytes": 33740,
-      "sha256": "49a99277deca4579f08714c3332c95e812bb162d93d4411bdb2d143a4da6293e",
+      "bytes": 33956,
+      "sha256": "48fa8def4a4c3865caf1f2aca1cf3f32a08a919cc629175df84288fa4c1ee6fc",
       "headerProfile": 1
     },
     {
       "path": "see/see.css",
-      "bytes": 30178,
-      "sha256": "2d04f42f43ae31edcb03bc88a1333d8ac4f12abb7411b6e5e08c804a69b67730",
+      "bytes": 30341,
+      "sha256": "0b6a40fa291771d7632b386f01f99547eb0f8a6cdf0db28678a07c001eee6733",
       "headerProfile": 3
     },
     {
       "path": "see/see.js",
-      "bytes": 27443,
-      "sha256": "8880603e98cbd27cac65d8ea4f5663c9b1701d205ab05f3e2cc7967223173c64",
+      "bytes": 27654,
+      "sha256": "a2976f4a77c7ad79084b762b3a01a709afcafb32a444ecd31267b813cc11be3f",
       "headerProfile": 4
     },
     {
@@ -2249,8 +2249,8 @@
     },
     {
       "path": "start/index.html",
-      "bytes": 24686,
-      "sha256": "67266738a3db9ce3e8d2d6106c5b89780b84e87f78d84dccdb29e9175b4f097a",
+      "bytes": 24729,
+      "sha256": "bb55dddb37a4610100026d1ff1e98a5f959b06408cd470180d5512574873c484",
       "headerProfile": 1
     },
     {

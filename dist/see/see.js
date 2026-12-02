@@ -12,6 +12,7 @@
   const playerBox = document.querySelector('[data-see-player]');
   const phoneBox = document.querySelector('[data-see-phone]');
   let layoutThread = () => {};
+  let startExplore = null;
 
   /* ---------- The walkthrough video: plays muted while on screen, with Pause and two cuts ---------- */
   const video = (() => {
@@ -116,9 +117,11 @@
     group.addEventListener('click', event => {
       const button = event.target.closest('[data-show]');
       if (!button) return;
+      const alreadyExplore = button.dataset.show === 'explore' && stage.dataset.show === 'explore';
       // Only a choice the visitor makes animates the frame in; the first paint never waits on it.
       stage.dataset.switched = '';
       show(button.dataset.show);
+      if (alreadyExplore && startExplore) startExplore();
     });
     if (narrow.addEventListener) narrow.addEventListener('change', () => { if (video) video.sync(); });
     show('explore');
@@ -204,6 +207,7 @@
           playerBox.replaceChildren(note);
         });
     };
+    startExplore = begin;
     press.addEventListener('click', begin);
 
     // The poster itself: a tap, or a drag past a few pixels, starts it. On touch the stage keeps

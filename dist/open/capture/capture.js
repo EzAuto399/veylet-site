@@ -2,7 +2,7 @@
   'use strict';
   const params = new URLSearchParams(window.location.search);
   const raw = (params.get('space') || '').trim();
-  const safeId = /^[A-Za-z0-9_-]{4,80}$/.test(raw) ? raw : '';
+  const safeId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw) ? raw.toLowerCase() : '';
   const webLink = document.getElementById('capture-web-link');
   const detail = document.getElementById('capture-open-detail');
   const qrBox = document.getElementById('capture-open-qr');
@@ -12,7 +12,7 @@
     webLink.setAttribute('href', '/account#space-' + encodeURIComponent(safeId));
   }
   if (safeId && detail) {
-    detail.textContent = 'No Veylet app on this device yet? Scan the QR code with your iPhone, install Veylet from the App Store, or open this space from your desk.';
+    detail.textContent = 'No Veylet app on this device yet? Scan the QR code with your iPhone, install Veylet from the App Store, or open this space from your desk. After installing, scan this same QR code again to jump straight into this space.';
   }
   if (!safeId) return;
 

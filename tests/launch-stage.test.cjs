@@ -206,7 +206,7 @@ test('home: the App Store is asked for in the hero and the closing band only, on
   const home = read('index.html');
   const main = home.match(/<main\b[\s\S]*?<\/main>/)[0];
   const store = [...main.matchAll(/<a [^>]*data-analytics-cta="app_store"[^>]*data-analytics-placement="(\w+)"/g)].map(match => match[1]);
-  assert.deepEqual(store, ['hero', 'body'], 'hero and closing band');
+  assert.deepEqual(store, ['body', 'hero', 'body'], '20s viewer chip, hero and closing band');
   const closing = main.match(/<section class="closing-invitation"[\s\S]*?<\/section>/)[0];
   assert.match(closing, /data-analytics-cta="app_store"/, 'the body one is the closing band');
   assert.doesNotMatch(closing, /href="\/waitlist"/, 'the closing band has no waitlist link');

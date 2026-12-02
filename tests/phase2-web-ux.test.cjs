@@ -34,6 +34,7 @@ test('AASA Universal Link maps /open/capture?space=* to the app and /open/captur
   assert.match(html, /<meta name="robots" content="noindex,nofollow" \/>/);
   assert.match(html, /id="capture-app-store"[\s\S]*apps\.apple\.com/);
   assert.match(html, /id="capture-web-link"[^>]*href="\/account"/);
+  assert.match(html, /After installing, scan this same QR code again to jump straight into this space/);
 
   const runCapture = search => {
     const doc = createDocument();
@@ -45,11 +46,12 @@ test('AASA Universal Link maps /open/capture?space=* to the app and /open/captur
     return { href: link.getAttribute('href'), detail: detail.textContent };
   };
 
-  const valid = runCapture('?space=c3c3c3c3-2222-4333-8444-555555555555');
+  const valid = runCapture('?space=C3C3C3C3-2222-4333-8444-555555555555');
   assert.equal(valid.href, '/account#space-c3c3c3c3-2222-4333-8444-555555555555');
   assert.match(valid.detail, /desk/);
+  assert.match(valid.detail, /After installing, scan this same QR code again to jump straight into this space/);
 
-  for (const unsafe of ['', '?space=abc', '?space=javascript:alert(1)', '?space=<script>']) {
+  for (const unsafe of ['', '?space=abc', '?space=p-space-1', '?space=space_1234', '?space=javascript:alert(1)', '?space=<script>']) {
     assert.equal(runCapture(unsafe).href, '/account', unsafe);
   }
 });

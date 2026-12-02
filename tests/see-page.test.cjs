@@ -159,6 +159,8 @@ test('every price on the page is offer.json 2026-11-11.1, set on data-price elem
   assert.ok(terms.includes('You can watch both sample videos above. Video and photo downloads are currently unavailable for new tours.'), 'the sample downloads and customer availability are distinguished');
   assert.doesNotMatch(body, /exports open/i, 'no promise of a feature that is off (spec v2 5.2 rule 7)');
   assert.ok(terms.includes('Start straight away in the app. You need a recent iPhone Pro or iPad Pro.'));
+  assert.ok(terms.includes('Private until you approve. Anyone with the released link can view it.'));
+  assert.doesNotMatch(visible, /\bprivate link\b/i);
   assert.match(terms, /New trials start through Apple’s free introductory offer in the app, if eligible/);
   assert.match(terms, /Existing card and invoice agreements retain their terms/);
   assert.doesNotMatch(terms, /by card or invoice|card payment on this website is coming later/);
@@ -279,6 +281,9 @@ test('the pinned phone is one frame: screens slide over each other on the scroll
   for (const match of js.matchAll(/fromTo\([^,]+, \{ y: 36, opacity: ([\d.]+) \}/g)) assert.ok(Number(match[1]) >= 0.35, 'reveals start visible');
   assert.match(css, /\.see-stage\[data-switched\] \.see-frame/);
   assert.match(js, /stage\.dataset\.switched = '';\s*show\(button\.dataset\.show\);/);
+  const mobileHero = css.slice(css.indexOf('@media (max-width: 800px)'));
+  assert.match(mobileHero, /grid-template-areas:\s*"title"\s*"intro"\s*"stage"\s*"actions"/, 'mobile puts interactive 3D stage above offer details');
+  assert.match(element('data-hero-actions', 'div'), /Requires iPhone 12 Pro or later Pro, or iPad Pro with LiDAR\./);
 });
 
 /* ---------- The poster is the press (owner request 29 Sep): see.js run against a small fake DOM ---------- */
@@ -288,6 +293,17 @@ const { createDocument } = require('./fake-dom.cjs');
 function mountPlayer({ reduced = false } = {}) {
   const scripts = [];
   const document = createDocument({ onHeadAppend: node => { if (node.tagName === 'SCRIPT') scripts.push(node); } });
+  document.FakeNode.prototype.closest = function (sel) {
+    const attr = /^\[([\w-]+)\]$/.exec(sel)?.[1];
+    for (let node = this; node; node = node.parentNode) {
+      if (!attr) continue;
+      const val = attr.startsWith('data-')
+        ? node.dataset[attr.slice(5).replace(/-([a-z])/g, (m, c) => c.toUpperCase())]
+        : node.getAttribute(attr);
+      if (val !== undefined && val !== null) return node;
+    }
+    return null;
+  };
   const make = (tag, attributes = {}, parent) => {
     const node = document.createElement(tag);
     for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
@@ -403,6 +419,65 @@ test('the button is still the keyboard and screen reader path, and a failed load
   await page.settle();
   assert.equal(page.starts.length, 1);
   assert.equal(page.document.activeElement, page.box, 'focus stays in the frame');
+});
+
+test('tapping the already-selected Explore in 3D switch button immediately launches 3D playback', () => {
+  const scripts = [];
+  const document = createDocument({ onHeadAppend: node => { if (node.tagName === 'SCRIPT') scripts.push(node); } });
+  document.FakeNode.prototype.closest = function (sel) {
+    const attr = /^\[([\w-]+)\]$/.exec(sel)?.[1];
+    for (let node = this; node; node = node.parentNode) {
+      if (!attr) continue;
+      const val = attr.startsWith('data-')
+        ? node.dataset[attr.slice(5).replace(/-([a-z])/g, (m, c) => c.toUpperCase())]
+        : node.getAttribute(attr);
+      if (val !== undefined && val !== null) return node;
+    }
+    return null;
+  };
+  const make = (tag, attributes = {}, parent) => {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    if (parent) parent.append(node);
+    return node;
+  };
+  const stage = make('div', { 'data-see-stage': '', 'data-sample-base': '/samples/eyeful-apartment/' }, document.body);
+  const sw = make('div', { 'data-see-switch': '' }, stage);
+  sw.hidden = true;
+  const exploreBtn = make('button', { 'data-show': 'explore', 'aria-pressed': 'true' }, sw);
+  const watchBtn = make('button', { 'data-show': 'watch', 'aria-pressed': 'false' }, sw);
+  const box = make('div', { 'data-see-player': '' }, stage);
+  make('img', { class: 'see-player-poster' }, box);
+  const start = make('div', { 'data-player-start': '' }, box);
+  start.hidden = true;
+  const press = make('button', { 'data-explore': '' }, start);
+  make('span', { 'data-explore-label': '' }, press).textContent = 'Drag to look around';
+  make('p', { 'data-player-weight': '' }, start);
+  make('p', { 'data-player-status': '' }, start);
+  const window = {
+    document,
+    location: { reload() {} },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    addEventListener() {},
+  };
+  window.window = window;
+  vm.runInNewContext(js, window);
+
+  assert.equal(stage.dataset.show, 'explore');
+  assert.equal(scripts.length, 0);
+  // Switching to Watch the video does not launch 3D; switching back to Explore shows the frame without launching yet.
+  watchBtn.click();
+  assert.equal(stage.dataset.show, 'watch');
+  assert.equal(scripts.length, 0);
+  exploreBtn.click();
+  assert.equal(stage.dataset.show, 'explore');
+  assert.equal(scripts.length, 0);
+  // Tapping Explore in 3D while already selected immediately launches 3D playback.
+  exploreBtn.click();
+  assert.equal(scripts.length, 1);
+  // Clicking again while loading does not start a second load.
+  exploreBtn.click();
+  assert.equal(scripts.length, 1);
 });
 
 test('the cue: a centred chip whose icon nudges only when motion is welcome; the weight is said once', () => {

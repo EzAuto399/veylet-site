@@ -3,15 +3,48 @@
   const reduce = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   // The mobile bar repeats the hero's two actions, so it waits until they have
-  // scrolled away. Without IntersectionObserver it simply stays visible.
+  // scrolled away and hides again if the consent banner enters view. Without
+  // IntersectionObserver it simply stays visible.
   (() => {
     const bar = document.querySelector('[data-sticky-cta]');
     const actions = document.querySelector('[data-hero-actions]');
     if (!bar || !actions || !('IntersectionObserver' in window)) return;
-    bar.dataset.visible = 'false';
+    let actionsInView = true;
+    let consentInView = false;
+    let consentEl = null;
+    const sync = () => {
+      const consentBlocking = !!(consentEl && !consentEl.hidden && consentInView);
+      bar.dataset.visible = !actionsInView && !consentBlocking ? 'true' : 'false';
+    };
+    sync();
     new IntersectionObserver(([entry]) => {
-      bar.dataset.visible = entry.isIntersecting ? 'false' : 'true';
+      actionsInView = entry.isIntersecting;
+      sync();
     }).observe(actions);
+    const watchConsent = el => {
+      if (!el || el === consentEl) return;
+      consentEl = el;
+      new IntersectionObserver(([entry]) => {
+        consentInView = entry.isIntersecting;
+        sync();
+      }).observe(el);
+      if ('MutationObserver' in window) {
+        new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+      }
+      sync();
+    };
+    const existing = document.querySelector('.analytics-consent');
+    if (existing) watchConsent(existing);
+    else if ('MutationObserver' in window && document.body) {
+      const bodyObserver = new MutationObserver(() => {
+        const found = document.querySelector('.analytics-consent');
+        if (found) {
+          bodyObserver.disconnect();
+          watchConsent(found);
+        }
+      });
+      bodyObserver.observe(document.body, { childList: true });
+    }
   })();
 
   // Translucent floating header once scrolled past 24px; keeps static HTML untouched.

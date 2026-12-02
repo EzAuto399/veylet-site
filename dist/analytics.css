@@ -5,8 +5,7 @@
 .analytics-consent p { margin: 2px 0; }
 .analytics-consent a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .analytics-preferences { position: fixed; z-index: 10009; right: 16px; bottom: 16px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; border-color: var(--field-line, #7a877c); border-radius: 2px; font-size: 13px; cursor: pointer; min-height: 44px; min-width: 44px; }
-body:has(.analytics-consent:not([hidden])) .analytics-preferences,
-body:has(.analytics-consent:not([hidden])) .sticky-cta { display: none !important; }
+body:has(.analytics-consent:not([hidden])) .analytics-preferences { display: none !important; }
 .analytics-consent button { font: inherit; font-size: 13px; font-weight: 500; padding: 8px 10px; min-height: 44px; min-width: 44px; border: 1px solid var(--field-line, #7a877c); border-radius: 2px; background: var(--paper, #f4f1e9); color: var(--ink, #10231d); cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
 .analytics-consent button:hover, .analytics-preferences:hover { border-color: var(--ink, #10231d); }
 .analytics-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

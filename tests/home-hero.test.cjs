@@ -20,7 +20,7 @@ test('the hero is the real sample, labelled, with one headline, one sentence and
   assert.match(words(hero), /Walk the home once with your iPhone\. Buyers open the 3D walkthrough from a link or QR code\. No app for them\./);
   assert.match(hero, /class="vh-get" href="https:\/\/apps\.apple\.com\/au\/app\/veylet-3d-property-tours\/id6814273913" data-launch-cta/);
   assert.match(hero, /href="\/handoff\?sample=1"[^>]*>See what buyers get/);
-  assert.match(words(hero), /Works with recent iPhone Pro and iPad Pro models\. Free first month with 30 rooms\. Cancel any time\./);
+  assert.match(words(hero), /Requires iPhone 12 Pro or later Pro, or iPad Pro with LiDAR\. Free first month with 30 rooms\. Cancel any time\./);
   assert.match(words(hero), /Sample walkthrough/, 'the sample label sits on the poster');
   assert.match(hero, /<button class="vh-explore"[^>]*>[\s\S]*?Explore in 3D<\/button>/);
   assert.match(words(hero), /About 35 MB · Watch a 1 min video instead/, 'the low-data path shows before anything downloads');
@@ -218,6 +218,47 @@ test('on a phone the Privacy choices control sits after the footer, never over t
   const phone = css.slice(css.indexOf('@media (max-width: 600px)'));
   assert.match(phone, /\.site \.analytics-preferences \{ position: static;/);
   assert.doesNotMatch(css, /\.conversion-home \.analytics-preferences/);
+  assert.doesNotMatch(css, /\.analytics-consent:not\(\[hidden\]\)\)\s*\.sticky-cta/);
+  const appJs = read('app.js');
+  assert.match(appJs, /analytics-consent/, 'app.js hides sticky-cta only when consent actually enters view');
+
+  // Verify sticky-cta stays visible for fresh mobile visitors until consent actually enters view.
+  const document = createDocument();
+  document.documentElement = document.createElement('html');
+  const bar = document.createElement('nav');
+  bar.setAttribute('data-sticky-cta', '');
+  const actions = document.createElement('div');
+  actions.setAttribute('data-hero-actions', '');
+  const consent = document.createElement('section');
+  consent.className = 'analytics-consent';
+  consent.hidden = false;
+  document.body.append(actions, bar, consent);
+  const observers = [];
+  class FakeIO {
+    constructor(cb) { this.cb = cb; observers.push(this); }
+    observe(target) { this.target = target; }
+  }
+  const win = {
+    document,
+    IntersectionObserver: FakeIO,
+    MutationObserver: class { observe() {} disconnect() {} },
+    matchMedia: () => ({ matches: false }),
+    addEventListener() {},
+    fetch: () => Promise.resolve({ ok: false }),
+  };
+  win.window = win;
+  vm.runInNewContext(appJs, win);
+  const actionsObs = observers.find(o => o.target === actions);
+  const consentObs = observers.find(o => o.target === consent);
+  assert.ok(actionsObs && consentObs);
+  actionsObs.cb([{ isIntersecting: false }]);
+  consentObs.cb([{ isIntersecting: false }]);
+  assert.equal(bar.dataset.visible, 'true', 'sticky-cta visible for fresh visitor when consent is below fold');
+  consentObs.cb([{ isIntersecting: true }]);
+  assert.equal(bar.dataset.visible, 'false', 'sticky-cta hides when visible consent enters viewport');
+  consent.hidden = true;
+  consentObs.cb([{ isIntersecting: false }]);
+  assert.equal(bar.dataset.visible, 'true', 'sticky-cta returns once consent is dismissed');
 });
 
 test('the honest line\u2019s Details summary draws no FAQ plus sign over its text', () => {

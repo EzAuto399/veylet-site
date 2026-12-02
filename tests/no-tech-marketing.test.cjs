@@ -41,12 +41,16 @@ const BANNED = [
 
 // Kept on purpose, each with its reason. A chunk containing the marker may name devices.
 const ALLOW = {
-  'index.html': [['Works with recent iPhone Pro and iPad Pro models.', 'requirement line at the final call to action']],
+  'index.html': [
+    ['Requires iPhone 12 Pro or later Pro, or iPad Pro with LiDAR.', 'hero device requirement line beside Get the app'],
+    ['Works with recent iPhone Pro and iPad Pro models.', 'requirement line at the final call to action'],
+  ],
   'offer/index.html': [
     ['Works with recent iPhone Pro and iPad Pro models.', 'requirement line where the steps start'],
     ['iPhone 12 Pro and later Pro or Pro Max models, and iPad Pro models from 2020 onwards', 'FAQ: which phones work'],
   ],
   'see/index.html': [
+    ['Requires iPhone 12 Pro or later Pro, or iPad Pro with LiDAR.', 'hero device requirement line beside Get the app'],
     ['You need a recent iPhone Pro or iPad Pro.', 'requirement line at the offer call to action'],
   ],
   'start/index.html': [['Capture needs an iPhone 12 Pro or a later Pro model', 'the "Not sure your phone can capture?" answer']],
@@ -125,9 +129,11 @@ test('every allow-listed exception still exists, so the device requirement stays
   }
 });
 
-test('allow-listed requirement lines never say LiDAR', () => {
+test('allow-listed requirement lines never say LiDAR except explicit hero device gates', () => {
+  const heroGate = 'Requires iPhone 12 Pro or later Pro, or iPad Pro with LiDAR.';
   for (const [file, entries] of Object.entries(ALLOW)) {
     for (const chunk of chunks(file)) {
+      if (chunk.includes(heroGate)) continue;
       if (entries.some(([marker]) => chunk.includes(marker)) && /lidar/i.test(chunk)) {
         assert.fail(`${file}: ${chunk.slice(0, 140)}`);
       }

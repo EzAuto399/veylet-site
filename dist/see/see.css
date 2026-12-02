@@ -86,6 +86,13 @@ html {
   gap: 12px 28px;
   margin-top: 20px;
 }
+.see-device-gate {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
 /* Phones only: the offer in one line under the full-width button. */
 .see-actions-line {
   display: none;
@@ -416,7 +423,7 @@ html {
 @media (max-width: 800px) {
   .see-hero {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "intro" "actions" "stage";
+    grid-template-areas: "title" "intro" "stage" "actions";
     grid-template-rows: none;
     padding-top: 22px;
   }
@@ -429,8 +436,11 @@ html {
   .see-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    gap: 6px;
     margin-top: 22px;
+  }
+  .see-device-gate {
+    margin-top: 4px;
   }
   .see-actions .button {
     width: 100%;
