@@ -162,6 +162,14 @@ window.VEYLET_STAGE = 'app';
     document.head.append(s);
   }
 
+  function colleagueMailtoHref(appUrl) {
+    var subject = 'Veylet: 3D property walkthroughs on iPhone';
+    var body = 'Have a look at Veylet for 3D property walkthroughs captured on iPhone.\n\n'
+      + 'App Store: ' + (appUrl || APP_STORE.href) + '\n'
+      + 'First-walkthrough guide: https://veylet.com/start';
+    return 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
   function mountAppQrModal(doc) {
     if (!doc || typeof doc.addEventListener !== 'function') return;
     if (doc.documentElement && doc.documentElement.dataset && doc.documentElement.dataset.appMode === 'true') return;
@@ -172,10 +180,21 @@ window.VEYLET_STAGE = 'app';
 
     var modal = null;
     var codeBox = null;
+    var copyBtn = null;
+    var forwardLink = null;
+    var assistLink = null;
+    var statusEl = null;
     var directLink = null;
     var closeBtn = null;
+    var currentHref = APP_STORE.href;
     var lastFocus = null;
     var savedOverflow = '';
+
+    function focusableControls() {
+      return [copyBtn, forwardLink, assistLink, directLink, closeBtn].filter(function (el) {
+        return Boolean(el && !el.hidden && !el.disabled);
+      });
+    }
 
     function ensureModal() {
       var existing = typeof doc.querySelector === 'function' ? doc.querySelector('[data-app-qr-modal]') : null;
@@ -203,6 +222,43 @@ window.VEYLET_STAGE = 'app';
       codeBox = doc.createElement('div');
       codeBox.className = 'app-qr-code';
 
+      var handoff = doc.createElement('div');
+      handoff.className = 'app-qr-handoff';
+
+      var handoffActions = doc.createElement('div');
+      handoffActions.className = 'app-qr-handoff-actions';
+
+      copyBtn = doc.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'button button-ghost app-qr-copy';
+      copyBtn.setAttribute('data-app-qr-copy', 'true');
+      copyBtn.textContent = 'Copy app link';
+
+      forwardLink = doc.createElement('a');
+      forwardLink.className = 'button button-ghost app-qr-forward';
+      forwardLink.setAttribute('data-app-qr-forward', 'true');
+      forwardLink.setAttribute('href', colleagueMailtoHref(APP_STORE.href));
+      forwardLink.textContent = 'Email to a colleague';
+
+      handoffActions.append(copyBtn, forwardLink);
+
+      statusEl = doc.createElement('p');
+      statusEl.className = 'app-qr-status';
+      statusEl.setAttribute('data-app-qr-status', 'true');
+      statusEl.setAttribute('role', 'status');
+      statusEl.hidden = true;
+
+      var assist = doc.createElement('p');
+      assist.className = 'app-qr-assist';
+      assistLink = doc.createElement('a');
+      assistLink.className = 'text-link';
+      assistLink.setAttribute('href', '/request?capture=unsure');
+      assistLink.setAttribute('data-app-qr-assist', 'true');
+      assistLink.textContent = 'Book a free SEQ capture';
+      assist.append('No iPhone Pro? ', assistLink, '.');
+
+      handoff.append(handoffActions, statusEl, assist);
+
       var actions = doc.createElement('div');
       actions.className = 'app-qr-actions';
 
@@ -218,9 +274,26 @@ window.VEYLET_STAGE = 'app';
       closeBtn.textContent = 'Close';
 
       actions.append(directLink, closeBtn);
-      dialog.append(heading, note, codeBox, actions);
+      dialog.append(heading, note, codeBox, handoff, actions);
       modal.append(dialog);
       (doc.body || doc.documentElement).append(modal);
+
+      copyBtn.addEventListener('click', function () {
+        var nav = (typeof window !== 'undefined' && window.navigator) || (typeof navigator !== 'undefined' ? navigator : null);
+        var setStatus = function (text) {
+          if (!statusEl) return;
+          statusEl.textContent = statusEl.textContent === text ? text + '\u00a0' : text;
+          statusEl.hidden = false;
+        };
+        if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+          Promise.resolve(nav.clipboard.writeText(currentHref)).then(
+            function () { setStatus('App Store link copied.'); },
+            function () { setStatus('Copy this link: ' + currentHref); }
+          );
+          return;
+        }
+        setStatus('Copy this link: ' + currentHref);
+      });
 
       closeBtn.addEventListener('click', closeModal);
       modal.addEventListener('click', function (ev) {
@@ -232,9 +305,15 @@ window.VEYLET_STAGE = 'app';
     function openModal(link) {
       var rawHref = (typeof link.getAttribute === 'function' ? link.getAttribute('href') : link.href) || APP_STORE.href;
       var href = /^https:\/\/apps\.apple\.com\/au\/app\/veylet/i.test(rawHref) ? rawHref : APP_STORE.href;
+      currentHref = href;
       ensureModal();
       lastFocus = doc.activeElement || link;
       directLink.setAttribute('href', href);
+      if (forwardLink) forwardLink.setAttribute('href', colleagueMailtoHref(href));
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.hidden = true;
+      }
       codeBox.replaceChildren(buildQrSvg(doc, href));
       if (href !== APP_STORE.href && (!window.VeyletQR || !window.VeyletQR.matrix)) {
         ensureQrVendorLoaded(function () {
@@ -277,25 +356,74 @@ window.VEYLET_STAGE = 'app';
         closeModal();
         return;
       }
-      if (event.key === 'Tab' && directLink && closeBtn) {
+      if (event.key === 'Tab') {
+        var controls = focusableControls();
+        if (!controls.length) return;
+        var first = controls[0];
+        var last = controls[controls.length - 1];
         if (!modal.contains(doc.activeElement)) {
           event.preventDefault();
-          (event.shiftKey ? closeBtn : directLink).focus();
-        } else if (event.shiftKey && doc.activeElement === directLink) {
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && doc.activeElement === first) {
           event.preventDefault();
-          closeBtn.focus();
-        } else if (!event.shiftKey && doc.activeElement === closeBtn) {
+          last.focus();
+        } else if (!event.shiftKey && doc.activeElement === last) {
           event.preventDefault();
-          directLink.focus();
+          first.focus();
         }
       }
     });
   }
 
-  var api = { STAGES: STAGES, DEFAULT: DEFAULT, resolve: resolve, apply: apply, mountAppQrModal: mountAppQrModal };
+  var forwardDocs = typeof WeakSet === 'function' ? new WeakSet() : null;
+
+  function findForwardLink(node) {
+    for (var at = node; at; at = at.parentNode || at.parent) {
+      if (at.tagName === 'A') {
+        var marked = (at.dataset && at.dataset.forwardColleague !== undefined)
+          || (typeof at.getAttribute === 'function' && at.getAttribute('data-forward-colleague') !== null);
+        if (marked) return at;
+      }
+    }
+    return null;
+  }
+
+  function mountColleagueForward(doc) {
+    if (!doc || typeof doc.addEventListener !== 'function') return;
+    if (forwardDocs) {
+      if (forwardDocs.has(doc)) return;
+      forwardDocs.add(doc);
+    }
+    doc.addEventListener('click', function (event) {
+      if (!event || event.defaultPrevented) return;
+      if ((event.button !== undefined && event.button !== 0) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = findForwardLink(event.target);
+      if (!link) return;
+      var nav = (typeof window !== 'undefined' && window.navigator) || (typeof navigator !== 'undefined' ? navigator : null);
+      if (!nav || typeof nav.share !== 'function') return;
+      var loc = (typeof window !== 'undefined' && window.location) || (typeof location !== 'undefined' ? location : null);
+      var shareUrl = (loc && loc.origin && loc.pathname) ? (loc.origin + loc.pathname) : 'https://veylet.com/start';
+      if (shareUrl.indexOf('https://veylet.com') !== 0) shareUrl = 'https://veylet.com/start';
+      event.preventDefault();
+      Promise.resolve(nav.share({
+        title: 'Veylet: 3D property walkthroughs on iPhone',
+        text: 'Walk a home once on iPhone to create a browser 3D walkthrough with no app for buyers.',
+        url: shareUrl,
+      })).catch(function () { /* cancelled or unavailable */ });
+    });
+  }
+
+  var api = {
+    STAGES: STAGES,
+    DEFAULT: DEFAULT,
+    resolve: resolve,
+    apply: apply,
+    mountAppQrModal: mountAppQrModal,
+    mountColleagueForward: mountColleagueForward,
+  };
   window.VeyletStage = api;
   if (typeof document === 'undefined' || window.VEYLET_STAGE_MANUAL) return;
-  var run = function () { apply(document, window.VEYLET_STAGE); mountAppQrModal(document); };
+  var run = function () { apply(document, window.VEYLET_STAGE); mountAppQrModal(document); mountColleagueForward(document); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();

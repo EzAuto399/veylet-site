@@ -275,7 +275,7 @@
       const sampleVisit = {
         share: () => page?.shareNow?.({ navigator, document, title: sampleTitle, url: () => location.href }),
         contact: Promise.resolve(sampleContact && sampleActions.length ? { name: sampleContact.name, actions: sampleActions } : null),
-        madeWith: { label: 'Made with Veylet', href: 'https://veylet.com' },
+        madeWith: { label: 'Made with Veylet', href: 'https://veylet.com/see?utm_source=tour_watermark&utm_medium=referral' },
         onEnd: shown => {
           if (shown) page?.renderEndCta?.(document, { contact: sampleContact, title: sampleTitle, sample: true });
         },

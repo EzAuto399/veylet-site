@@ -242,6 +242,8 @@
         return state;
       }
       sayWithMail(doc, status, COPY[state] || NOT_SAVED);
+      const copySection = doc.getElementById('enquiry-copy');
+      if (copySection) copySection.open = true;
       // The button was disabled while sending, which drops keyboard focus; give it back.
       button?.focus?.();
       return state;

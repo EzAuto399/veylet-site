@@ -26,6 +26,23 @@
     <link rel="icon" href="/media/favicon.svg" type="image/svg+xml" /><link rel="icon" href="/media/favicon-32.png" sizes="32x32" type="image/png" /><link rel="apple-touch-icon" href="/media/apple-touch-icon.png" />
     <link rel="preload" href="/media/Outfit-400.woff2?v=71f028fd2349990b" as="font" type="font/woff2" crossorigin><link rel="preload" href="/media/Outfit-500.woff2?v=fc9bff941def6d92" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/style.css?v=02e4d4f32c3936ab" />
+    <style>
+      .support-template { margin-top: 14px; max-width: 62ch; }
+      .support-template textarea {
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ink);
+        font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        resize: vertical;
+      }
+      .support-template [hidden] { display: none; }
+      #support-copy-status:empty { display: none; }
+    </style>
     <script src="/brand-host.js?v=1c06a18e19b34007" defer></script>
     <script type="application/ld+json">
       {
@@ -77,8 +94,12 @@
     <main id="main" class="guide-page wrap">
 <section class="guide-intro">
 <h1>Support.</h1>
-<p class="intro">One studio, one inbox. Write to us and a person replies; while processing is attended the studio answers on working days in Brisbane time.</p>
-<p class="hero-actions"><a class="button" href="mailto:support@veylet.com?subject=Veylet%20support">Email Veylet support</a></p>
+<p class="intro">One inbox, answered by a person. Write to Veylet Studio and we reply on working days in Brisbane time.</p>
+<p class="hero-actions"><a class="button" href="mailto:support@veylet.com?subject=Veylet%20support&amp;body=Space%20name%3A%20%0ADevice%20or%20browser%3A%20%0AApp%20version%20(if%20using%20the%20app)%3A%20%0AWhat%20happened%3A%20%0AWhat%20you%20expected%3A%20%0A%0A(Do%20not%20include%20passwords%2C%20access%20codes%20or%20private%20images.)">Email Veylet support</a><button class="button button-ghost" id="support-copy-template" type="button">Copy support template</button></p>
+<div class="support-template">
+<p class="contact-note" id="support-copy-status" role="status"></p>
+<textarea id="support-template-text" aria-label="Support diagnostics template" readonly rows="8" hidden></textarea>
+</div>
 <p class="contact-note">Email <a href="mailto:support@veylet.com?subject=Veylet%20support">support@veylet.com</a>. Include the space name as it appears in the app or on your desk, your phone model, the app build number from About, and what you expected to happen. Never send passwords, access codes or private images by email.</p>
 </section>
 <section class="guide-section" aria-labelledby="support-common">
@@ -95,6 +116,48 @@
 <h2 id="support-guides">Guides.</h2>
 <p class="contact-note"><a href="/start">Your first walkthrough</a> · <a href="/website-guide">Website guide</a> · <a href="/offer">The offer</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
 </section>
+<script>
+(() => {
+  const button = document.getElementById('support-copy-template');
+  const status = document.getElementById('support-copy-status');
+  const output = document.getElementById('support-template-text');
+  if (!button || !status || !output) return;
+  const say = text => { status.textContent = status.textContent === text ? text + '\u00a0' : text; };
+  const buildTemplate = () => {
+    const viewport = (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
+    const agent = (navigator.userAgent || '').replace(/\s+/g, ' ').slice(0, 140);
+    return [
+      'To: support@veylet.com',
+      'Subject: Veylet support',
+      '',
+      'Space name:',
+      'Device or browser: ' + (agent ? agent + ' (' + viewport + ')' : viewport),
+      'App version (if using the app):',
+      'What happened:',
+      'What you expected:',
+      '',
+      '(Do not include passwords, access codes or private images.)',
+    ].join('\n');
+  };
+  button.addEventListener('click', async () => {
+    const text = buildTemplate();
+    output.value = text;
+    output.hidden = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        say('Support template copied. Paste it into an email to support@veylet.com.');
+        return;
+      }
+    } catch {
+      // Fall through to visible selectable textarea.
+    }
+    output.focus();
+    output.select();
+    say('Select and copy the template below, then email support@veylet.com.');
+  });
+})();
+</script>
 </main>
 <footer class="wrap"><a class="brand" href="/"><span class="portal" aria-hidden="true"></span>VEYLET</a><p>Spaces people can understand.</p><nav aria-label="Footer"><a href="/offer" data-analytics-cta="offer" data-analytics-placement="footer">Offer</a><a href="/start" data-analytics-cta="start" data-analytics-placement="footer">Get started</a><a href="/see">See a result</a><a href="/help">Help</a><a href="/guides">Guides</a><a href="/website-guide">Website guide</a><a href="/support">Support</a><a href="/request">Contact</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><span>© 2026 Veylet Studio</span></footer>
     <script src="/first-touch.js?v=a010afea7e515a80" defer></script>

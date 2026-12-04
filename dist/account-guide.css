@@ -1212,6 +1212,8 @@ p.tour-heat-row.tour-heat-skeleton { padding: 8px 0; border-top: 1px solid var(-
 dialog.capture-handoff-dialog {
   width: min(420px, calc(100vw - 24px));
   max-width: 100%;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   margin: auto;
   padding: 0;
   border: 1px solid var(--line);

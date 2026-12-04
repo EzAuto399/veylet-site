@@ -291,6 +291,22 @@
 .app-qr-note { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
 .app-qr-code { width: min(220px, 100%); padding: 8px; border: 1px solid var(--hairline); border-radius: 6px; background: #ffffff; }
 .app-qr-code svg { display: block; width: 100%; height: auto; }
+.app-qr-handoff { display: grid; gap: 10px; width: 100%; padding-top: 12px; border-top: 1px solid var(--hairline); }
+.app-qr-handoff-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.app-qr-copy,
+.app-qr-forward {
+  min-height: 44px;
+  min-width: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms var(--ease-press, cubic-bezier(0.23, 1, 0.32, 1));
+}
+.app-qr-copy:active,
+.app-qr-forward:active { transform: scale(0.98); }
+.app-qr-status { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.app-qr-status[hidden] { display: none; }
+.app-qr-assist { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.app-qr-assist .text-link { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; border-bottom: 0; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .app-qr-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; width: 100%; margin-top: 4px; }
 .app-qr-direct,
 .app-qr-close {
@@ -300,10 +316,16 @@
 }
 .app-qr-direct:active,
 .app-qr-close:active { transform: scale(0.98); }
+.closing-forward { margin: 14px 0 0; font-size: 14px; line-height: 1.55; color: var(--sage); }
+.closing-forward .text-link { color: var(--paper); border-bottom-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   [data-app-qr-modal] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .app-qr-copy,
+  .app-qr-forward,
   .app-qr-direct,
   .app-qr-close { transition: none; }
+  .app-qr-copy:active,
+  .app-qr-forward:active,
   .app-qr-direct:active,
   .app-qr-close:active { transform: none; }
 }
