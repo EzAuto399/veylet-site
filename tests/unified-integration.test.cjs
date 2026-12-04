@@ -305,8 +305,12 @@ test('dist/stage.js QR modal traps outside Tab focus back in and dist/conversion
 
   const modal = body.children.find((c) => c.getAttribute('data-app-qr-modal') === 'true');
   assert.ok(modal && !modal.hidden, 'App Store QR modal should open on fine-pointer desktop');
-  const closeBtn = modal.children[0].children[3].children[1];
-  const directLink = modal.children[0].children[3].children[0];
+  const dialog = modal.children[0];
+  const handoff = dialog.children.find((c) => c.className === 'app-qr-handoff');
+  const actions = dialog.children.find((c) => c.className === 'app-qr-actions');
+  assert.ok(handoff && actions, 'modal renders handoff and actions blocks');
+  const firstFocusable = handoff.children[0].children[0];
+  const closeBtn = actions.children.find((c) => c.tagName === 'BUTTON');
   assert.equal(doc.activeElement, closeBtn);
 
   // Move focus outside modal and verify Tab / Shift+Tab pull it back inside
@@ -314,7 +318,7 @@ test('dist/stage.js QR modal traps outside Tab focus back in and dist/conversion
   let tabIn = false;
   doc.dispatch('keydown', { key: 'Tab', shiftKey: false, preventDefault() { tabIn = true; } });
   assert.equal(tabIn, true);
-  assert.equal(doc.activeElement, directLink);
+  assert.equal(doc.activeElement, firstFocusable);
 
   doc.activeElement = cta;
   let shiftTabIn = false;
