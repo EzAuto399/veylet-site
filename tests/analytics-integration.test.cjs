@@ -10,17 +10,18 @@ const { Element, elementsById, FakeFormData, recordingFetch } = require('./form-
 
 const dist = path.join(__dirname, '../dist');
 const read = file => fs.readFileSync(path.join(dist, file), 'utf8');
-// Accepted GA-only scope: six measurement pages. /apply was removed (it redirects to /offer).
+// Accepted GA-only scope: seven measurement pages. /apply was removed (it redirects to /offer).
 const measurementPages = [
   'index.html',
   'start/index.html',
   'offer/index.html',
   'privacy/index.html',
   'see/index.html',
+  'short-stay/index.html',
   'guides/3d-tour-cost-australia/index.html',
 ];
 const hookPages = ['index.html', 'start/index.html', 'offer/index.html', 'see/index.html',
-  'waitlist/index.html', 'request/index.html', 'privacy/index.html'];
+  'short-stay/index.html', 'waitlist/index.html', 'request/index.html', 'privacy/index.html'];
 const destinations = ['waitlist', 'request', 'see', 'offer', 'start', 'app_store'];
 const APP_STORE = 'https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913';
 const placements = ['header', 'hero', 'body', 'footer', 'sticky', 'form'];
@@ -89,7 +90,7 @@ function validatorFixture(formID = 'waitlist', analytics) {
   return { ...f, form, control, calledPhases };
 }
 
-test('only the six accepted public measurement pages load local analytics, in config-before-runtime order', () => {
+test('only the seven accepted public measurement pages load local analytics, in config-before-runtime order', () => {
   const loaded = [];
   for (const file of publicHtml()) {
     const html = read(file);

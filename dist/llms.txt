@@ -21,7 +21,8 @@ Short answers:
 - [Site](https://veylet.com/)
 - [Offer and prices](https://veylet.com/offer)
 - [Device updates](https://veylet.com/waitlist): people on other phones can leave an email for future device updates
-- [How to make a 3D property tour with an iPhone](https://veylet.com/start): Capture rooms with Veylet, review and approve the tour, and share it by browser link, QR code or website embed.
+- [How to make a 3D walkthrough with an iPhone](https://veylet.com/start): Capture rooms with Veylet, review and approve the walkthrough, and share it by browser link, QR code or website embed.
+- [Short-stay and holiday rentals](https://veylet.com/short-stay): 3D walkthroughs for Airbnb, Stayz and holiday-rental hosts, captured with an iPhone for direct-booking sites and pre-arrival links.
 - [Website sharing and embed guide](https://veylet.com/website-guide)
 - [Support](https://veylet.com/support): email support; what to include; the quick answers
 - Subscription terms (eligible 1 free month with 30 rooms total, with a payment method on file and the first charge on the day they end, one trial per agency (ABN) and workspace; the Veylet plan monthly with 30 rooms a month and up to 40 banked on top of the month's 30, or annual with a 360-room yearly pool; top-up packs valid 12 months; Super fast renders refunded if late; the first walkthrough redone free if it is not listing-ready; bonus rooms for referrals; a tour uses the rooms counted in it when it passes the check and you approve it; new subscriptions activate through the App Store; existing signed agreements retain their terms; App Store automatic renewal at the plan price with the full amount and date disclosed, studio invoices do not auto-renew; cancel through Settings › Subscriptions or contact the studio for invoiced service; refund terms depend on the payment channel): https://veylet.com/terms

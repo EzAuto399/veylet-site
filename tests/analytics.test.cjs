@@ -108,7 +108,7 @@ function harness(options = {}) {
 }
 
 const gaOnly = { deploymentEnabled: true, gaEnabled: true, metaEnabled: false, pageViewsOnly: true, ctaClicksEnabled: false, consentVersion: 2 };
-const pageViewPaths = ['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'];
+const pageViewPaths = ['/', '/start', '/offer', '/privacy', '/see', '/short-stay', '/guides/3d-tour-cost-australia'];
 
 // Owner decision, 3 December 2026:
 // GA4 + Meta Pixel 1617470229766948 enabled on the six public non-form pages (CAPI staged off), consent v2.
@@ -363,7 +363,7 @@ test('personal data, arbitrary parameters, unknown events and dynamic page data 
 });
 
 test('only real public route aliases are accepted; private, unknown, malformed, and token URLs fail closed', () => {
-  for (const pathname of ['/', '/index.html', '/start', '/see/', '/offer/index.html', '/waitlist/', '/request', '/privacy']) {
+  for (const pathname of ['/', '/index.html', '/start', '/see/', '/offer/index.html', '/short-stay/', '/waitlist/', '/request', '/privacy']) {
     assert.ok(harness({ url: 'https://veylet.com' + pathname, choice: consent(true, true) }).scripts.length >= 1, pathname);
   }
   for (const suffix of ['/apply', '/account', '/app/account', '/auth/callback', '/tour', '/embed', '/join', '/client', '/studio', '/handoff',
@@ -384,7 +384,7 @@ test('private or unknown referrers and non-production/custom/native/embedded sur
     const h = harness({ ...options, choice: consent(true, true) });
     assert.equal(h.scripts.length, 0, JSON.stringify(options));
   }
-  for (const referrer of ['', 'https://veylet.com/offer', 'https://www.facebook.com/', 'https://l.instagram.com/', 'https://www.google.com/'])
+  for (const referrer of ['', 'https://veylet.com/offer', 'https://www.facebook.com/', 'http://m.facebook.com/', 'https://l.instagram.com/', 'https://www.google.com/', 'https://www.google.com.au/', 'https://duckduckgo.com/'])
     assert.equal(harness({ referrer, choice: consent(true, true) }).scripts.length, 2, referrer);
   assert.equal(harness({ ua: 'Instagram 333', native: true, choice: consent(true, true) }).scripts.length, 2, 'social ad browsers with generic native bridges remain eligible');
   assert.ok(harness({ url: 'http://localhost:8917/' }).panel, 'localhost supports consent UI proof without vendor loads');
@@ -664,7 +664,7 @@ test('organic missing, duplicate, unknown and legacy incomplete Instagram UTMs r
       const unknown = new URLSearchParams(known); unknown.set(key, 'PRIVATE_UNREGISTERED_CANARY');
       rejected.push(...[missing, duplicate, unknown].map(query => `https://veylet.com${pathname}?${query}`));
     }
-    rejected.push(`https://veylet.com${pathname}?${known}&utm_term=PRIVATE_TERM_CANARY`);
+    rejected.push(`https://veylet.com${pathname}?utm_term=PRIVATE_TERM_CANARY`, `https://veylet.com${pathname}?utm_id=PRIVATE_ID_CANARY`);
   }
   const legacy = 'https://veylet.com/?utm_source=ig&utm_medium=social&utm_content=link_in_bio';
   rejected.push(legacy, legacy + '&fbclid=PRIVATE_CLICK_CANARY');
@@ -677,13 +677,24 @@ test('organic missing, duplicate, unknown and legacy incomplete Instagram UTMs r
   }
 });
 
-test('click IDs alone are discarded; unknown/duplicate campaign fields and failed URL cleanup never load vendors', () => {
-  const h = harness({ url: 'https://veylet.com/?fbclid=PRIVATE_CLICK', choice: consent(true, true) });
-  assert.equal(h.scripts.length, 2); assert.deepEqual(h.replaced, ['/']);
-  assert.doesNotMatch(JSON.stringify([h.ga(), h.meta()]), /PRIVATE|campaign_source/);
+test('click IDs and optional UTM tags are discarded cleanly; unknown/duplicate campaign fields and failed URL cleanup never load vendors', () => {
+  for (const clickUrl of [
+    'https://veylet.com/?fbclid=PRIVATE_CLICK',
+    'https://veylet.com/short-stay?gclid=PRIVATE_GCLID&gbraid=PRIVATE_GBRAID',
+    'https://veylet.com/?msclkid=PRIVATE_MSCLKID&wbraid=PRIVATE_WBRAID',
+  ]) {
+    const h = harness({ url: clickUrl, choice: consent(true, true) });
+    assert.equal(h.scripts.length, 2, clickUrl);
+    assert.deepEqual(h.replaced, [new URL(clickUrl).pathname], clickUrl);
+    assert.doesNotMatch(JSON.stringify([h.ga(), h.meta(), h.replaced]), /PRIVATE|campaign_source|gclid|fbclid|msclkid/);
+  }
   const known = '?utm_source=facebook&utm_medium=paid_social&utm_campaign=veylet_waitlist_20260927&utm_content=walkthrough_demo';
+  const withOptional = harness({ url: 'https://veylet.com/' + known + '&utm_term=PRIVATE_TERM&utm_id=PRIVATE_ID&gclid=PRIVATE_GCLID', choice: consent(true, true) });
+  assert.equal(withOptional.scripts.length, 2);
+  assert.deepEqual(withOptional.replaced, ['/']);
+  assert.doesNotMatch(JSON.stringify([withOptional.ga(), withOptional.meta(), withOptional.replaced]), /PRIVATE|utm_term|utm_id|gclid/);
   for (const query of [known + '&email=PRIVATE', known + '&utm_source=facebook', known.replace('walkthrough_demo', 'PRIVATE'),
-    known.replace('facebook', 'PRIVATE'), '?fbclid=one&fbclid=two', '?fbclid=PRIVATE&token=PRIVATE']) {
+    known.replace('facebook', 'PRIVATE'), '?fbclid=one&fbclid=two', '?gclid=one&gclid=two', '?fbclid=PRIVATE&token=PRIVATE']) {
     const blocked = harness({ url: 'https://veylet.com/' + query, choice: consent(true, true) });
     assert.equal(blocked.scripts.length, 0); assert.deepEqual(blocked.replaced, []);
   }

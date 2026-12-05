@@ -16,8 +16,8 @@ const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
 const hero = html.match(/<section class="vh"[\s\S]*?<\/section>/)[0];
 
 test('the hero is the real sample, labelled, with one headline, one sentence and one call to action group', () => {
-  assert.match(hero, /<h1 id="hero-title"[^>]*>Your listing, walked through\.<\/h1>/);
-  assert.match(words(hero), /Walk the home once with your iPhone\. Buyers open the 3D walkthrough from a link or QR code\. No app for them\./);
+  assert.match(hero, /<h1 id="hero-title"[^>]*>Any space, walked through\.<\/h1>/);
+  assert.match(words(hero), /Walk a home, holiday stay, studio or venue once with your iPhone\. Viewers open the 3D walkthrough from a link or QR code\. No app for them\./);
   assert.match(hero, /class="vh-get" href="https:\/\/apps\.apple\.com\/au\/app\/veylet-3d-property-tours\/id6814273913" data-launch-cta/);
   assert.match(hero, /href="\/handoff\?sample=1"[^>]*>See what buyers get/);
   assert.match(words(hero), /Requires iPhone 12 Pro or later Pro, or iPad Pro with LiDAR\. Free first month with 30 rooms\. Cancel any time\./);

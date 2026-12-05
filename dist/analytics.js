@@ -9,16 +9,22 @@
   const DAY = 86400000;
   const TITLES = Object.freeze({ '/': 'Veylet', '/start': 'Get started | Veylet', '/see': 'See a walkthrough | Veylet',
     '/offer': 'Plans | Veylet', '/waitlist': 'Join the waitlist | Veylet', '/request': 'Enquire | Veylet',
-    '/privacy': 'Privacy | Veylet', '/guides/3d-tour-cost-australia': '3D tour cost in Australia | Veylet' });
+    '/privacy': 'Privacy | Veylet', '/short-stay': 'Short-stay and holiday rentals | Veylet',
+    '/guides/3d-tour-cost-australia': '3D tour cost in Australia | Veylet' });
   const FORMS = ['waitlist', 'request'];
   const DESTINATIONS = ['waitlist', 'request', 'see', 'offer', 'start', 'app_store'];
   const PLACEMENTS = ['header', 'hero', 'body', 'footer', 'form', 'sticky'];
   const ERRORS = ['validation', 'network', 'unavailable', 'busy', 'unknown'];
+  const HTTP_REFERRAL_HOSTS = ['m.facebook.com', 'lm.facebook.com'];
   const REFERRAL_HOSTS = ['facebook.com', 'www.facebook.com', 'l.facebook.com', 'lm.facebook.com', 'm.facebook.com',
-    'instagram.com', 'www.instagram.com', 'l.instagram.com', 'm.instagram.com', 'google.com', 'www.google.com'];
+    'instagram.com', 'www.instagram.com', 'l.instagram.com', 'm.instagram.com',
+    'google.com', 'www.google.com', 'google.com.au', 'www.google.com.au', 'm.google.com',
+    'bing.com', 'www.bing.com', 'duckduckgo.com', 't.co', 'linkedin.com', 'www.linkedin.com',
+    'apple.com', 'apps.apple.com', 'reddit.com', 'www.reddit.com'];
   const ANCHORS = Object.freeze({ '/': ['main', 'top', 'process'], '/start': ['main', 'first-session'],
     '/offer': ['main', 'answers-title', 'counts-title', 'how-title', 'services-title', 'ways-title'],
     '/see': ['main', 'offer'], '/waitlist': ['main'], '/request': ['main'], '/privacy': ['main'],
+    '/short-stay': ['main', 'how-title', 'pricing-title', 'faq-title'],
     '/guides/3d-tour-cost-australia': ['main', 'photographer', 'yourself', 'drivers', 'compare', 'veylet', 'faq-title', 'sources-title', 'next-title', 'related-title'] });
   const rejected = () => ({ analytics: false, ads: false });
   let choice = rejected(), storageReady = false, stopping = false;
@@ -31,7 +37,7 @@
   function publicPath(path) {
     if (path === '/' || path === '/index.html') return '/';
     if (/^\/guides\/3d-tour-cost-australia(?:\/|\/index\.html)?$/.test(path)) return '/guides/3d-tour-cost-australia';
-    const match = /^\/(start|see|offer|waitlist|request|privacy)(?:\/|\/index\.html)?$/.exec(path);
+    const match = /^\/(start|see|offer|waitlist|request|privacy|short-stay)(?:\/|\/index\.html)?$/.exec(path);
     return match ? '/' + match[1] : '';
   }
   function publicUrl(raw, localAllowed) {
@@ -61,7 +67,8 @@
     if (!document.referrer || publicUrl(document.referrer, false)) return true;
     try {
       const url = new URL(document.referrer);
-      return url.protocol === 'https:' && REFERRAL_HOSTS.includes(url.hostname) && url.pathname === '/' &&
+      const protocolOk = url.protocol === 'https:' || (url.protocol === 'http:' && HTTP_REFERRAL_HOSTS.includes(url.hostname));
+      return protocolOk && REFERRAL_HOSTS.includes(url.hostname) && url.pathname === '/' &&
         !url.port && !url.username && !url.password && !url.search && !url.hash;
     } catch { return false; }
   }
@@ -70,7 +77,7 @@
     return category === 'ads' && config.metaEnabled === true;
   }
   function measurementPageAllowed(localAllowed = false) {
-    return config.pageViewsOnly !== true || ['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'].includes(publicUrl(window.location.href, localAllowed));
+    return config.pageViewsOnly !== true || ['/', '/start', '/offer', '/privacy', '/see', '/short-stay', '/guides/3d-tour-cost-australia'].includes(publicUrl(window.location.href, localAllowed));
   }
   function choiceFromStorage() {
     try {
@@ -110,7 +117,7 @@
   }
   function canUseMeta() {
     const path = publicUrl(window.location.href, false);
-    return canMeasure('ads') && (['/', '/start', '/see', '/offer', '/privacy', '/guides/3d-tour-cost-australia'].includes(path) ||
+    return canMeasure('ads') && (['/', '/start', '/see', '/offer', '/privacy', '/short-stay', '/guides/3d-tour-cost-australia'].includes(path) ||
       (config.metaFormTrackingEnabled === true && FORMS.includes(path.slice(1))));
   }
   function cleanupCookies() {
@@ -165,9 +172,11 @@
     try {
       const url = new URL(window.location.href);
       if (!url.search || !surfaceAllowed() || !publicPath(url.pathname)) return;
-      // A click ID is discarded, never forwarded, persisted or turned into _fbc.
+      // A click ID or optional campaign param is discarded, never forwarded, persisted or turned into _fbc.
       const keys = Array.from(url.searchParams.keys());
-      const accepted = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'];
+      const clickIdKeys = ['fbclid', 'gclid', 'gbraid', 'wbraid', 'msclkid'];
+      const optionalCampaignKeys = ['utm_id', 'utm_term'];
+      const accepted = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', ...optionalCampaignKeys, ...clickIdKeys];
       if (keys.some(key => !accepted.includes(key) || url.searchParams.getAll(key).length !== 1)) return;
       const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
       const hasCampaign = campaignKeys.some(key => url.searchParams.has(key));
@@ -176,7 +185,7 @@
         registered = (config.campaignRegistry || []).find(entry => campaignKeys.every((key, index) =>
           url.searchParams.get(key) === entry[['source', 'medium', 'name', 'content'][index]]));
         if (!registered) return;
-      } else if (keys.length !== 1 || keys[0] !== 'fbclid') return;
+      } else if (!keys.length || !keys.every(key => clickIdKeys.includes(key))) return;
       // Unknown fragments remain ineligible even after query removal.
       const clean = new URL(url.href); clean.search = '';
       if (!publicUrl(clean.href, true)) return;
@@ -267,7 +276,7 @@
     if (config.metaCapiEnabled !== true || typeof config.metaCapiEndpoint !== 'string' || !config.metaCapiEndpoint) return;
     if (typeof window.fetch !== 'function') return;
     const path = publicUrl(window.location.href, false);
-    if (!['/', '/start', '/offer', '/privacy', '/see', '/guides/3d-tour-cost-australia'].includes(path)) return;
+    if (!['/', '/start', '/offer', '/privacy', '/see', '/short-stay', '/guides/3d-tour-cost-australia'].includes(path)) return;
     const body = { event_name: eventName, event_id: eventId, page_path: path };
     if (params && params.placement) body.placement = params.placement;
     const fbp = readFbpCookie();
