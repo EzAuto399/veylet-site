@@ -38,7 +38,7 @@ test('maintained deployment rejects route removal, HTTP/broad routes and tenant/
 
 test('build preserves the complete reviewed public selection and is deterministic', async () => {
   const first = await verify();
-  assert.deepEqual(first.totals, { sourceFiles: 372, outputFiles: 371, unchangedFiles: 327, transformedHtmlFiles: 44, omittedProviderFiles: 1 });
+  assert.deepEqual(first.totals, { sourceFiles: 373, outputFiles: 372, unchangedFiles: 327, transformedHtmlFiles: 45, omittedProviderFiles: 1 });
   const second = await build();
   assert.deepEqual(second, first);
   await verify();
