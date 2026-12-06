@@ -14,7 +14,13 @@
   if (safeId && detail) {
     detail.textContent = 'No Veylet app on this device yet? Scan the QR code with your iPhone, install Veylet from the App Store, or open this space from your desk. After installing, scan this same QR code again to jump straight into this space.';
   }
-  if (!safeId) return;
+  if (!safeId) {
+    const intro = document.getElementById('capture-open-intro');
+    if (intro) {
+      intro.textContent = 'Open a space from your Veylet desk on desktop to generate a direct iPhone QR code, or get Veylet on the App Store below.';
+    }
+    return;
+  }
 
   const appUrl = 'https://veylet.com/open/capture?space=' + encodeURIComponent(safeId);
   if (qrBox && window.VeyletQR && typeof window.VeyletQR.svg === 'function') {

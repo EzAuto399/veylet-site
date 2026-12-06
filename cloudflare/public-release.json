@@ -341,8 +341,8 @@
     },
     {
       "path": "app/help/doorways/index.html",
-      "bytes": 4144,
-      "sha256": "6537e7f48a0f3794fd7d279db5c79e1b507380b643a155311fb907841e61b234",
+      "bytes": 4124,
+      "sha256": "de51a96d5e8b9f5bd2487ec718434e825be5d3127111b1e5d22bdc0568b828e4",
       "headerProfile": 5
     },
     {
@@ -413,8 +413,8 @@
     },
     {
       "path": "app/help/fix/upload_limits/index.html",
-      "bytes": 4166,
-      "sha256": "db55dca720b488d310ff037dcb353043abe6cbad9c82ebc857a39af282b5b0eb",
+      "bytes": 4158,
+      "sha256": "809ef56e00c7849ff804eb1239ba721c789d09adeaa7a9d52d07d77afbaea5d5",
       "headerProfile": 5
     },
     {
@@ -425,8 +425,8 @@
     },
     {
       "path": "app/help/index.html",
-      "bytes": 10053,
-      "sha256": "fcf0acf27c9346067763f99ecd262170ad5a3d6bf875db27907f6be95455561d",
+      "bytes": 10061,
+      "sha256": "439bddf1c190e6e87f8aaf138b715f575d5a196a946ec24b388797ef08a2e549",
       "headerProfile": 5
     },
     {
@@ -437,8 +437,8 @@
     },
     {
       "path": "app/help/light-mirrors-windows/index.html",
-      "bytes": 4122,
-      "sha256": "df78bc2a1011628849f656cba2e0a99775370f8bc982b5f40ecd71cc46d5220e",
+      "bytes": 4102,
+      "sha256": "e9e8a1e39bbe44045b36e1003999b84262ff805ea18b7457424f546b8d9066f2",
       "headerProfile": 5
     },
     {
@@ -449,14 +449,14 @@
     },
     {
       "path": "app/help/phone-check/index.html",
-      "bytes": 4639,
-      "sha256": "e0986682f5f8238d893fe48d0284e0cf6bd1c6486706bb1ca71e414c7da684ce",
+      "bytes": 4619,
+      "sha256": "a4f47bca3bc620028fa81e4aca25aa7d5a1417d04eb8d75e8d96ceae8792465b",
       "headerProfile": 5
     },
     {
       "path": "app/help/practice-room/index.html",
-      "bytes": 4722,
-      "sha256": "aa42b588eb5eaff13a3d3f6bb90688612edcd0b7e20f1c746144a954c77b98b0",
+      "bytes": 4703,
+      "sha256": "66015df6bf22561ee16b102b148092b1d8a203bfaebc72b544cfc3334cde8677",
       "headerProfile": 5
     },
     {
@@ -485,8 +485,8 @@
     },
     {
       "path": "app/help/walk-a-room/index.html",
-      "bytes": 4575,
-      "sha256": "a7eb4b5f8904c92155dc3b11fa504275260ec90db9af32b177c3c3661b4c0eee",
+      "bytes": 4431,
+      "sha256": "f8fcb76bb6dfb0e783be9cf0c6e23640ebf0ea7bbb56a14fa0a1e13f7b7d7fe7",
       "headerProfile": 5
     },
     {
@@ -509,8 +509,8 @@
     },
     {
       "path": "app/help/whole-home/index.html",
-      "bytes": 4276,
-      "sha256": "7f5bc02e125dd7b85d6c773347bc0935b489ee114aebbf516e591aa8e1f62524",
+      "bytes": 4256,
+      "sha256": "2fedd4cadf385c67063970cd9f1bcecd0a6bd60b90c37d798ff7c5a428c83d1f",
       "headerProfile": 5
     },
     {
@@ -558,7 +558,7 @@
     {
       "path": "build-info.json",
       "bytes": 2790,
-      "sha256": "81137031fef322525029d86f0e63853cdc8f54d34b2057216865fae7ab8b7329",
+      "sha256": "61a297c95deba73ee82e071c464716e75c3f0b1c9ebaee15c0969bb08f5f1db3",
       "headerProfile": 6
     },
     {
@@ -683,8 +683,8 @@
     },
     {
       "path": "help/doorways/index.html",
-      "bytes": 6914,
-      "sha256": "ba19d0febe66b87f542c34fa66b8d9a5a83245c19aeec11113dd6fcd21edd532",
+      "bytes": 6894,
+      "sha256": "2fc2c93156a2c5b8459c0e49da0e19d8a5e7ff17f9b73b7bb8e0d2aea0b3668f",
       "headerProfile": 1
     },
     {
@@ -755,8 +755,8 @@
     },
     {
       "path": "help/fix/upload_limits/index.html",
-      "bytes": 7010,
-      "sha256": "cc8ced1d38f90ef91bb1858b894dbd936460182571f29897d673e6678516914b",
+      "bytes": 7002,
+      "sha256": "1f578a54d3903ca46345c5144965d547a176acc20cb97aef794d3d9ed2f2be4d",
       "headerProfile": 1
     },
     {
@@ -773,8 +773,8 @@
     },
     {
       "path": "help/index.html",
-      "bytes": 17775,
-      "sha256": "1dd1a72f6b7b88a5fef57d2266fdfc754cda844279a39022d4f6936406aefa14",
+      "bytes": 17763,
+      "sha256": "17c0ffe3c0ec7708cda69869654f995a3109f6ab1d98ba31f3f68dc9453d1128",
       "headerProfile": 1
     },
     {
@@ -785,8 +785,8 @@
     },
     {
       "path": "help/light-mirrors-windows/index.html",
-      "bytes": 6965,
-      "sha256": "e366f65cd5967dab1607b3e3e0768aae5a85841e075a692a3d81e6ad2a074264",
+      "bytes": 6945,
+      "sha256": "b6b7725233cb0b735314844c628dbf539caf4df79739b1b64c50ab209d194087",
       "headerProfile": 1
     },
     {
@@ -797,14 +797,14 @@
     },
     {
       "path": "help/phone-check/index.html",
-      "bytes": 7529,
-      "sha256": "95fe482ad088b055837524a290503696518edb59da2c72950b416a7d13e81228",
+      "bytes": 7509,
+      "sha256": "d813b9a9cb2ec5b2a646d411fee85a3ee3872ca2a831289d1fbb6fd802cf4c0e",
       "headerProfile": 1
     },
     {
       "path": "help/practice-room/index.html",
-      "bytes": 7634,
-      "sha256": "1919b6846415c62825d26dca7d4e56cddf72a177454b4d5b94ec62a84d0ae44d",
+      "bytes": 7659,
+      "sha256": "62b8ecfec759c616589236376d73f556557ec698edb682e0fd0d512388fcf1d7",
       "headerProfile": 1
     },
     {
@@ -833,8 +833,8 @@
     },
     {
       "path": "help/walk-a-room/index.html",
-      "bytes": 7467,
-      "sha256": "c77d7e94ec1c30e52d308b2b7a73834be0bbf34ab88b16dffc00156bcf3ea977",
+      "bytes": 7315,
+      "sha256": "574e39bc8a05bd28563fabaaf0a08a4239120229d55e5dae5b2236eee95e31f9",
       "headerProfile": 1
     },
     {
@@ -857,8 +857,8 @@
     },
     {
       "path": "help/whole-home/index.html",
-      "bytes": 7118,
-      "sha256": "8a7d743b551f92df2c0d9c53a5f2b4769add7932bb59dd437d4f6fb796ebd2de",
+      "bytes": 7098,
+      "sha256": "b22f821e75e86a2162c525c5f9341e2fd183c6f6515b4db25fae6322914bb44f",
       "headerProfile": 1
     },
     {
@@ -1409,14 +1409,14 @@
     },
     {
       "path": "open/capture/capture.js",
-      "bytes": 2041,
-      "sha256": "dcefe981fe8a998af327e86e42158d019109815623e6ba180a21c322baaa60da",
+      "bytes": 2289,
+      "sha256": "b65605e871107064738176f3a4b74ec42363b206a23a7bc060ed3bc42f7f4e5c",
       "headerProfile": 4
     },
     {
       "path": "open/capture/index.html",
-      "bytes": 4600,
-      "sha256": "dfcfae21bba12541ce360e4e3c0f3b69a2021ad378ed8266709079ed25a5d1ed",
+      "bytes": 4665,
+      "sha256": "7a0886576e133d2e47c401c2d64160d6d3cffec98d7bc3dba3b10f52e6a061b5",
       "headerProfile": 1
     },
     {

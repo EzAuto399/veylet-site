@@ -88,18 +88,18 @@ const ARTICLES = [
   },
   {
     slug: 'practice-room', group: 'getting-started', title: 'The practice room, and how to pass it', short: 'Practice room',
-    description: 'An optional practice in one room at home: the four checks, what "Room done" means and what to do if it is not done yet.',
-    lead: 'The practice room is optional. Try the practice room first, or go straight to your first space. It takes about five minutes, and your photos and depth stay on your iPhone (only the pass or fail result and its reasons are sent, so we can improve the coaching). Skipping it never stops you capturing or sending a real space.',
+    description: 'An optional practice in one room at home: the smooth sweep check, doorway edges, what "Room done" means and what to do if it is not done yet.',
+    lead: 'The practice room is optional. Try the practice room first, or go straight to your first space. It takes about two minutes, and your photos and depth stay on your iPhone (only the pass or fail result and its reasons are sent, so we can improve the coaching). Skipping it never stops you capturing or sending a real space.',
     body: [{ steps: [
       'Open the practice room from Captures any time. Pick an ordinary room at home and turn the lights on.',
-      'Stand in the middle and make one slow, level circle: about 36 seconds, pausing whenever views stop saving. This is the **Full turn at one spot** check.',
-      'Tilt the phone about 30 degrees up and make another slow circle, then tilt about 30 degrees down and make a third. These are the **Circle tilted up** and **Circle tilted down** checks.',
+      'Hold the phone upright at chest height about a metre from the walls where you can, and make one slow, smooth 300-degree sweep around the room, pausing briefly if views stop saving. This is the **Smooth sweep around the room** check.',
+      'Keep a familiar corner, door frame or piece of furniture in view as you turn.',
       'Walk out through the doorway in small steps, showing both edges of the door frame from both sides.',
       'Tap **Finish & save**, then confirm you showed both doorway edges.',
       '**Room done** means every check passed. Capture your first space when you’re ready.',
     ] }],
     notWorking: [
-      '**Not done yet:** the screen names the one thing to do next, such as "Tilt thirty degrees up. Make one slow circle." Start another practice capture to finish the missing checks. The first one stays on your iPhone.',
+      '**Not done yet:** the screen names the one thing to do next, such as "Turn slowly in one smooth sweep at chest height to close the ring." Start another practice capture to finish the sweep. The first one stays on your iPhone.',
       '**Fast-turn warnings** and **Saving kept up** are advice. They never stop you passing, but slower turns save more views.',
       '**Not measured yet** means the app cannot check that today, such as your distance from the walls.',
       'The turning-speed lesson lets you practise the pace, about ten degrees a second, without the camera.',
@@ -108,15 +108,14 @@ const ARTICLES = [
 
   // ---- Capturing ---------------------------------------------------------------------------
   {
-    slug: 'walk-a-room', group: 'capturing', title: 'Walk a room: standing spots, level turns, tilt up and down', short: 'Walk a room', pageTitle: 'How to walk a room for capture',
-    description: 'How to capture one room: two standing spots, slow level circles, one circle tilted up and one down, and small connected steps.',
-    lead: 'A good capture is a set of connected views from a few standing spots. Turn slowly, keep an edge in view, and let each view save.',
+    slug: 'walk-a-room', group: 'capturing', title: 'Walk a room: steady chest-height sweep', short: 'Walk a room', pageTitle: 'How to walk a room for capture',
+    description: 'How to capture one room: hold the phone at chest height, make one slow smooth sweep around the room, and take small connected steps.',
+    lead: 'A good capture is a smooth set of connected views at chest height. Turn slowly, keep an edge in view, and let each view save.',
     body: [{ steps: [
-      'Turn on the room’s lights. Choose two spots: one near the doorway and one in the middle, about a metre from the walls where you can.',
-      'Hold the phone upright at chest height. At each spot, turn one slow, level circle: about 36 seconds, or 9 seconds for each quarter-turn.',
-      'Turn a little, wait for a view to save, then turn again. Keep the same corner, door frame or piece of furniture in view.',
-      'At the middle spot, tilt about 30 degrees up and make one slow circle. Then tilt about 30 degrees down and make another.',
-      'Between spots, walk in small steps of 15 to 20 centimetres, keeping a familiar edge in view.',
+      'Turn on the room’s lights and stand clear of the walls, about a metre out where you can.',
+      'Hold the phone upright at chest height and make one slow, smooth sweep around the room, pausing briefly if views stop saving.',
+      'Turn steadily rather than rushing: about 30 to 36 seconds for a full sweep, keeping the same corner, door frame or piece of furniture in view.',
+      'If you step between spots or towards the doorway, walk in small steps of 15 to 20 centimetres, keeping a familiar edge in view.',
     ] }],
     notWorking: [
       'If the app warns you are turning too fast, slow down: views are skipped while you turn quickly.',
@@ -279,7 +278,7 @@ const ARTICLES = [
       'Start a new capture for the remaining rooms and send that too.',
     ] }],
     notWorking: [
-      'Keep each room to what it needs: two standing spots and three circles are enough for an ordinary room. See [walk a room](help:walk-a-room).',
+      'Keep each room to what it needs: one smooth chest-height sweep is enough for an ordinary room. See [walk a room](help:walk-a-room).',
       RECAPTURE_ALLOWANCE_WORDS,
     ],
   },
