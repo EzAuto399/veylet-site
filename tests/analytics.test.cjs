@@ -80,10 +80,11 @@ function harness(options = {}) {
   const context = vm.createContext({ window, document, URL, Date: Clock, console, Set, JSON, Object, Number });
   vm.runInContext(configSource, context);
   // Explicit full-feature fixtures preserve consent/payload regression coverage while
-  // the source release is globally off and its eventual activation is page-view-only.
+  // the source release uses defaultOn opt-out mode in Australia.
   if (!options.useShippedConfig) window.VEYLET_ANALYTICS_CONFIG = { ...window.VEYLET_ANALYTICS_CONFIG,
-    // The shipped release blanks the Meta pixel ID; a synthetic ID keeps the Meta code paths covered.
-    deploymentEnabled: true, gaEnabled: true, metaEnabled: true, pageViewsOnly: false, consentVersion: 2,
+    // Keep opt-in mode as the baseline fixture for legacy consent/withdrawal tests unless overridden.
+    deploymentEnabled: true, defaultOn: false, gaEnabled: true, metaEnabled: true, metaCapiEnabled: false,
+    pageViewsOnly: false, consentVersion: 2,
     metaPixelId: '100000000000001', ...options.config };
   else assert.equal(options.config, undefined, 'shipped flags must not be overridden');
   vm.runInContext(source, context);
@@ -110,69 +111,87 @@ function harness(options = {}) {
 const gaOnly = { deploymentEnabled: true, gaEnabled: true, metaEnabled: false, pageViewsOnly: true, ctaClicksEnabled: false, consentVersion: 2 };
 const pageViewPaths = ['/', '/start', '/offer', '/privacy', '/see', '/short-stay', '/guides/3d-tour-cost-australia'];
 
-// Owner decision, 3 December 2026:
-// GA4 + Meta Pixel 1617470229766948 enabled on the six public non-form pages (CAPI staged off), consent v2.
-test('Meta Pixel + GA release: the shipped config enables GA4 and Meta Pixel (CAPI off) for page views + CTA clicks', () => {
+// Owner decision, 6 December 2026:
+// AU default-on GA4 + Meta Pixel 1617470229766948 + Meta CAPI on seven public non-form pages, with Privacy choices opt-out.
+test('Meta Pixel + GA + CAPI release: the shipped config enables AU defaultOn with CAPI for page views + CTA clicks', () => {
   const shipped = harness({ useShippedConfig: true }).window.VEYLET_ANALYTICS_CONFIG;
-  assert.equal(shipped.deploymentEnabled, true); assert.equal(shipped.gaEnabled, true);
+  assert.equal(shipped.deploymentEnabled, true); assert.equal(shipped.defaultOn, true);
+  assert.equal(shipped.gaEnabled, true);
   assert.equal(shipped.metaEnabled, true); assert.equal(shipped.metaPixelId, '1617470229766948');
-  assert.equal(shipped.metaCapiEnabled, false);
+  assert.equal(shipped.metaCapiEnabled, true);
   assert.equal(shipped.metaCapiEndpoint, 'https://hooks.veylet.com/meta/events');
   assert.equal(shipped.pageViewsOnly, true); assert.equal(shipped.ctaClicksEnabled, true);
   assert.equal(shipped.metaFormTrackingEnabled, false);
   assert.equal(shipped.consentVersion, 2); assert.match(shipped.gaMeasurementId, /^G-[A-Z0-9]+$/);
 });
 
-test('Meta Pixel + GA release: shipped config loads GA and Meta only after respective consent, only on six pages', () => {
+test('Meta Pixel + GA + CAPI release: shipped config loads GA, Meta Pixel, and CAPI by default on seven public pages and stops on opt-out', () => {
   for (const pathname of pageViewPaths) {
-    const none = harness({ url: 'https://veylet.com' + pathname, useShippedConfig: true });
-    assert.equal(none.scripts.length, 0, pathname + ' loads nothing before a choice');
-    assert.deepEqual(none.ga(), []); assert.deepEqual(none.meta(), []);
-    const rejectedChoice = harness({ url: 'https://veylet.com' + pathname, choice: consent(false, false), useShippedConfig: true });
-    assert.equal(rejectedChoice.scripts.length, 0, pathname + ' loads nothing when rejected');
+    const capiDefault = [];
+    const defaultFetch = async (url, init) => { capiDefault.push({ url, init, body: JSON.parse(init.body) }); return { ok: true, status: 200 }; };
+    const none = harness({ url: 'https://veylet.com' + pathname, useShippedConfig: true, fetch: defaultFetch });
+    assert.equal(none.panel.hidden, true, pathname + ' hides popup banner by default');
+    assert.ok(none.button('Privacy choices'), pathname + ' still exposes Privacy choices opt-out');
+    assert.equal(none.scripts.length, 2, pathname + ' loads GA4 and Meta by default');
+    assert.match(none.scripts[0].src, /googletagmanager/);
+    assert.match(none.scripts[1].src, /^https:\/\/connect\.facebook\.net\/en_US\/fbevents\.js$/);
+    assert.equal(none.track('funnel_cta_click', { destination: 'app_store', placement: 'hero' }), true);
+    assert.equal(none.track('waitlist_submission_accepted', { form_id: 'waitlist' }), false);
+    assert.deepEqual(none.ga().filter(args => args[0] === 'event').map(args => args[1]), ['page_view', 'funnel_cta_click'], pathname);
+    assert.equal(capiDefault.length, 2, pathname + ' sends deduplicated PageView + VeyletAppStoreClick via CAPI');
+    const pixelClick = none.meta().find(args => args[0] === 'trackCustom' && args[1] === 'VeyletAppStoreClick');
+    assert.equal(capiDefault[1].body.event_name, 'VeyletAppStoreClick');
+    assert.equal(capiDefault[1].body.event_id, pixelClick[3].eventID);
+
+    // Explicit opt-out stops all vendors and CAPI
+    none.window.VeyletAnalytics.openPreferences();
+    none.button('Reject optional').click();
+    assert.equal(none.reloads(), 1, pathname + ' reloads on opt-out');
+    const capiRejected = [];
+    const rejectedChoice = harness({
+      url: 'https://veylet.com' + pathname,
+      choice: consent(false, false),
+      useShippedConfig: true,
+      fetch: async (url, init) => { capiRejected.push({ url, init }); return { ok: true, status: 200 }; },
+    });
+    assert.equal(rejectedChoice.scripts.length, 0, pathname + ' loads nothing when opted out');
     assert.equal(rejectedChoice.window.fbq, undefined); assert.deepEqual(rejectedChoice.meta(), []);
+    assert.equal(capiRejected.length, 0, pathname + ' sends no CAPI when opted out');
 
     const gaOnlyChoice = harness({ url: 'https://veylet.com' + pathname, choice: consent(true, false), useShippedConfig: true });
     assert.equal(gaOnlyChoice.scripts.length, 1, pathname);
     assert.match(gaOnlyChoice.scripts[0].src, /googletagmanager/);
     assert.equal(gaOnlyChoice.window.fbq, undefined); assert.deepEqual(gaOnlyChoice.meta(), []);
     assert.equal(gaOnlyChoice.track('funnel_cta_click', { destination: 'app_store', placement: 'hero' }), true);
-    assert.equal(gaOnlyChoice.track('waitlist_submission_accepted', { form_id: 'waitlist' }), false);
     const gaEvents = gaOnlyChoice.ga().filter(args => args[0] === 'event');
     assert.deepEqual(gaEvents.map(args => args[1]), ['page_view', 'funnel_cta_click'], pathname);
-    assert.equal(gaEvents[1][2].destination, 'app_store');
-    assert.equal(gaEvents[1][2].placement, 'hero');
     assert.equal(gaEvents[1][2].transport_type, 'beacon');
-    assert.equal(gaOnlyChoice.session[ACCEPTED], undefined);
 
-    const capiRequests = [];
-    const fetch = async (url, init) => { capiRequests.push({ url, init }); return { ok: true, status: 200 }; };
-    const adsOnlyChoice = harness({ url: 'https://veylet.com' + pathname, choice: consent(false, true), useShippedConfig: true, fetch });
+    const capiAdsOnly = [];
+    const adsOnlyChoice = harness({
+      url: 'https://veylet.com' + pathname,
+      choice: consent(false, true),
+      useShippedConfig: true,
+      fetch: async (url, init) => { capiAdsOnly.push({ url, init, body: JSON.parse(init.body) }); return { ok: true, status: 200 }; },
+    });
     assert.equal(adsOnlyChoice.scripts.length, 1, pathname);
     assert.match(adsOnlyChoice.scripts[0].src, /^https:\/\/connect\.facebook\.net\/en_US\/fbevents\.js$/);
     assert.equal(adsOnlyChoice.window.gtag, undefined); assert.deepEqual(adsOnlyChoice.ga(), []);
     assert.equal(adsOnlyChoice.track('funnel_cta_click', { destination: 'app_store', placement: 'hero' }), true);
-    assert.equal(adsOnlyChoice.track('waitlist_submission_accepted', { form_id: 'waitlist' }), false);
-    assert.equal(capiRequests.length, 0, pathname + ' keeps CAPI off when metaCapiEnabled is false');
-    const adsPage = adsOnlyChoice.meta().find(args => args[0] === 'track' && args[1] === 'PageView');
-    const adsClick = adsOnlyChoice.meta().find(args => args[0] === 'trackCustom' && args[1] === 'VeyletAppStoreClick');
-    assert.ok(adsPage && adsPage[3] && typeof adsPage[3].eventID === 'string' && adsPage[3].eventID.length > 0, pathname);
-    assert.ok(adsClick && adsClick[3] && typeof adsClick[3].eventID === 'string' && adsClick[3].eventID.length > 0, pathname);
-
-    const both = harness({ url: 'https://veylet.com' + pathname, choice: consent(true, true), useShippedConfig: true, fetch });
-    assert.equal(both.scripts.length, 2, pathname);
-    assert.equal(both.track('funnel_cta_click', { destination: 'app_store', placement: 'hero' }), true);
-    assert.equal(both.track('waitlist_submission_accepted', { form_id: 'waitlist' }), false);
-    assert.deepEqual(both.ga().filter(args => args[0] === 'event').map(args => args[1]), ['page_view', 'funnel_cta_click'], pathname);
-    assert.ok(both.meta().some(args => args[0] === 'track' && args[1] === 'PageView'), pathname);
-    assert.ok(both.meta().some(args => args[0] === 'trackCustom' && args[1] === 'VeyletAppStoreClick'), pathname);
-    assert.equal(capiRequests.length, 0, pathname);
+    assert.equal(capiAdsOnly.length, 2, pathname + ' sends CAPI when Meta is enabled');
   }
   for (const pathname of ['/waitlist', '/request', '/apply', '/thanks', '/account']) {
     for (const choice of [undefined, consent(true, false), consent(false, true), consent(true, true)]) {
-      const h = harness({ url: 'https://veylet.com' + pathname, choice, useShippedConfig: true });
+      const capiBlocked = [];
+      const h = harness({
+        url: 'https://veylet.com' + pathname,
+        choice,
+        useShippedConfig: true,
+        fetch: async (url, init) => { capiBlocked.push({ url, init }); return { ok: true, status: 200 }; },
+      });
       assert.equal(h.scripts.length, 0, pathname + ' must not attempt vendor loading');
       assert.deepEqual(h.ga(), []); assert.deepEqual(h.meta(), []);
+      assert.equal(capiBlocked.length, 0, pathname + ' must never call CAPI');
       assert.equal(h.window.gtag, undefined); assert.equal(h.window.fbq, undefined);
       assert.equal(h.track('funnel_cta_click', { destination: 'waitlist', placement: 'hero' }), false);
       assert.equal(h.session[ACCEPTED], undefined);
@@ -490,7 +509,7 @@ test('campaign registry contains only the sixteen approved exact tuples, preserv
   ]);
 });
 
-test('T6 live ad landing URLs from Meta mobile referrers record paid_social campaign in GA4 and Meta Pixel after consent without fbclid', () => {
+test('T6 live ad landing URLs from Meta mobile referrers record paid_social campaign in GA4, Meta Pixel, and CAPI by default without fbclid', () => {
   const liveTargets = [
     ['/see', 'st03_while_you_have_keys'],
     ['/see', 'vid02_while_you_have_keys'],
@@ -498,16 +517,14 @@ test('T6 live ad landing URLs from Meta mobile referrers record paid_social camp
   ];
   for (const [pathname, content] of liveTargets) {
     const query = `?utm_source=facebook&utm_medium=paid_social&utm_campaign=t6_iphone_pro_seq&utm_content=${content}&fbclid=PRIVATE_CLICK_CANARY`;
+    const capiRequests = [];
     const h = harness({
       url: 'https://veylet.com' + pathname + query,
       referrer: 'https://lm.facebook.com/',
       useShippedConfig: true,
+      fetch: async (url, init) => { capiRequests.push({ url, init, body: JSON.parse(init.body) }); return { ok: true, status: 200 }; },
     });
     assert.deepEqual(h.replaced, [pathname]);
-    assert.equal(h.scripts.length, 0);
-    assert.deepEqual(h.ga(), []);
-    assert.deepEqual(h.meta(), []);
-    h.button('Accept optional').click();
     assert.equal(h.scripts.length, 2);
     assert.match(h.scripts[0].src, /googletagmanager/);
     assert.match(h.scripts[1].src, /connect\.facebook\.net\/en_US\/fbevents\.js/);
@@ -527,6 +544,9 @@ test('T6 live ad landing URLs from Meta mobile referrers record paid_social camp
     assert.equal(cta.campaign_name, 't6_iphone_pro_seq');
     assert.equal(cta.campaign_content, content);
     assert.ok(h.meta().some(args => args[0] === 'trackCustom' && args[1] === 'VeyletAppStoreClick'));
+    assert.equal(capiRequests.length, 2);
+    assert.equal(capiRequests[1].body.utm_campaign, 't6_iphone_pro_seq');
+    assert.equal(capiRequests[1].body.utm_content, content);
     assert.doesNotMatch(JSON.stringify([h.ga(), h.meta(), h.local, h.session, h.cookieWrites]), /PRIVATE_CLICK|fbclid|_fbc=/);
   }
 });

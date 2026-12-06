@@ -171,8 +171,10 @@
       status.textContent = 'The 3D player didn’t load. Check the connection and try again.';
     };
     // The one start, shared by the button (keyboard, screen readers) and the poster (tap or drag).
+    const loadBucket = ms => (ms < 2000 ? 'tour_ready_lt_2s' : ms < 5000 ? 'tour_ready_2_5s' : 'tour_ready_5s_plus');
     const begin = async () => {
       if (state !== 'idle') return;
+      const startedAt = Date.now();
       state = 'loading';
       if (!recordedPress) {
         recordedPress = true;
@@ -193,7 +195,10 @@
       window.VeyletPlayerV2.start(playerBox, { base, waitForTap: false, onRetry: () => location.reload() })
         .then(result => {
           if (result?.readiness === 'viewer-ready' && window.VeyletFirstTouch?.record) {
-            window.VeyletFirstTouch.record(window, 'sample_tour_open', { placement: 'first_frame' });
+            window.VeyletFirstTouch.record(window, 'sample_tour_open', {
+              destination: loadBucket(Date.now() - startedAt),
+              placement: 'first_frame',
+            });
           }
           const canvas = playerBox.querySelector('.v2-canvas');
           if (canvas && !canvas.hidden && document.activeElement === playerBox) canvas.focus({ preventScroll: true });

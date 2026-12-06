@@ -216,11 +216,14 @@ test('sample click and first visible player frame are distinct, and retry never 
   window.VeyletPlayerV2 = { start: () => Promise.resolve({ readiness: 'viewer-ready' }) };
   scripts[1].onload();
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(recorded, [
+  assert.equal(recorded.length, 3);
+  assert.deepEqual(recorded.slice(0, 2), [
     ['cta_click', 'sample_tour', 'player'],
     ['control_click', 'player_load_error', 'player'],
-    ['sample_tour_open', '', 'first_frame'],
   ]);
+  assert.equal(recorded[2][0], 'sample_tour_open');
+  assert.match(recorded[2][1], /^tour_ready_(lt_2s|2_5s|5s_plus)$/);
+  assert.equal(recorded[2][2], 'first_frame');
 });
 
 test('first-touch.js runs before analytics.js so UTMs and fbclid click source survive prepareLanding()', () => {

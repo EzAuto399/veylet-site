@@ -127,6 +127,6 @@ test('both privacy notices name the cookieless counts next to the consent-gated 
   for (const file of ['privacy/index.html', 'app/privacy/index.html']) {
     const text = read(file).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     assert.ok(text.includes(sentence), file);
-    assert.ok(text.indexOf(sentence) < text.indexOf('Optional website analytics.'), `${file}: beside the analytics disclosure`);
+    assert.ok(text.indexOf(sentence) < text.indexOf('Website analytics and advertising measurement.'), `${file}: beside the analytics disclosure`);
   }
 });

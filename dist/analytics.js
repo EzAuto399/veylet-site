@@ -27,6 +27,12 @@
     '/short-stay': ['main', 'how-title', 'pricing-title', 'faq-title'],
     '/guides/3d-tour-cost-australia': ['main', 'photographer', 'yourself', 'drivers', 'compare', 'veylet', 'faq-title', 'sources-title', 'next-title', 'related-title'] });
   const rejected = () => ({ analytics: false, ads: false });
+  const defaultChoice = () => (config.defaultOn === true
+    ? { analytics: categoryEnabled('analytics'), ads: categoryEnabled('ads') }
+    : rejected());
+  function explicitlyDenied() {
+    try { return window.sessionStorage.getItem(DENY) === '1'; } catch { return true; }
+  }
   let choice = rejected(), storageReady = false, stopping = false;
   let gaLoaded = false, metaLoaded = false, gaPage = false, metaPage = false;
   let expiryTimer, campaign = {};
@@ -109,7 +115,12 @@
   }
   function storedChoiceMatches() {
     const current = choiceFromStorage();
-    return !!current && current.analytics === choice.analytics && current.ads === choice.ads;
+    if (current) return current.analytics === choice.analytics && current.ads === choice.ads;
+    if (config.defaultOn === true && !explicitlyDenied()) {
+      const def = defaultChoice();
+      return choice.analytics === def.analytics && choice.ads === def.ads;
+    }
+    return false;
   }
   function canMeasure(category) {
     return !stopping && storageReady && config.deploymentEnabled === true && categoryEnabled(category) &&
@@ -399,10 +410,13 @@
     panel = document.createElement('section'); panel.id = 'analytics-consent'; panel.className = 'analytics-consent';
     panel.setAttribute('role', 'region'); panel.setAttribute('aria-labelledby', 'analytics-consent-title');
     const analyticsEnabled = categoryEnabled('analytics'), adsEnabled = categoryEnabled('ads');
+    const summaryText = config.defaultOn === true
+      ? '<span class="analytics-more">Website analytics and advertising measurement run by default on public pages in Australia; turn either off here at any time. These choices are separate from email tips and offers.</span>'
+      : '<span class="analytics-more">Optional measurement stays off until you choose. These choices are separate from email tips and offers.</span>';
     panel.innerHTML = '<h2 id="analytics-consent-title" tabindex="-1">Your privacy choices</h2>' +
       '<p>' + (analyticsEnabled ? 'Optional analytics helps us understand public website visits. ' : '') +
       (adsEnabled ? 'Optional advertising cookies help us measure ads. ' : '') +
-      '<span class="analytics-more">Optional measurement stays off until you choose. These choices are separate from email tips and offers.</span></p>' +
+      summaryText + '</p>' +
       '<p><a href="/privacy">Read our privacy notice</a></p>' +
       '<div class="analytics-options" hidden>' +
       (analyticsEnabled ? '<label><input type="checkbox" name="analytics"> Website analytics (Google Analytics)</label>' : '') +
@@ -424,7 +438,7 @@
     panel.addEventListener('keydown', event => {
       if (event.key === 'Escape') { panel.hidden = true; preferenceButton.focus(); }
     });
-    panel.hidden = !!choiceFromStorage();
+    panel.hidden = config.defaultOn === true ? true : !!choiceFromStorage();
     document.body.appendChild(panel);
     if (!storageReady) showStatus('Your browser cannot save choices. Optional tracking stays off.');
     document.addEventListener('click', event => {
@@ -443,14 +457,15 @@
   function reconcile() {
     const next = choiceFromStorage();
     const ready = probeStorage();
-    if (!next || !ready || !safeContext() || !measurementPageAllowed()) {
+    const effective = next || (config.defaultOn === true && ready && !explicitlyDenied() ? defaultChoice() : null);
+    if (!effective || !ready || !safeContext() || !measurementPageAllowed()) {
       choice = rejected(); storageReady = false;
-      stopAndReload((!next || !ready) ? invalidateGrant() : true);
-      if (panel && !next) panel.hidden = false;
+      stopAndReload((!effective || !ready) ? invalidateGrant() : true);
+      if (panel && !effective && config.defaultOn !== true) panel.hidden = false;
       return;
     }
-    const revoked = (choice.analytics && !next.analytics) || (choice.ads && !next.ads);
-    choice = next; storageReady = true; scheduleExpiry();
+    const revoked = (choice.analytics && !effective.analytics) || (choice.ads && !effective.ads);
+    choice = effective; storageReady = true; scheduleExpiry();
     if (revoked) stopAndReload(); else beginMeasurement();
   }
   window.VeyletAnalytics = Object.freeze({ track, openPreferences });
@@ -458,9 +473,9 @@
   if (!surfaceAllowed() || !publicUrl(window.location.href, true)) return;
   storageReady = probeStorage();
   const saved = storageReady && choiceFromStorage();
-  choice = saved || rejected();
+  choice = saved || (storageReady && !explicitlyDenied() ? defaultChoice() : rejected());
   scheduleExpiry();
-  if (!saved) cleanupCookies();
+  if (!choice.analytics && !choice.ads) cleanupCookies();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true }); else mount();
   window.addEventListener('storage', event => { if (event.key === CHOICE || event.key === null) reconcile(); });
   window.addEventListener('pageshow', event => { if (event.persisted) reconcile(); });

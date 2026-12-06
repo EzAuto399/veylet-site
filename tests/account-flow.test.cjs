@@ -1436,15 +1436,15 @@ test('the terms and the privacy notice tell one story about deletion', () => {
 test('the privacy notice says what is collected and what is never sold', () => {
   const flat = privacy.replace(/\s+/g, ' ');
   for (const phrase of [
-    'Last updated 3 December 2026',
+    'Last updated 6 December 2026',
     'Your email address, which is how you sign in',
     'The captures you send us',
     'Your plan\u2019s purchase state from the App Store',
     'never your card number',
     'counts of use: walkthroughs sent, accepted, handoffs created and revoked',
     'We never sell, rent or trade personal information',
-    'Google Analytics 4 loads only after you allow Analytics in Privacy choices.',
-    'Optional advertising measurement (Meta Pixel) loads only after you allow Advertising in Privacy choices.',
+    'Google Analytics 4 runs by default on our home, getting-started, sample walkthrough, short-stay, cost guide, offer and privacy pages',
+    'Advertising measurement (Meta Pixel and our first-party Meta Conversions API relay at hooks.veylet.com/meta/events) runs by default on those same seven public pages and can be turned off separately in Privacy choices',
     'We also record button clicks to our public pages and the App Store using fixed destination and placement labels. Our site does not send form, waitlist or purchase events.',
   ]) assert.ok(flat.includes(phrase), `the privacy notice says: ${phrase}`);
 });

@@ -1,9 +1,10 @@
 /* Public identifiers only. Adding a campaign requires an exact reviewed tuple. */
 window.VEYLET_ANALYTICS_CONFIG = Object.freeze({
   deploymentEnabled: true,
+  defaultOn: true,
   gaEnabled: true,
   metaEnabled: true,
-  metaCapiEnabled: false,
+  metaCapiEnabled: true,
   metaCapiEndpoint: 'https://hooks.veylet.com/meta/events',
   pageViewsOnly: true,
   ctaClicksEnabled: true,

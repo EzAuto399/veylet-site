@@ -53,7 +53,7 @@ test('analytics transform removes only exact provider tags/claims and rejects dr
     const output = transformAnalytics(name, original, release.analyticsTransform).body.toString();
     assert(!output.includes('Vercel Web Analytics'));
     assert(!output.includes('<strong>Page counts.</strong>'));
-    assert(output.includes('Google Analytics 4 loads only'));
+    assert(output.includes('Google Analytics 4 runs by default on our'));
     assert(output.includes('Privacy choices'));
     assert.throws(() => transformAnalytics(name, Buffer.from(original.toString().replace('Page counts.', 'Unreviewed counts.')), release.analyticsTransform), /paragraph guard/);
   }

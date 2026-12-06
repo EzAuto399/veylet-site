@@ -321,15 +321,14 @@ test('missing, rejecting or throwing analytics cannot prevent real waitlist comp
   }
 });
 
-test('the public privacy notice describes only the accepted six-page GA and Meta Pixel measurement', () => {
+test('the public privacy notice describes the accepted seven-page AU default-on GA, Meta Pixel, and CAPI measurement', () => {
   const privacy = read('privacy/index.html').replace(/\s+/g, ' ');
   for (const statement of [
-    'Google Analytics 4 loads only after you allow Analytics in Privacy choices.',
-    'visits to our home, getting-started, sample walkthrough, cost guide, offer and privacy pages',
-    'Optional advertising measurement (Meta Pixel) loads only after you allow Advertising in Privacy choices. It is separate from Analytics: allowing one does not allow the other. On these six public pages only, it records page views and public or App Store button clicks using fixed labels—never form contents, names, email addresses or captures—and never runs on enquiry, waitlist, account or private walkthrough pages.',
+    'Google Analytics 4 runs by default on our home, getting-started, sample walkthrough, short-stay, cost guide, offer and privacy pages, including page views and basic device and session information.',
+    'Advertising measurement (Meta Pixel and our first-party Meta Conversions API relay at hooks.veylet.com/meta/events) runs by default on those same seven public pages and can be turned off separately in Privacy choices: turning off one does not turn off the other. On those seven public pages only, it sends fixed page-view and App Store button-click labels plus approved campaign labels—never form contents, names, email addresses or captures—and never runs on enquiry, waitlist, account or private walkthrough pages.',
     'We also record button clicks to our public pages and the App Store using fixed destination and placement labels. Our site does not send form, waitlist or purchase events.',
     'We may include approved campaign labels from public links.',
-    'Withdrawal cannot recall information already sent to Google or Meta.',
+    'Opting out cannot recall information already sent to Google or Meta.',
   ]) assert.ok(privacy.includes(statement), statement);
   assert.match(privacy, /href="https:\/\/policies\.google\.com\/privacy"/);
   assert.match(privacy, /href="https:\/\/www\.facebook\.com\/privacy\/policy\/"/);
