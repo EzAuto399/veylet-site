@@ -278,9 +278,9 @@
   }
 
   /**
-   * The finest level a chunk may take on this device. A chunk is at most 750K splats, so a phone's budget often fits
-   * one whole where a single-scene room (larger) did not; phones stay one level down as they do for single scenes,
-   * unless the profile gave them the high-end WebGPU budget (8 GB, 8 cores, Wi-Fi).
+   * The finest level a chunk may take on this device. High-tier / WebGPU phones (maxBudget >= 1M) unlock level 0
+   * directly; lower-budget WebGL2 phones start at level 1 (the 480K mobile tier) so active rooms stay sharp without
+   * dropping to LOD 2 (~187.5K).
    */
   const finestChunkLevel = profile => (profile.kind === 'phone' && profile.maxBudget < 1_000_000 ? 1 : 0);
 
@@ -310,28 +310,54 @@
 
   /** Splat budget and pixel ratio for this device class; the governor adapts from here. */
   function deviceProfile(env) {
+    const native = env.nativeDevice && typeof env.nativeDevice === 'object' ? env.nativeDevice : null;
     const shortSide = Math.min(env.screenWidth || 0, env.screenHeight || 0) || 800;
     const touch = Boolean(env.coarse || env.touchPoints > 0);
-    const kind = touch && shortSide <= 540 ? 'phone' : touch && shortSide <= 1100 ? 'tablet' : 'desktop';
-    const api = env.webgpu ? 'webgpu' : env.webgl2 ? 'webgl2' : null;
+    const kind = native?.isPhone === true ? 'phone'
+      : touch && shortSide <= 540 ? 'phone'
+      : touch && shortSide <= 1100 ? 'tablet' : 'desktop';
+    const hasWebGPU = Boolean(env.webgpu || (native?.supportsWebGPU && env.webgpu !== false));
+    const api = hasWebGPU ? 'webgpu' : env.webgl2 ? 'webgl2' : null;
     const budgets = { phone: { webgpu: 1_000_000, webgl2: 500_000 }, tablet: { webgpu: 1_500_000, webgl2: 750_000 }, desktop: { webgpu: 3_000_000, webgl2: 2_000_000 } };
-    let budget = api ? budgets[kind][api] : 0;
-    // A phone on mobile data pays for every level. WebGPU phones take the
-    // WebGL2 budget (one level down: 4 to 5 MB less on the rooms tested) unless
-    // the browser reports a high-end device on Wi-Fi. Safari reports neither,
-    // so iPhones stay one level down.
-    const highEnd = env.memory >= 8 && env.cores >= 8;
-    const unmetered = env.connectionType === 'wifi' || env.connectionType === 'ethernet';
-    if (kind === 'phone' && api === 'webgpu' && !(highEnd && unmetered)) budget = budgets.phone.webgl2;
-    const modest = (env.memory && env.memory <= 4) || (env.cores && env.cores <= 4);
-    if (modest && kind !== 'desktop') budget = Math.round(budget * 0.7);
-    const dpr = env.dpr || 1;
-    const maxPixelRatio = kind === 'desktop' ? Math.min(dpr, 2) : Math.min(dpr, 1.5);
+    const memory = env.memory ?? (Number.isFinite(native?.memoryGB) ? native.memoryGB : undefined);
     // Save-Data: the coarsest level only, and no automatic upgrade.
     const saveData = Boolean(env.saveData);
-    const peakPixelRatio = saveData || modest ? maxPixelRatio : Math.min(dpr, 2);
-    const peakBudget = kind === 'phone' && api === 'webgpu' && !saveData && !modest ? Math.max(budget, 750_000) : budget;
-    return { kind, api, budget, maxBudget: budget, peakBudget, minBudget: 150_000, maxPixelRatio, peakPixelRatio, minPixelRatio: Math.min(1, dpr), saveData };
+    const modest = (memory && memory <= 4) || (env.cores && env.cores <= 4);
+    const highEnd = memory >= 8 && env.cores >= 8;
+    const unmetered = env.connectionType === 'wifi' || env.connectionType === 'ethernet';
+    const meteredCellular = env.connectionType === 'cellular';
+    const nativeHighTier = Boolean(native && (native.tier === 'high' || native.memoryGB >= 6));
+    const dpr = env.dpr || 1;
+    const nativeMaxDpr = Number.isFinite(native?.maxDpr) && native.maxDpr > 0 ? native.maxDpr : null;
+    let budget = api ? budgets[kind][api] : 0;
+    let maxBudget = budget;
+    let maxPixelRatio = kind === 'desktop' ? Math.min(dpr, 2) : Math.min(dpr, 1.5);
+    if (kind === 'phone' && api) {
+      if (saveData || modest) {
+        budget = budgets.phone.webgl2;
+        if (modest) budget = Math.round(budget * 0.7);
+        maxBudget = budget;
+      } else if (highEnd && unmetered) {
+        budget = 1_000_000;
+        maxBudget = 1_200_000;
+        maxPixelRatio = Math.min(dpr, nativeMaxDpr ?? 2);
+      } else if (nativeHighTier || (api === 'webgpu' && !meteredCellular)) {
+        // Modern iPhones (WebGPU Safari or native WKWebView high-tier) start sharp at 850K / 2.0x DPR
+        // and govern smoothly up to 1.2M at >= 50 fps instead of Safari's blind 500K / 1.5x cap.
+        budget = 850_000;
+        maxBudget = 1_200_000;
+        maxPixelRatio = Math.min(dpr, nativeMaxDpr ?? 2);
+      } else {
+        budget = budgets.phone.webgl2;
+        maxBudget = budget;
+      }
+    } else if (modest && kind !== 'desktop') {
+      budget = Math.round(budget * 0.7);
+      maxBudget = budget;
+    }
+    const peakPixelRatio = saveData || modest ? maxPixelRatio : Math.min(dpr, Math.max(maxPixelRatio, 2));
+    const peakBudget = kind === 'phone' && api === 'webgpu' && !saveData && !modest ? Math.max(maxBudget, 750_000) : maxBudget;
+    return { kind, api, budget, maxBudget, peakBudget, minBudget: 150_000, maxPixelRatio, peakPixelRatio, minPixelRatio: Math.min(1, dpr), saveData };
   }
 
   /**
@@ -359,7 +385,7 @@
         const sorted = [...samples].sort((a, b) => a - b);
         const fps = 1000 / sorted[Math.floor(sorted.length / 2)];
         samples = [];
-        headroomMs = fps > 50 ? headroomMs + windowMs : 0;
+        headroomMs = fps >= 50 ? headroomMs + windowMs : 0;
         if (fps < 28) {
           lastChange = now;
           if (state.pixelRatio > profile.minPixelRatio + 0.01) {
@@ -372,7 +398,7 @@
           }
           return null;
         }
-        if (fps > 50 && state.budget < profile.maxBudget) {
+        if (fps >= 50 && state.budget < profile.maxBudget) {
           lastChange = now;
           headroomMs = 0;
           state.budget = Math.min(profile.maxBudget, Math.round(state.budget * 1.2));
@@ -625,7 +651,7 @@
 
   const PANO_FADE_MS = 250;
   /** Hybrid pano/splat blend state: stationary at a stop with a loaded pano renders crisp pano and pauses settled splats; moving or missing pano fades to 3DGS. */
-  function panoBlendState({ atStop = false, moving = false, panoLoaded = false, reducedMotion = false, splatReady = false } = {}) {
+  function panoBlendState({ atStop = false, moving = false, panoLoaded = false, reducedMotion = false, splatReady = false, partialCoverage = false } = {}) {
     const showPano = Boolean(atStop) && !moving && Boolean(panoLoaded);
     const transitionMs = reducedMotion ? 0 : PANO_FADE_MS;
     const settled = Boolean(splatReady);
@@ -634,7 +660,7 @@
       panoOpacity: showPano ? 1 : 0,
       splatOpacity: showPano ? 0 : (settled ? 1 : 0),
       transitionMs,
-      pauseSplat: showPano && settled,
+      pauseSplat: showPano && settled && !partialCoverage,
       renderPano: showPano,
     };
   }
@@ -822,13 +848,16 @@
     const canvas = document.createElement('canvas');
     let webgl2 = false;
     try { webgl2 = Boolean(window.WebGL2RenderingContext && canvas.getContext('webgl2')); } catch { webgl2 = false; }
+    const nativeDevice = window.VeyletNativeDevice && typeof window.VeyletNativeDevice === 'object' ? window.VeyletNativeDevice : null;
     return {
       screenWidth: window.screen?.width, screenHeight: window.screen?.height, dpr: window.devicePixelRatio || 1,
       coarse: Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), touchPoints: navigator.maxTouchPoints || 0,
-      memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
-      webgpu: Boolean(navigator.gpu), webgl2,
+      memory: navigator.deviceMemory ?? (Number.isFinite(nativeDevice?.memoryGB) ? nativeDevice.memoryGB : undefined),
+      cores: navigator.hardwareConcurrency,
+      webgpu: Boolean(navigator.gpu || nativeDevice?.supportsWebGPU), webgl2,
       saveData: Boolean(navigator.connection && navigator.connection.saveData),
       connectionType: navigator.connection && navigator.connection.type,
+      ...(nativeDevice ? { nativeDevice } : {}),
     };
   }
 
@@ -1045,7 +1074,10 @@
     const signal = options.signal;
     const page = options.page || location;
     const base = resolveBase(options.base ?? options.packageUrl, page);
-    const env = options.env || browserEnv();
+    const rawEnv = options.env || browserEnv();
+    const env = rawEnv.nativeDevice === undefined && window.VeyletNativeDevice && typeof window.VeyletNativeDevice === 'object'
+      ? { ...rawEnv, nativeDevice: window.VeyletNativeDevice }
+      : rawEnv;
     const profile = deviceProfile(env);
     const reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     const marks = {};
@@ -1240,7 +1272,12 @@
     let camera = null, app = null, device = null, screen = null, world = null, walkable = null, saveData = profile.saveData;
     let continuous = 0, flightFovOffset = 0, lastRender = 0, benchmark = null, wheelHeld = false, engaged = false;
     let dismissHint = () => {}, hideEnd = () => {}, tapAt = () => {}, placeHotspots = () => {}, cancelLookInertia = () => {};
-    let requestRender = () => { if (!splatPaused && app) app.renderNextFrame = true; };
+    let requestRender = (cameraChanged = false) => {
+      if (!app) return;
+      // Idle ticks respect splatPaused while stationary on a pano; any camera pose/FOV/resize change still updates
+      // ui.canvas so alpha=0 holes in partial (<270 deg) stop panos never expose a frozen stale 3DGS frame underneath.
+      if (!splatPaused || (cameraChanged && currentPanoOpacity > 0)) app.renderNextFrame = true;
+    };
     function applyCamera() {
       if (camera) {
         camera.setPosition(...state.position);
@@ -1248,7 +1285,7 @@
         const view = fieldOfView(aspect(), posterSpec, state.zoom);
         camera.camera.horizontalFov = view.horizontal;
         camera.camera.fov = clamp(view.fov + flightFovOffset, 20, 130);
-        requestRender();
+        requestRender(true);
       }
       if (hasPanos && currentPanoOpacity > 0) renderPanoFrame();
       placeHotspots();
@@ -1634,7 +1671,7 @@
       const scene = manifest.scene;
       const [revPrefix, relMeta] = revisionOf(scene.lodMeta);
       const folder = relMeta.slice(0, relMeta.lastIndexOf('/') + 1);
-      const files = scene.chunked ? [] : manifest.files
+      const files = manifest.files
         .filter(file => {
           if (!(file.bytes > 0)) return false;
           const relPath = revisionOf(file.path)[1];
@@ -1744,10 +1781,13 @@
       app.setCanvasResolution(pc.RESOLUTION_AUTO);
       try { app.loader.getHandler('texture').imgParser.crossOrigin = 'anonymous'; } catch { /* same-origin packages need nothing */ }
       levels = manifest.scene.levels;
+      app.scene.gsplat.antiAlias = true;
+      app.scene.gsplat.minPixelSize = 1.0;
+      app.scene.gsplat.minContribution = 0.5;
       app.scene.gsplat.splatBudget = governor.state.budget;
-      app.scene.gsplat.lodUnderfillLimit = 0;
+      app.scene.gsplat.lodUnderfillLimit = 2;
       app.scene.gsplat.radialSorting = true;
-      app.scene.gsplat.lodBehindPenalty = 1;
+      app.scene.gsplat.lodBehindPenalty = 2.5;
       app.scene.gsplat.colorUpdateAngle = 2;
       camera = new pc.Entity('camera');
       camera.addComponent('camera', { clearColor: new pc.Color().fromString(manifest.scene.background), nearClip: 0.05, farClip: 200 });

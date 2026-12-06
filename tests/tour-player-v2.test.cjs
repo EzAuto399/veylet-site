@@ -130,11 +130,13 @@ test('splat budgets follow the device class, and one detail level is chosen to f
   const { player } = load();
   const phone = player.deviceProfile(phoneWebgl2);
   assert.deepEqual([phone.kind, phone.api, phone.budget, phone.maxPixelRatio], ['phone', 'webgl2', 500_000, 1.5]);
-  // A WebGPU phone stays one level down (the WebGL2 budget) unless it reports high-end hardware on Wi-Fi.
-  assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true }).budget, 500_000);
-  assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true, memory: 8, cores: 8 }).budget, 500_000); // on mobile data
+  // Modern WebGPU phones (including Safari, which hides memory & connectionType) unlock 850K initial / 1.2M max / 2.0x DPR.
+  const webgpuSafari = player.deviceProfile({ ...phoneWebgl2, webgpu: true });
+  assert.deepEqual([webgpuSafari.budget, webgpuSafari.maxBudget, webgpuSafari.maxPixelRatio], [850_000, 1_200_000, 2]);
+  assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true, connectionType: 'cellular' }).budget, 500_000); // metered cellular
   assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true, memory: 8, cores: 8, connectionType: 'wifi' }).budget, 1_000_000);
-  assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true, memory: 6, cores: 8, connectionType: 'wifi' }).budget, 500_000);
+  assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true, memory: 6, cores: 8, connectionType: 'wifi' }).budget, 850_000);
+  assert.equal(player.deviceProfile({ ...phoneWebgl2, nativeDevice: { memoryGB: 6, isPhone: true, tier: 'high', supportsWebGPU: true, maxDpr: 2, deviceModel: 'iPhone16,1' } }).budget, 850_000);
   assert.equal(player.deviceProfile({ screenWidth: 1920, screenHeight: 1080, dpr: 2, webgl2: true, webgpu: true, memory: 4, cores: 4 }).budget, 3_000_000);
   assert.equal(player.deviceProfile({ ...phoneWebgl2, saveData: true }).saveData, true);
   assert.equal(player.deviceProfile({ ...phoneWebgl2, memory: 3 }).budget, 350_000);
@@ -1119,13 +1121,17 @@ test('corridorRoute routes smoothly around obstacles via intermediate stops or c
   assert.equal(player.corridorRoute(sealed, [1.0, 0, 0], [2.0, 0, 0], []), null, 'sealed wall still blocks');
 });
 
-test('360 rotation and movement stability: radialSorting, lodBehindPenalty=1, colorUpdateAngle=2, idle-gap governor immunity, and a forward key that never steps off a stop', async () => {
+test('360 rotation and movement stability: antiAlias, WebGPU culling, radialSorting, lodBehindPenalty=2.5, lodUnderfillLimit=2, colorUpdateAngle=2, idle-gap governor immunity, and a forward key that never steps off a stop', async () => {
   const time = clock();
   const x = await readyPlayer({ reduced: true, context: { performance: time }, manifest: manifest({ walkable: { path: 'walkable.json' } }), files: { 'walkable.json': navigationFloor() } });
   x.app.systems.gsplat.fire('frame:ready', null, null, false, 2);
   x.app.systems.gsplat.fire('frame:ready', null, null, true, 0);
+  assert.equal(x.app.scene.gsplat.antiAlias, true, 'GSPLAT_AA matches antialiased mip-splat training');
+  assert.equal(x.app.scene.gsplat.minPixelSize, 1.0, 'WebGPU minPixelSize avoids dropping small crisp surface splats');
+  assert.equal(x.app.scene.gsplat.minContribution, 0.5, 'WebGPU minContribution prevents pinhole dropouts');
+  assert.equal(x.app.scene.gsplat.lodUnderfillLimit, 2, 'cached coarser chunks render immediately upon entering a node');
   assert.equal(x.app.scene.gsplat.radialSorting, true, 'radial sorting keeps depth order invariant during 360 rotation');
-  assert.equal(x.app.scene.gsplat.lodBehindPenalty, 1, 'octree nodes behind the camera keep full LOD for instant turns');
+  assert.equal(x.app.scene.gsplat.lodBehindPenalty, 2.5, 'octree nodes behind the camera yield splat budget to the forward view');
   assert.equal(x.app.scene.gsplat.colorUpdateAngle, 2, 'SH colors refresh smoothly every 2 degrees of camera motion');
 
   // Five short drags separated by 500 ms idle pauses must not be miscounted as 2 fps frames by the governor.
@@ -1647,13 +1653,17 @@ test('corridorRoute routes smoothly around obstacles via intermediate stops or c
   assert.equal(player.corridorRoute(sealed, [1.0, 0, 0], [2.0, 0, 0], []), null, 'sealed wall still blocks');
 });
 
-test('360 rotation and movement stability: radialSorting, lodBehindPenalty=1, colorUpdateAngle=2, idle-gap governor immunity, and tethered stepForward', async () => {
+test('360 rotation and movement stability: radialSorting, lodBehindPenalty=2.5, colorUpdateAngle=2, idle-gap governor immunity, and tethered stepForward', async () => {
   const time = clock();
   const x = await readyPlayer({ reduced: true, context: { performance: time }, manifest: manifest({ walkable: { path: 'walkable.json' } }), files: { 'walkable.json': navigationFloor() } });
   x.app.systems.gsplat.fire('frame:ready', null, null, false, 2);
   x.app.systems.gsplat.fire('frame:ready', null, null, true, 0);
+  assert.equal(x.app.scene.gsplat.antiAlias, true);
+  assert.equal(x.app.scene.gsplat.minPixelSize, 1.0);
+  assert.equal(x.app.scene.gsplat.minContribution, 0.5);
+  assert.equal(x.app.scene.gsplat.lodUnderfillLimit, 2);
   assert.equal(x.app.scene.gsplat.radialSorting, true, 'radial sorting keeps depth order invariant during 360 rotation');
-  assert.equal(x.app.scene.gsplat.lodBehindPenalty, 1, 'octree nodes behind the camera keep full LOD for instant turns');
+  assert.equal(x.app.scene.gsplat.lodBehindPenalty, 2.5, 'octree nodes behind the camera yield budget to the forward view');
   assert.equal(x.app.scene.gsplat.colorUpdateAngle, 2, 'SH colors refresh smoothly every 2 degrees of camera motion');
 
   // Five short drags separated by 500 ms idle pauses must not be miscounted as 2 fps frames by the governor.
@@ -2363,12 +2373,13 @@ test('Stops map prevents overlapping room labels, interactive pitch clamps to [-
   for (let i = 0; i < 25; i++) x.canvas.dispatch('keydown', { key: 'PageUp' });
   assert.equal(x.window.VeyletPlayerV2.current.view().pitch, 62, 'PageUp clamps at +62°');
 
-  // 3. WebGPU phone profile exposes peakBudget 750K while keeping initial budget 500K; governor steps up after DPR 2.0.
+  // 3. WebGPU phone profile starts sharp at 850K / 2.0x DPR and governs up to 1.2M at >= 50 fps.
   const { player } = load();
   const webgpuPhone = player.deviceProfile({ ...phoneWebgl2, webgpu: true });
-  assert.equal(webgpuPhone.budget, 500_000);
-  assert.equal(webgpuPhone.maxBudget, 500_000);
-  assert.equal(webgpuPhone.peakBudget, 750_000);
+  assert.equal(webgpuPhone.budget, 850_000);
+  assert.equal(webgpuPhone.maxBudget, 1_200_000);
+  assert.equal(webgpuPhone.peakBudget, 1_200_000);
+  assert.equal(webgpuPhone.maxPixelRatio, 2);
   assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true, saveData: true }).peakBudget, 500_000);
   assert.equal(player.deviceProfile({ ...phoneWebgl2, webgpu: true, memory: 4 }).peakBudget, 350_000);
   assert.equal(player.deviceProfile(phoneWebgl2).peakBudget, 500_000);
@@ -2376,14 +2387,14 @@ test('Stops map prevents overlapping room labels, interactive pitch clamps to [-
   const gov = player.createGovernor(webgpuPhone);
   let now = 1000;
   let steppedBudget = false;
-  for (const end = now + 45_000; now < end;) {
-    now += 14; // ~71 fps (> 56 fps)
-    const change = gov.sample(14, now);
+  for (const end = now + 20_000; now < end;) {
+    now += 18; // ~55.5 fps (>= 50 fps)
+    const change = gov.sample(18, now);
     if (change?.budget) steppedBudget = true;
   }
-  assert.equal(gov.state.pixelRatio, 2, 'reaches peakPixelRatio 2.0 first');
-  assert.equal(steppedBudget, true, 'governor emits budget upgrade after sustained >56 fps at peakPixelRatio');
-  assert.equal(gov.state.budget, 750_000, 'WebGPU phone steps up to 750K peakBudget for crisp LOD 0');
+  assert.equal(gov.state.pixelRatio, 2, 'maintains sharp 2.0x DPR');
+  assert.equal(steppedBudget, true, 'governor steps budget up smoothly at >= 50 fps');
+  assert.equal(gov.state.budget, 1_200_000, 'WebGPU phone governs up to 1.2M maxBudget');
 });
 
 test('progressive pano_preview boots without scene, supports pre-boot drag, and caps pano WebGL textures at 3', async () => {
@@ -2571,5 +2582,42 @@ test('syncPano keeps live 3D splats visible and unpaused when pano WebGL context
   }
   assert.ok(x.window.VeyletPlayerV2.current.stats().pano.loaded <= 6, 'decoded pano image cache stays bounded');
 });
+
+test('pano alpha=0 holes never expose a frozen 3DGS pose when rotating/zooming while splatPaused, and VeyletNativeDevice unlocks 850K/2.0x', async () => {
+  // 1. Pano tear regression: when stationary on a settled pano (splatPaused === true), idle update ticks stay
+  //    paused, but camera drag/tilt/zoom still triggers app.renderNextFrame so ui.canvas stays aligned behind holes.
+  const panoManifest = manifest();
+  panoManifest.stops[0].pano = { path: 'panos/s1.webp', width: 2048, height: 1024, yaw_offset_degrees: 0 };
+  const doc = createDocument({
+    onImage: node => { setImmediate(() => node.dispatch('load')); },
+    onHeadAppend: node => { if (node.tagName === 'LINK') setImmediate(() => node.onload && node.onload()); },
+  });
+  const x = await readyPlayer({ reduced: true, manifest: panoManifest, context: { document: doc } });
+  x.app.systems.gsplat.fire('frame:ready', null, null, false, 1);
+  x.app.systems.gsplat.fire('frame:ready', null, null, true, 0);
+  assert.equal(x.window.VeyletPlayerV2.current.stats().pano.splatPaused, true);
+  x.app.renderNextFrame = false;
+  x.app.fire('update');
+  assert.equal(x.app.renderNextFrame, false, 'idle update stays paused while stationary');
+  // Dragging or tilting into an alpha=0 region updates camera pose AND schedules a matching 3DGS frame.
+  x.canvas.dispatch('pointerdown', { pointerId: 1, clientX: 100, clientY: 100 });
+  x.canvas.dispatch('pointermove', { pointerId: 1, clientX: 160, clientY: 60 });
+  assert.equal(x.app.renderNextFrame, true, 'camera drag while on pano keeps ui.canvas synced behind alpha=0 holes');
+  x.canvas.dispatch('pointerup', { pointerId: 1, clientX: 160, clientY: 60 });
+  x.app.renderNextFrame = false;
+  x.canvas.dispatch('keydown', { key: 'PageUp' });
+  assert.equal(x.app.renderNextFrame, true, 'keyboard pitch while on pano keeps ui.canvas synced behind alpha=0 holes');
+  assert.equal(x.player.panoBlendState({ atStop: true, moving: false, panoLoaded: true, splatReady: true, partialCoverage: true }).pauseSplat, false);
+
+  // 2. window.VeyletNativeDevice injected by native iOS unlocks 850K/1.2M/2.0x even when WebGL2 fallback occurs.
+  const nativePhone = x.player.deviceProfile({
+    ...phoneWebgl2,
+    webgpu: false,
+    nativeDevice: { memoryGB: 8, isPhone: true, tier: 'high', supportsWebGPU: true, maxDpr: 2, deviceModel: 'iPhone16,1' },
+  });
+  assert.deepEqual([nativePhone.kind, nativePhone.budget, nativePhone.maxBudget, nativePhone.maxPixelRatio], ['phone', 850_000, 1_200_000, 2]);
+  assert.equal(x.player.finestChunkLevel(nativePhone), 0);
+});
+
 
 

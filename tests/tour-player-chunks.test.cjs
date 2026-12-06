@@ -431,4 +431,48 @@ test('a chunked package from the tours Worker (r/<rev>/ paths) validates and str
     [`gsplat:https://veylet.com/pkg/r/${REV}/lod/chunk_1/lod-meta.json unified`, `gsplat:https://veylet.com/pkg/r/${REV}/lod/chunk_2/lod-meta.json unified`]);
 });
 
+test('chunked tours prefetch opening-room LOD files in startFirstFiles and keep iPhones at >= 480K with the mobile LOD tier', async () => {
+  const { player } = load();
+  // 1. 5-level chunked ladder with 480K mobile tier prevents WebGPU iPhones from collapsing to LOD 2 (~187.5K).
+  const m = chunkedManifest();
+  const fiveLevel = [750_000, 480_000, 375_000, 187_500, 75_000];
+  m.scene.lod_levels = 5;
+  m.scene.lod_counts = fiveLevel;
+  for (const chunk of m.scene.chunks) chunk.lod_counts = fiveLevel;
+  const parsed = player.validateManifest(m).scene.chunked;
+  const webgpuIphone = player.deviceProfile({ ...phoneWebgl2, webgpu: true });
+  assert.equal(player.finestChunkLevel(webgpuIphone), 0);
+  // 1 neighbour (75K): 750K + 75K = 825K <= 850K -> level 0 (750K)!
+  assert.equal(player.chunkPlan(parsed, 'chunk_1', { budget: webgpuIphone.budget, finest: player.finestChunkLevel(webgpuIphone) }).hold.find(c => c.id === 'chunk_1').level, 0);
+  // 2 neighbours (150K): 480K + 150K = 630K <= 850K -> level 1 (480K), never 187.5K!
+  assert.equal(player.chunkPlan(parsed, 'chunk_2', { budget: webgpuIphone.budget, finest: player.finestChunkLevel(webgpuIphone) }).hold.find(c => c.id === 'chunk_2').level, 1);
+  // WebGL2 phone (500K) with 1 neighbour (75K): lands on 375K (level 2), not 187.5K!
+  const webgl2Phone = player.deviceProfile(phoneWebgl2);
+  assert.equal(player.chunkPlan(parsed, 'chunk_1', { budget: webgl2Phone.budget, finest: player.finestChunkLevel(webgl2Phone) }).hold.find(c => c.id === 'chunk_1').level, 2);
+
+  // 2. startFirstFiles prefetches opening chunk's lod-meta.json and coarsest files (never other chunks).
+  const prefetchManifest = chunkedManifest();
+  prefetchManifest.files = [
+    { path: 'lod/chunk_1/lod-meta.json', bytes: 120 },
+    { path: 'lod/chunk_1/3_0/meta.json', bytes: 800 },
+    { path: 'lod/chunk_1/0_0/meta.json', bytes: 4000 },
+    { path: 'lod/chunk_2/lod-meta.json', bytes: 120 },
+    { path: 'lod/chunk_2/3_0/meta.json', bytes: 800 },
+  ];
+  const x = await started({
+    manifest: prefetchManifest,
+    files: {
+      'lod/chunk_1/lod-meta.json': { version: 1 },
+      'lod/chunk_1/3_0/meta.json': { count: 48000 },
+    },
+  });
+  const prefetched = x.log.filter(line => line.startsWith('fetch:https://veylet.com/pkg/lod/'));
+  assert.deepEqual(prefetched, [
+    'fetch:https://veylet.com/pkg/lod/chunk_1/lod-meta.json',
+    'fetch:https://veylet.com/pkg/lod/chunk_1/3_0/meta.json',
+  ]);
+  x.settleStep();
+  assert.equal((await x.pending).readiness, 'viewer-ready');
+});
+
 module.exports = { singleSceneSession };
