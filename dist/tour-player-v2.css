@@ -598,6 +598,7 @@
   height: auto;
   max-width: 100%;
   max-height: calc(100vh - 140px);
+  max-height: calc(100dvh - 140px);
 }
 .v2-map-floorplan-error {
   padding: 16px 8px;

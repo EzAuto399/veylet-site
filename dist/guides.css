@@ -17,6 +17,36 @@
    site's <header> rule lays out the brand bar; an article head is a block. */
 .article-head { display: block; padding: 0; }
 .article-head h1 { margin: 0 0 24px; font-size: var(--display-1); line-height: 1.07; letter-spacing: -0.03em; }
+.guide-tldr {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 24px;
+  max-width: 68ch;
+  margin: 0 0 24px;
+  padding: 14px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.guide-tldr div { min-width: 0; }
+.guide-tldr dt { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--muted); }
+.guide-tldr dd { margin: 4px 0 0; font-size: 19px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: var(--ink); }
+.guide-tldr dd span { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); }
+.guide-tldr dd a { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--field-line); text-underline-offset: 4px; }
+.guide-hero-actions { margin: 0 0 28px; }
+@media (max-width: 640px) {
+  .article-head h1 { margin-bottom: 16px; }
+  .guide-tldr { grid-template-columns: minmax(0, 1fr); margin-bottom: 18px; padding: 0; }
+  .guide-tldr div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 0; }
+  .guide-tldr div + div { border-top: 1px solid var(--line); }
+  .guide-tldr dt { flex: 1 1 auto; font-size: 14px; color: var(--ink); }
+  .guide-tldr dd { margin: 0; text-align: right; font-size: 16px; }
+  .guide-tldr dd span { font-size: 12.5px; }
+  .guide-hero-actions { margin-bottom: 22px; }
+}
+@media (max-width: 520px) {
+  .guide-hero-actions .button { width: 100%; }
+}
 .article-answer { max-width: 60ch; margin: 0; font-size: 19px; line-height: 1.6; color: var(--ink); }
 .article-meta { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
 

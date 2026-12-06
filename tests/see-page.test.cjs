@@ -282,7 +282,7 @@ test('the pinned phone is one frame: screens slide over each other on the scroll
   assert.match(css, /\.see-stage\[data-switched\] \.see-frame/);
   assert.match(js, /stage\.dataset\.switched = '';\s*show\(button\.dataset\.show\);/);
   const mobileHero = css.slice(css.indexOf('@media (max-width: 800px)'));
-  assert.match(mobileHero, /grid-template-areas:\s*"title"\s*"intro"\s*"stage"\s*"actions"/, 'mobile puts interactive 3D stage above offer details');
+  assert.match(mobileHero, /grid-template-areas:\s*"title"\s*"intro"\s*"actions"\s*"stage"/, 'mobile puts primary App Store CTA above the 3D stage');
   assert.match(element('data-hero-actions', 'div'), /Requires iPhone 12 Pro or later Pro, or iPad Pro with LiDAR\./);
 });
 
