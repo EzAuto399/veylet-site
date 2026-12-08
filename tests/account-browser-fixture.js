@@ -535,7 +535,7 @@
     trial_included_walkthroughs: 3, accepted_in_free_months: 2, extras_in_free_months: 0,
     included_per_month: 3, accepted_this_period: 0, accepted_total: 4,
     price_aud_cents: 9900, extra_walkthrough_aud_cents: null, hosting_included: true, billing_interval: 'monthly',
-    app_price_aud_cents: 13999, app_extra_walkthrough_aud_cents: null,
+    app_price_aud_cents: 9999, app_extra_walkthrough_aud_cents: null,
     apple_verified: null, apple_product_id: null, auto_renews: true, cancelled_at: null,
     trial_started_at: '2026-09-01T00:00:00Z', trial_ends_at: '2026-10-01T00:00:00Z',
     period_started_at: '2026-09-01T00:00:00Z', period_ends_at: '2026-10-01T00:00:00Z',
@@ -550,8 +550,8 @@
       period_started_at: null, period_ends_at: null },
     trial: { ...planBase, status: 'trial' },
     // Current rooms offer; retain the small historic fixtures above and below to verify signed agreement compatibility.
-    'trial-rooms': { ...planBase, ...apple, status: 'trial', allowance_unit: 'room', offer_version: '2026-11-11.1', trial_included_walkthroughs: 30, included_per_month: 30,
-      max_banked: 40, apple_environment: 'Production', apple_verified: true, renewal_price_aud_cents: 13999,
+    'trial-rooms': { ...planBase, ...apple, status: 'trial', allowance_unit: 'room', offer_version: '2026-12-08.1', trial_included_walkthroughs: 30, included_per_month: 30,
+      max_banked: 40, apple_environment: 'Production', apple_verified: true, renewal_price_aud_cents: 9999,
       trial_started_at: '2026-11-14T00:00:00Z', trial_ends_at: '2026-12-14T00:00:00Z' },
     'trial-ending': { ...planBase, status: 'trial', trial_started_at: '2026-09-20T00:00:00Z', trial_ends_at: '2026-10-20T00:00:00Z' },
     // Started in the app, and not yet confirmed by Apple's server notification.
@@ -571,7 +571,7 @@
     'monthly-banked': { ...planBase, ...pastTrial, status: 'active', max_banked: 4, accepted_this_period: 0, accepted_total: 7,
       accepted_in_free_months: 3, current_period_ends_at: '2026-10-01T00:00:00Z' },
     'annual-pool': { ...planBase, ...pastTrial, source: 'web', status: 'active', billing_interval: 'annual',
-      renewal_price_aud_cents: 139999, included_per_month: 36, accepted_this_period: 5, accepted_total: 11,
+      renewal_price_aud_cents: 99999, included_per_month: 36, accepted_this_period: 5, accepted_total: 11,
       accepted_in_free_months: 3, current_period_ends_at: '2027-07-15T00:00:00Z' },
     // Retired for new buyers (offer 2026-09-24.2), still read by their own names: an
     // invoiced Team month, and a verified row for the Team annual product (off sale).
@@ -584,7 +584,7 @@
     'trial-none': { ...planBase, status: 'trial', accepted_in_free_months: 0, accepted_this_period: 0, accepted_total: 0 },
     // An annual plan running by card (source web): the yearly plan card is hidden.
     'web-annual': { ...planBase, ...pastTrial, source: 'web', status: 'active', plan_code: 'solo', billing_interval: 'annual',
-      renewal_price_aud_cents: 139999, accepted_this_period: 1, accepted_total: 8, accepted_in_free_months: 3,
+      renewal_price_aud_cents: 99999, accepted_this_period: 1, accepted_total: 8, accepted_in_free_months: 3,
       current_period_ends_at: '2027-07-15T00:00:00Z' },
     'trial-exhausted': { ...planBase, status: 'trial', accepted_in_free_months: 3 },
     'invoice-unknown': { ...planBase, status: 'trial', billing_interval: null },
@@ -1350,7 +1350,7 @@
         if (studioCase === 'outsider') return { error: { message: 'Synthetic studio refuses non-studio users.' } };
         if (params.get('studio-allowance') === 'compare') return { data: [36, 360].map((count, index) => ({ ...studioAccounts[1],
           workspace_id: 'synthetic-pool-' + count, workspace_name: index ? 'Fictional current annual pool' : 'Fictional historical annual pool',
-          plan_code: 'solo', status: 'active', billing_interval: 'annual', renewal_price_aud_cents: 139999,
+          plan_code: 'solo', status: 'active', billing_interval: 'annual', renewal_price_aud_cents: 99999,
           trial_included_walkthroughs: index ? 30 : 3, allowance_kind: 'annual_pool', allowance_included: count,
           allowance_limit: count, allowance_used: 0, allowance_unit: undefined, offer_version: undefined,
         })) };

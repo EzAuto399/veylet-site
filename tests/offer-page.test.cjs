@@ -85,26 +85,26 @@ const visible = (page) => {
   return page.endsWith('.txt') ? content.replace(/\s+/g, ' ') : text(content.slice(Math.max(0, content.indexOf('<body'))));
 };
 
-test('the canonical record is offer 2026-11-11.1: rooms are the unit; 1 free month with 30 and a card on file, 30 a month or a pool of 360, express, the anchor, the redo, and packs', () => {
-  assert.equal(record.version, '2026-11-11.1');
+test('the canonical record is offer 2026-12-08.1: rooms are the unit; 1 free month with 30 and a card on file, 30 a month or a pool of 360, express, the anchor, the redo, and packs', () => {
+  assert.equal(record.version, '2026-12-08.1');
   assert.equal(record.allowanceUnit, 'room');
-  assert.equal(record.history.at(-1).status, 'accepted by the owner on 11 November 2026; not released');
+  assert.equal(record.history.at(-1).status, 'accepted by the owner on 8 December 2026; local candidate pending App Store Connect price update');
   assert.equal(record.plans.length, 1, 'one plan for new buyers');
   // The pages spell these facts out, so a change here must change the copy too.
   assert.deepEqual({ code: plan.code, name: plan.name, kind: plan.kind, includedPerMonth: plan.includedPerMonth,
     seats: plan.seats, hostingWhileSubscribed: plan.hostingWhileSubscribed, rollover: plan.rollover.enabled, banked,
     annualAud: plan.annualAud, annualAppAud: plan.annualAppAud, annualIncluded: plan.annualIncluded },
   { code: 'solo', name: 'Veylet plan', kind: 'monthly', includedPerMonth: 30, seats: 'one account for now; shared seats are not available yet', hostingWhileSubscribed: true,
-    rollover: true, banked: 40, annualAud: 1399.99, annualAppAud: 1399.99, annualIncluded: 360 });
+    rollover: true, banked: 40, annualAud: 999.99, annualAppAud: 999.99, annualIncluded: 360 });
   assert.deepEqual(plan.rollover, { enabled: true, maxBanked: 40, onTopOfMonthly: true,
     rule: "unused monthly rooms carry over, up to 40 banked on top of the month's 30", whenPlanEnds: 'banked rooms lapse after the 14 days' });
   assert.deepEqual(plan.hosting.liveTours, { cap: null, fairUsePerAccount: 100, rule: 'No cap on live tours (fair use: 100 per account).' });
   // UX plan 18 November 2026, item 7: the A$119.99 card/invoice monthly is for existing agreements only, so the
   // record scopes webAud to them; new buyers pay the App Store price.
   // The key stays for its readers (property-3d-studio's price checker), scoped to existing agreements.
-  assert.deepEqual([plan.webAud, plan.appAud], [119.99, 139.99]);
+  assert.deepEqual([plan.webAud, plan.appAud], [119.99, 99.99]);
   assert.match(plan.webAudScope, /^existing signed website card or studio invoice agreements only; not offered to new buyers/);
-  assert.deepEqual([perMonthly, perAnnual], [4.67, 3.89], 'A$4.67 a room monthly and A$3.89 annual, when every one is used');
+  assert.deepEqual([perMonthly, perAnnual], [3.33, 2.78], 'A$3.33 a room monthly and A$2.78 annual, when every one is used');
   assert.deepEqual([plan.monthlyPerRoomAud, plan.annualPerRoomAud], [perMonthly, perAnnual], 'the record states both');
   assert.deepEqual([plan.monthlyPerWalkthroughAud, plan.annualPerWalkthroughAud], [undefined, undefined], 'no per-walkthrough figure is stated');
   assert.equal(savingsPercent, 16.7, 'annual savings are separate from the trial');
@@ -232,8 +232,8 @@ test('every amount on the offer page sits on its own data-price element and equa
     assert.equal((body.match(new RegExp(`data-price="${key}"`, 'g')) || []).length, 1, `${key} is unique`);
     assert.match(body, new RegExp(`<span[^>]*\\bdata-price="${key}"[^>]*>${escape(price)}</span>`), key);
   }
-  assert.equal(prices['first-year'], 'A$1,539.89', 'the no-script first year: 11 monthly payments');
-  assert.deepEqual([prices['anchor-monthly'], prices['anchor-annual'], prices.anchor], ['A$4.67', 'A$3.89', 'A$195–400']);
+  assert.equal(prices['first-year'], 'A$1,099.89', 'the no-script first year: 11 monthly payments');
+  assert.deepEqual([prices['anchor-monthly'], prices['anchor-annual'], prices.anchor], ['A$3.33', 'A$2.78', 'A$195–400']);
   // Nothing else in the markup states an amount; the free rows carry A$0 on data-amount.
   const rest = body.replace(/<span[^>]*\bdata-price="[^"]+"[^>]*>A\$[\d,.]+(?:–\d+)?<\/span>/g, '')
     .replace(/<dd class="amount" data-amount="0">A\$0<\/dd>/g, '');
@@ -315,18 +315,18 @@ test('offerTotal: Apple monthly and annual with a separate optional one-time pac
   const offerScript = read('offer.js');
   assert.match(offerScript, /Pack in-app purchase is unavailable in this app version and arrives in a later version\./);
   assert.doesNotMatch(offerScript, /packs are not sold in the app/i);
-  assert.deepEqual(offerTotal({ channel: 'apple', monthly: '139.99' }), { billCents: 13999, packCents: 0, firstTwelveMonthsCents: 153989 });
-  assert.deepEqual(offerTotal({ channel: 'apple', cadence: 'annual', annual: '1399.99' }), { billCents: 139999, packCents: 0, firstTwelveMonthsCents: 139999 });
+  assert.deepEqual(offerTotal({ channel: 'apple', monthly: '99.99' }), { billCents: 9999, packCents: 0, firstTwelveMonthsCents: 109989 });
+  assert.deepEqual(offerTotal({ channel: 'apple', cadence: 'annual', annual: '999.99' }), { billCents: 99999, packCents: 0, firstTwelveMonthsCents: 99999 });
   for (const cadence of ['monthly', 'annual']) for (const packPrice of [0, 169, 499]) {
-    assert.equal(offerTotal({ channel: 'apple', cadence, monthly: 139.99, annual: 1399.99, packPrice }).firstTwelveMonthsCents,
-      (cadence === 'annual' ? 139999 : 11 * 13999) + cents(packPrice));
+    assert.equal(offerTotal({ channel: 'apple', cadence, monthly: 99.99, annual: 999.99, packPrice }).firstTwelveMonthsCents,
+      (cadence === 'annual' ? 99999 : 11 * 9999) + cents(packPrice));
   }
   for (const bad of [
-    { channel: 'studio', monthly: 139.99 }, { channel: 'unknown', monthly: 139.99 },
-    { channel: 'apple', cadence: 'yearly', annual: 1399.99 }, { channel: 'apple', cadence: 'annual', monthly: 139.99 },
+    { channel: 'studio', monthly: 99.99 }, { channel: 'unknown', monthly: 99.99 },
+    { channel: 'apple', cadence: 'yearly', annual: 999.99 }, { channel: 'apple', cadence: 'annual', monthly: 99.99 },
     { channel: 'apple', monthly: 'bad' }, { channel: 'apple', monthly: 0 },
-    { channel: 'apple', monthly: 139.99, packPrice: -169 }, { channel: 'apple', monthly: 139.99, packPrice: 'bad' },
-    { channel: 'apple', monthly: 139.99, freeMonths: 13 }, { channel: 'apple', monthly: 139.99, freeMonths: 2.5 },
+    { channel: 'apple', monthly: 99.99, packPrice: -169 }, { channel: 'apple', monthly: 99.99, packPrice: 'bad' },
+    { channel: 'apple', monthly: 99.99, freeMonths: 13 }, { channel: 'apple', monthly: 99.99, freeMonths: 2.5 },
   ]) assert.equal(offerTotal(bad), null, JSON.stringify(bad));
 });
 
@@ -393,7 +393,7 @@ test('the calculator states the plan monthly and yearly, on each channel, with n
         if (apple) {
           assert.ok(explanation.includes(`an eligible ${free.months}-month App Store introductory offer, then ${aud(bill)} each ${annual ? 'year' : 'month'} automatically unless cancelled through Apple`), label);
           assert.doesNotMatch(explanation, /one-time pack/, label);
-          assert.equal(explanation.includes('Yearly saves A$279.89 (16.7%) compared with 12 monthly payments.'), annual);
+          assert.equal(explanation.includes('Yearly saves A$199.89 (16.7%) compared with 12 monthly payments.'), annual);
         }
         assert.match(explanation, /nothing is charged by this calculator\.$/i, label);
         assert.doesNotMatch(Object.values(v).join(' '), /members|price of eleven|Solo|Team|extra/i, `${label}: no members’ price, retired plan or extra`);
@@ -842,7 +842,7 @@ test('truth check: every plan, annual and pack price reads the same string on /o
   assert.ok(checked > 30, `the truth check read ${checked} priced phrases`);
   // The derived first-year totals the statement can show come from the same record.
   assert.deepEqual([firstYear('monthly', plan.appAud), firstYear('annual', plan.annualAud), firstYear('annual', plan.annualAppAud)],
-    [1539.89, 1399.99, 1399.99]);
+    [1099.89, 999.99, 999.99]);
 });
 
 test('a tour uses the rooms counted in it on /offer, /start, /terms and llms.txt, without the retired capture, room or size rules', () => {
@@ -979,7 +979,7 @@ const canonicalAmounts = () => {
 
 test('every amount on the offer page, home page, /start, /terms and llms.txt is a canonical offer amount', () => {
   const allowed = canonicalAmounts();
-  for (const amount of ['A$1,539.89', 'A$1,399.99', 'A$1,568.99', 'A$1,898.99', 'A$279.89', 'A$29', 'A$4.67', 'A$3.89', 'A$195']) {
+  for (const amount of ['A$1,099.89', 'A$999.99', 'A$1,168.99', 'A$1,498.99', 'A$199.89', 'A$29', 'A$3.33', 'A$2.78', 'A$195']) {
     assert.ok(allowed.has(amount), `derived amount ${amount}`);
   }
   // UX plan 18 November 2026, item 7: A$119.99 is for existing agreements only and is no public amount.
@@ -1046,10 +1046,10 @@ test('no retired or superseded amount remains in the published HTML, scripts or 
     'A$299', 'A$3,289', 'A$349.99', 'A$3,849.99', 'A$349.89', 'A$899', 'A$9,889', 'A$1,794', 'A$2,099.94', 'A$100',
     'A$1,089', 'A$1,319.99', 'A$119.89', 'A$594', 'A$719.94', 'A$249', 'A$2,739', 'A$289.99',
     'A$3,189.99', 'A$289.89', 'A$1,494', 'A$83', 'A$749', 'A$8,239', 'A$219',
-    'A$189', 'A$599', 'A$6,589', 'A$199', 'A$89', 'A$99.99', 'A$63',
+    'A$189', 'A$599', 'A$6,589', 'A$199', 'A$89', 'A$63',
     'A$79', 'A$94.99', 'A$790', 'A$949.99', 'A$158', 'A$711', 'A$854.91',
-    // Offer 2026-09-29.2: one walkthrough under 2026-09-29.1 (A$139.99 for 2, A$1,399.99 for 24).
-    'A$70.00', 'A$58.33'];
+    // Offer 2026-09-29.2 & 2026-11-11.1 (superseded by 2026-12-08.1): A$139.99 / A$1,399.99.
+    'A$70.00', 'A$58.33', 'A$139.99', 'A$1,399.99', 'A$279.89', 'A$1,539.89', 'A$4.67', 'A$3.89'];
   const oldNumbers = /(?<![\d.])(?:11900|119000|14900|34900|349000|4900|3900|5999|29900|328900|34999|384999|89900|988900|108900|131999|24900|273900|28999|318999|21900|74900|823900|7900|79000|9499|94999)(?!\d)|data-(?:(?:solo|team)-)?(?:web|app)-(?:month|year)="(?:119|1190|299|3289|349\.99|3849\.99|99|1089|119\.99|1319\.99|249|2739|289\.99|3189\.99)"|data-plan-(?:web|app)-(?:month|year)="(?:79|94\.99|790|949\.99)"|16\.67?%/;
   const files = walk(/\.(?:html|js|txt|json)$/).filter((file) => !['build-info.json', 'offer.json'].includes(path.basename(file)));
   assert.ok(files.length > 20);
@@ -1067,7 +1067,7 @@ test('no retired or superseded amount remains in the published HTML, scripts or 
 
 test('the App Store sells the Veylet plan monthly and yearly, and both desks still map the four App Store products', () => {
   assert.equal(record.appStore.annualSoldInApp, true);
-  assert.match(record.appStore.annualNote, /The App Store sells the Veylet plan monthly \(dev\.property3d\.capture\.solo\.monthly, A\$139\.99\) and annual \(dev\.property3d\.capture\.solo\.annual, A\$1,399\.99\)/);
+  assert.match(record.appStore.annualNote, /The App Store sells the Veylet plan monthly \(dev\.property3d\.capture\.solo\.monthly, A\$99\.99\) and annual \(dev\.property3d\.capture\.solo\.annual, A\$999\.99\)/);
   assert.match(record.appStore.annualNote, /Express renders are not sold in the app\./);
   assert.match(record.appStore.annualNote, /Pack in-app purchase arrives in a later app version\./);
   assert.doesNotMatch(record.appStore.annualNote, /\bpacks?\b[^.]{0,40}\b(?:never|not) (?:be )?(?:sold|available)\b[^.]{0,20}\bin the app\b/i);
@@ -1232,13 +1232,13 @@ test('one-time packs stay separate from subscriptions and preserve settlement, v
 test('all owned pricing surfaces state current base prices and remove superseded public rules', () => {
   for (const page of SURFACES) {
     const flat = visible(page);
-    assert.match(flat, /A\$139\.99/); assert.match(flat, /A\$1,399\.99/);
+    assert.match(flat, /A\$99\.99/); assert.match(flat, /A\$999\.99/);
     assert.doesNotMatch(flat, /A\$99(?![\d.,])|A\$990(?![\d.,])|A\$1,199\.99/);
     assert.doesNotMatch(flat, /up to 8 rooms|each further 8 rooms|12 render attempts|2 months free/);
     assert.doesNotMatch(flat, /a month by card or studio invoice|a year by card or studio invoice/);
   }
   const head = offer.slice(0, offer.indexOf('<body'));
-  assert.match(head, /name="description"[^>]*A\$139\.99[^>]*A\$1,399\.99/);
+  assert.match(head, /name="description"[^>]*A\$99\.99[^>]*A\$999\.99/);
   const llms = read('llms.txt');
   assert.doesNotMatch(llms, /Recurring monthly capacity|annual capacity/i, 'the unavailable capacity is withdrawn from llms.txt (offer 2026-09-29.2)');
   assert.match(llms, /no rollover between plan years/);

@@ -33,19 +33,20 @@ test('the canonical offer is 2026-11-11.1 and separates payment channels and una
   // released): the billing unit is the room, at the same prices: 30 a month, up to 40 banked on top
   // of the month's 30, a yearly pool of 360, packs of 30 and 100, 10 bonus rooms for a referral.
   // Every earlier version is history.
-  assert.equal(record.version, '2026-11-11.1');
+  assert.equal(record.version, '2026-12-08.1');
   assert.equal(record.allowanceUnit, 'room');
   assert.deepEqual(record.history.map((entry) => [entry.version, entry.replacedBy]),
-    [['2026-09-25.2', '2026-09-26.1'], ['2026-09-26.1', '2026-09-26.2'], ['2026-09-26.2', '2026-09-26.3'], ['2026-09-26.3', '2026-09-27.1'], ['2026-09-27.1', '2026-09-28.1'], ['2026-09-28.1', '2026-09-29.1'], ['2026-09-29.1', '2026-09-29.2'], ['2026-09-29.2', '2026-11-11.1'], ['2026-11-11.1', undefined]]);
+    [['2026-09-25.2', '2026-09-26.1'], ['2026-09-26.1', '2026-09-26.2'], ['2026-09-26.2', '2026-09-26.3'], ['2026-09-26.3', '2026-09-27.1'], ['2026-09-27.1', '2026-09-28.1'], ['2026-09-28.1', '2026-09-29.1'], ['2026-09-29.1', '2026-09-29.2'], ['2026-09-29.2', '2026-11-11.1'], ['2026-11-11.1', '2026-12-08.1'], ['2026-12-08.1', undefined]]);
   // The last entry is the current version: accepted by the owner, not released.
   const current = record.history.at(-1);
-  assert.deepEqual({ version: current.version, on: current.on, status: current.status }, { version: '2026-11-11.1', on: '2026-11-11', status: 'accepted by the owner on 11 November 2026; not released' });
+  assert.deepEqual({ version: current.version, on: current.on, status: current.status }, { version: '2026-12-08.1', on: '2026-12-08', status: 'accepted by the owner on 8 December 2026; local candidate pending App Store Connect price update' });
+  const roomsEntry = record.history.at(-2);
   // UX plan 18 November 2026, item 7: the record was made to say what the pages say, with the version unchanged.
-  assert.match(current.restated, /^18 November 2026, version unchanged: .*No price, allowance or product changed\.$/);
-  assert.match(record.history.at(-2).change, /the billing unit is the room, was the accepted walkthrough/);
-  assert.match(record.history.at(-2).change, /Prices, hosting, the hosting extension, the first-tour redo, corrections and Super fast are unchanged\./);
+  assert.match(roomsEntry.restated, /^18 November 2026, version unchanged: .*No price, allowance or product changed\.$/);
+  assert.match(record.history.at(-3).change, /the billing unit is the room, was the accepted walkthrough/);
+  assert.match(record.history.at(-3).change, /Prices, hosting, the hosting extension, the first-tour redo, corrections and Super fast are unchanged\./);
   // 2026-09-29.2 was restated on 29 September 2026: no price moved.
-  assert.match(record.history.at(-2).restated, /members' annual \(A\$990\) is removed; it is not sold, quoted or started/);
+  assert.match(record.history.at(-3).restated, /members' annual \(A\$990\) is removed; it is not sold, quoted or started/);
   assert.deepEqual(record.audience, { who: 'anyone: agents, property managers and freelancers', separateTiers: false,
     rule: 'Get started in the app within available self-service capacity. Everyone has the same plan and prices. One trial per ABN and workspace.' });
   assert.doesNotMatch(JSON.stringify(record), /open sign-up/);
@@ -101,7 +102,7 @@ test('the canonical offer is 2026-11-11.1 and separates payment channels and una
   assert.match(plan.webAudScope, /existing signed website card or studio invoice agreements only/);
   assert.deepEqual({ webAud: plan.webAud, appAud: plan.appAud, includedPerMonth: plan.includedPerMonth, annualAud: plan.annualAud,
     annualAppAud: plan.annualAppAud, annualIncluded: plan.annualIncluded, maxBanked: plan.rollover.maxBanked, seats: plan.seats },
-  { webAud: 119.99, appAud: 139.99, includedPerMonth: 30, annualAud: 1399.99, annualAppAud: 1399.99, annualIncluded: 360, maxBanked: 40,
+  { webAud: 119.99, appAud: 99.99, includedPerMonth: 30, annualAud: 999.99, annualAppAud: 999.99, annualIncluded: 360, maxBanked: 40,
     seats: 'one account for now; shared seats are not available yet' });
   assert.match(plan.hosting.status, /enforced: released walkthroughs go offline 14 days after the plan ends/);
   assert.doesNotMatch(plan.hosting.status, /server enforcement .* not yet released/);
@@ -230,7 +231,7 @@ test('human and machine summaries keep renewal and exhausted-trial recovery trut
   assert.doesNotMatch(current['dist/llms.txt'], /plan renews afterwards unless cancelled/);
   // No page or summary offers the retired single extra.
   for (const [file, text] of Object.entries(current)) {
-    assert.doesNotMatch(text, /A\$89(?![\d.,])|A\$99\.99|extra walkthrough(?:s)? (?:at|for) A\$/, `${file} offers no single extra`);
+    assert.doesNotMatch(text, /A\$89(?![\d.,])|extra walkthrough(?:s)? (?:at|for) A\$/, `${file} offers no single extra`);
   }
 });
 

@@ -1386,7 +1386,7 @@ test('the terms state the subscription the App Store listing points at', () => {
     '1 month free with 30 rooms in total',
     'Existing signed App Store, card and invoice agreements retain their agreed dates, prices and allowances.',
     'No new website subscription or automatic transfer from Apple is offered.',
-    'A$139.99 a month or A$1,399.99 upfront a year through the App Store',
+    'A$99.99 a month or A$999.99 upfront a year through the App Store',
     '1 free month with 30 rooms included',
     'The first charge is on the day it ends, at the price of the plan you chose; if you cancel before then, nothing is charged.',
     'A reminder email 7 days before the first charge is planned but not running yet',
@@ -2359,15 +2359,15 @@ const YEAR_POOL = PLAN_RECORD.annualIncluded;
 // The account's own bank cap is the plan row's max_banked (get_workspace_plan), the number the app shows;
 // the live backend says 4 while the offer says 6, so the row's number is the one tested.
 const ROW_MAX_BANKED = 4;
-const ACTIVE_MONTHLY = { allowance_unit: 'room', offer_version: '2026-11-11.1', status: 'active', accepted_this_period: 0, current_period_ends_at: '2026-10-01T00:00:00Z', included_per_month: PER_MONTH, max_banked: ROW_MAX_BANKED };
+const ACTIVE_MONTHLY = { allowance_unit: 'room', offer_version: '2026-12-08.1', status: 'active', accepted_this_period: 0, current_period_ends_at: '2026-10-01T00:00:00Z', included_per_month: PER_MONTH, max_banked: ROW_MAX_BANKED };
 // This month's allowance, and up to MAX_BANKED banked inside this month's limit.
 const MONTH_CAP = { ...capacityRow, plan_status: 'active', included_limit: PER_MONTH, included_used: 0, included_remaining: PER_MONTH };
 const BANKED_CAP = { ...MONTH_CAP, included_limit: PER_MONTH + 2, included_remaining: PER_MONTH + 2, allowance_kind: 'monthly', banked_units: 2, bonus_credits_available: 0 };
 // The App Store annual (offer 2026-09-29.2); the website members' annual (A$990) is retired.
-const ACTIVE_ANNUAL = { allowance_unit: 'room', offer_version: '2026-11-11.1', source: 'apple', apple_verified: true, apple_product_id: 'dev.property3d.capture.solo.annual', status: 'active',
-  billing_interval: 'annual', renewal_price_aud_cents: 139999,
+const ACTIVE_ANNUAL = { allowance_unit: 'room', offer_version: '2026-12-08.1', source: 'apple', apple_verified: true, apple_product_id: 'dev.property3d.capture.solo.annual', status: 'active',
+  billing_interval: 'annual', renewal_price_aud_cents: 99999,
   accepted_this_period: 0, current_period_ends_at: '2027-07-15T00:00:00Z' };
-const POOL_CAP = { ...capacityRow, allowance_unit: 'room', offer_version: '2026-11-11.1', plan_status: 'active', included_limit: YEAR_POOL, included_used: 5, included_remaining: YEAR_POOL - 5,
+const POOL_CAP = { ...capacityRow, allowance_unit: 'room', offer_version: '2026-12-08.1', plan_status: 'active', included_limit: YEAR_POOL, included_used: 5, included_remaining: YEAR_POOL - 5,
   allowance_kind: 'annual_pool', banked_units: 0, bonus_credits_available: 0, allowance_ends_at: '2027-07-15T00:00:00Z' };
 const bonusOffer = (overrides = {}) => ({ walkthroughs: 4, express_renders: 4, granted: false, available: true, ...overrides });
 
@@ -2435,7 +2435,7 @@ test('offer v9: an annual plan states its yearly pool from the record, the bonus
   const left = YEAR_POOL - 5;
   const resets = longDate('2027-07-15T00:00:00Z');
   const h = await withCapacity(POOL_CAP, ACTIVE_ANNUAL);
-  assert.equal(planTitle(h), 'Veylet plan · A$1,399.99 a year');
+  assert.equal(planTitle(h), 'Veylet plan · A$999.99 a year');
   assert.deepEqual(planTerms(h), ['State', 'Plan year', 'Renews', 'Hosting', 'Extra rooms', 'Managed in']);
   assert.equal(planValues(h)[1], `5 of ${YEAR_POOL} used`);
   assert.equal(allowanceLine(h), `${left} of ${YEAR_POOL} rooms left this plan year · 0 extra rooms available.`);
@@ -3046,12 +3046,12 @@ async function withLegacyTrialLimit(options = {}) {
   return Object.assign(h, { requests: service.requests, reads: () => reads, block, control, blockText });
 }
 
-test('an older trial_limit hold stays waiting and ignores its retired cap, date, message and billing trigger', async () => {
+test('a trial_limit hold waits until plan start cleanly, ignores any retired billing trigger, and offers safe status check or support', async () => {
   const h = await withLegacyTrialLimit();
   assert.equal(h.block().dataset.state, 'waiting');
   assert.equal(h.block().all().find(el => el.className === 'render-title').textContent, 'Waiting to render');
-  assert.match(h.blockText(), /Your current offer has no render-attempt cap\. Check again now; if this capture still waits, contact Veylet support\./);
-  assert.doesNotMatch(h.blockText(), /12 render attempts|1 Dec 2026|Legacy trial-limit hold|Start my plan|charged today|invoice/i);
+  assert.match(h.blockText(), /This render is waiting for your plan to start\. Paid rendering continues on 1 Dec 2026\./);
+  assert.doesNotMatch(h.blockText(), /12 render attempts|Legacy trial-limit hold|Start my plan|charged today|invoice/i);
   assert.equal(h.block().all().find(el => /\bpill\b/.test(el.className || '')).textContent, 'Automatic');
   assert.equal(h.control('render-check-again').textContent, 'Check again');
   assert.equal(h.control('contact').textContent, 'Contact Veylet support');
@@ -3061,7 +3061,13 @@ test('an older trial_limit hold stays waiting and ignores its retired cap, date,
   assert.equal(h.requests.some(request => request.path === '/square/trial/start-now'), false);
 });
 
-test('checking an older trial_limit hold only reloads status and never starts or charges a plan', async () => {
+test('a trial_limit hold without plan_starts_on stays calm without guessing a date', async () => {
+  const h = await withLegacyTrialLimit({ hold: { plan_starts_on: null, until: null } });
+  assert.match(h.blockText(), /This render is waiting for your plan to start\./);
+  assert.doesNotMatch(h.blockText(), /Paid rendering continues on/);
+});
+
+test('checking a trial_limit hold only reloads status and never starts or charges a plan', async () => {
   const h = await withLegacyTrialLimit();
   const before = h.reads();
   await h.control('render-check-again').fire('click'); await settle(); await settle();

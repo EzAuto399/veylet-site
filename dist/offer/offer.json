@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-11.1",
+  "version": "2026-12-08.1",
   "status": "Current App Store room plan. Additional recurring capacity is unavailable pending billing and release verification.",
   "currency": "AUD",
   "allowanceUnit": "room",
@@ -53,14 +53,14 @@
       "kind": "monthly",
       "webAud": 119.99,
       "webAudScope": "existing signed website card or studio invoice agreements only; not offered to new buyers, who subscribe through the App Store at appAud",
-      "appAud": 139.99,
+      "appAud": 99.99,
       "includedPerMonth": 30,
       "seats": "one account for now; shared seats are not available yet",
       "hostingIncluded": true,
       "hostingWhileSubscribed": true,
       "whiteLabel": true,
       "freeMonthsEligible": true,
-      "annualRule": "360 rooms to use any time in the paid plan year, the same 30 a month as monthly; A$1,399.99 upfront through the App Store (A$3.89 a room, against A$4.67 on monthly); no annual rollover; A$279.89 (16.7%) less than 12 monthly payments; never \"2 months free\"",
+      "annualRule": "360 rooms to use any time in the paid plan year, the same 30 a month as monthly; A$999.99 upfront through the App Store (A$2.78 a room, against A$3.33 on monthly); no annual rollover; A$199.89 (16.7%) less than 12 monthly payments; never \"2 months free\"",
       "role": "the one plan: 30 rooms a month with rollover, or annual with a 360-room yearly pool; the free month carries the same 30",
       "hostingRule": "every released walkthrough is live while the office has an active plan (free months, monthly or annual); when the plan ends, its links, embeds and QR codes stay up for 14 days, then go offline; they are not revoked: restarting the plan brings the same links back at once; after that, only a paid hosting extension keeps a single walkthrough online: A$49 a year per walkthrough, on request, until the extension ends",
       "hosting": {
@@ -112,8 +112,8 @@
         "rule": "unused monthly rooms carry over, up to 40 banked on top of the month's 30",
         "whenPlanEnds": "banked rooms lapse after the 14 days"
       },
-      "annualAud": 1399.99,
-      "annualAppAud": 1399.99,
+      "annualAud": 999.99,
+      "annualAppAud": 999.99,
       "annualIncluded": 360,
       "intervals": [
         "monthly",
@@ -123,9 +123,9 @@
         "appStore"
       ],
       "annualSavingsPercent": 16.7,
-      "annualSavingsAud": 279.89,
-      "annualPerRoomAud": 3.89,
-      "monthlyPerRoomAud": 4.67
+      "annualSavingsAud": 199.89,
+      "annualPerRoomAud": 2.78,
+      "monthlyPerRoomAud": 3.33
     }
   ],
   "programmes": {
@@ -146,8 +146,8 @@
   },
   "appStore": {
     "commissionAssumed": 0.15,
-    "program": "15% is a modelling assumption; programme enrolment is not verified",
-    "pricingRule": "New subscriptions use the published App Store monthly or annual total; commission and net proceeds are not verified.",
+    "program": "Apple Small Business Program (15% confirmed by owner, 8 December 2026)",
+    "pricingRule": "New subscriptions use the published App Store monthly or annual total; Apple Small Business 15% commission confirmed.",
     "introductoryOffer": {
       "type": "free_trial",
       "months": 1,
@@ -168,7 +168,7 @@
       "annual": "studio"
     },
     "annualSoldInApp": true,
-    "annualNote": "The App Store sells the Veylet plan monthly (dev.property3d.capture.solo.monthly, A$139.99) and annual (dev.property3d.capture.solo.annual, A$1,399.99), with a 1-month free introductory offer for eligible subscribers. Express renders are not sold in the app. Pack in-app purchase arrives in a later app version. Legacy Team products retain their original allowances; they are not the new capacity products.",
+    "annualNote": "The App Store sells the Veylet plan monthly (dev.property3d.capture.solo.monthly, A$99.99) and annual (dev.property3d.capture.solo.annual, A$999.99), with a 1-month free introductory offer for eligible subscribers. Express renders are not sold in the app. Pack in-app purchase arrives in a later app version. Legacy Team products retain their original allowances; they are not the new capacity products.",
     "sold": [
       "soloMonthly",
       "soloAnnual"
@@ -331,7 +331,7 @@
     },
     "rule": "Historical bedroom and room-count rules are superseded for new captures by offer 2026-09-27.1: one accepted capture uses one walkthrough (walkthroughScope). Historical usage and existing signed agreements remain unchanged. The walkthrough unit itself is superseded by offer 2026-11-11.1 (retiredTerms.walkthroughUnit): the unit is the room.",
     "walkthroughUnit": {
-      "replacedBy": "2026-11-11.1",
+      "replacedBy": "2026-12-08.1",
       "unit": "accepted_walkthrough",
       "includedPerMonth": 3,
       "annualIncluded": 36,
@@ -399,9 +399,16 @@
     },
     {
       "version": "2026-11-11.1",
+      "replacedBy": "2026-12-08.1",
       "on": "2026-11-11",
-      "status": "accepted by the owner on 11 November 2026; not released",
+      "status": "accepted by the owner on 11 November 2026; applied 17 November 2026",
       "restated": "18 November 2026, version unchanged: the record now says what the pages say. New buyers subscribe only through the App Store, which renews automatically when the free month ends; plans[0].webAud (A$119.99 a month) is scoped to existing agreements only (webAudScope); accounts are admitted weekly from the waitlist; one account for now (no shared seats); top-up packs and Super fast renders are not sold or advertised yet; hosting goes offline 14 days after the plan ends. No price, allowance or product changed."
+    },
+    {
+      "version": "2026-12-08.1",
+      "on": "2026-12-08",
+      "status": "accepted by the owner on 8 December 2026; local candidate pending App Store Connect price update",
+      "change": "Owner decision, 8 December 2026: App Store Veylet plan repriced from A$139.99/month and A$1,399.99/year to A$99.99/month (A$3.33 a room when all 30 are used) and A$999.99/year (A$2.78 a room when all 360 are used; A$199.89 or 16.7% less than 12 monthly payments); Apple Small Business Program 15% commission confirmed. Free month (1 month, 30 rooms), monthly allowance (30 rooms, up to 40 banked), annual pool (360 rooms), packs, referral (+10 rooms), fair use (100 live tours), hosting, redo and counting rules unchanged from 2026-11-11.1."
     }
   ],
   "subscriptionCheckout": {

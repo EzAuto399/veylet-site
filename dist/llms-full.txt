@@ -9,7 +9,7 @@ Short answers:
 - Availability: [Veylet: 3D Property Tours on the Australian App Store](https://apps.apple.com/au/app/veylet-3d-property-tours/id6814273913). Download and sign in directly. The free month is for eligible subscribers.
 - Capture devices: iPhone 12 Pro and later Pro or Pro Max models, and LiDAR-equipped iPad Pro models from 2020 onward. See [device requirements](https://veylet.com/help/what-you-need).
 - Sending: Send from the app: it uploads in the background. Check your account for rendering status.
-- Price in one line: eligible subscribers receive 1 free month with 30 rooms in total, then the Veylet plan through the App Store: A$139.99/month for 30 rooms each paid month (up to 40 banked on top of the month's 30), the same 30 as the free month, or A$1,399.99 upfront/year for a 360-room annual pool (the same 30 a month) with no annual rollover. Halls, stairs and connecting spaces are free with up to 2 standing spots. Yearly saves A$279.89 (16.7%) against 12 monthly payments. Top-up packs and Super fast renders are not on sale yet. Totals in AUD. Details: https://veylet.com/offer
+- Price in one line: eligible subscribers receive 1 free month with 30 rooms in total, then the Veylet plan through the App Store: A$99.99/month for 30 rooms each paid month (up to 40 banked on top of the month's 30), the same 30 as the free month, or A$999.99 upfront/year for a 360-room annual pool (the same 30 a month) with no annual rollover. Halls, stairs and connecting spaces are free with up to 2 standing spots. Yearly saves A$199.89 (16.7%) against 12 monthly payments. Top-up packs and Super fast renders are not on sale yet. Totals in AUD. Details: https://veylet.com/offer
 - See a result (a public research capture processed by Veylet, shown as a 3D walkthrough and as the walkthrough video; not a client property): https://veylet.com/see
 - Property portals: Veylet has no built-in realestate.com.au or Domain integration. Use a link, QR code or [agency website embed](https://veylet.com/website-guide). See [Australian portal rules](https://veylet.com/guides/3d-tours-realestate-com-au-domain).
 - In-person help: [request a free first capture session in south-east Queensland](https://veylet.com/request?capture=unsure).
@@ -22,7 +22,7 @@ This file collects public answers from Veylet’s website. Use each linked sourc
 Source: https://veylet.com/
 
 Veylet makes 3D walkthroughs of homes, businesses and venues that people can look around on their phone, stop by stop, before they visit. Capture the space with your iPhone; we check it automatically, you approve it, and we host the link. Your viewers open it in a browser, with no app to install.
-1 free month with 30 rooms included, then the Veylet plan at A$139.99 a month or A$1,399.99 a year through the App Store, which you can cancel any time. Nothing is charged during the free month; the first charge is on the day it ends. Early accounts in south-east Queensland.
+1 free month with 30 rooms included, then the Veylet plan at A$99.99 a month or A$999.99 a year through the App Store, which you can cancel any time. Nothing is charged during the free month; the first charge is on the day it ends. Early accounts in south-east Queensland.
 
 ### You capture the space. We make the walkthrough.
 The app shows route checks while you walk, and an automatic quality check assesses capture quality before you approve anything.
@@ -38,7 +38,7 @@ A public research apartment, processed by Veylet: a 3D walkthrough to explore in
 
 ### From your walk to their browser.
 One space, four steps. You walk it with the phone; Veylet builds and checks the walkthrough automatically; nothing is shared until you approve it.
-- Walk the space with the phone upright. At each spot, turn until the ring closes; the app flags anything it still needs before you finish.
+- Walk each room in one smooth sweep — Veylet locks 0.5× wide, balances light automatically, and fills the 360° ring as you go, with no stopping at scan points; the app flags anything it still needs before you finish.
 - Tap Finish & save and read the phone check, then tap Send to Veylet. Send from the app: it uploads in the background. Check your account for rendering status.
 - Veylet builds the walkthrough. We’ll email you when it’s ready. An automatic quality check stops a render that cannot work, such as one where the photos or the shape of the rooms did not record, and asks for a recapture of the rooms it names; anything else it finds is flagged as worth a look for you to check before you approve. A capture that cannot be used is never counted.
 - When it says Ready for your review, check the exact version on your phone and tap Approve and share. You get a link, a QR code and a website embed; viewers need no app or account. Your account shows how often it was opened, and turning off sharing stops new access.
@@ -46,7 +46,7 @@ One space, four steps. You walk it with the phone; Veylet builds and checks the 
 - Coverage
 - Paths between stops
 Illustration of the process, not a captured space.
-1 free month with 30 rooms included, then the Veylet plan at A$139.99 a month or A$1,399.99 a year through the App Store; cancel any time.
+1 free month with 30 rooms included, then the Veylet plan at A$99.99 a month or A$999.99 a year through the App Store; cancel any time.
 
 ### The app, as it is today.
 The Veylet app signs you in with Apple or an email link, with no password. It coaches the route while you walk and checks what it saved before you send anything.
@@ -56,7 +56,7 @@ Screens from the current build in the iOS Simulator; on a real iPhone the camera
 - Check before sending The saved route and what the app could not see.
 
 ### Before you write.
-1 free month from the day you activate the plan, with 30 rooms included; the first charge is on the day it ends, and cancelling before then charges nothing. Then the Veylet plan, monthly or yearly. Monthly is A$139.99 a month in the App Store, with 30 rooms a month; halls, stairs and connecting spaces are free with up to 2 standing spots (how rooms are counted), and unused rooms carry over, up to 40 banked. Yearly is A$1,399.99 upfront a year in the App Store: the same 360 rooms a year, to use any time in the plan year, for A$279.89 (16.7%) less than 12 monthly payments. Top-up packs for busier months aren’t on sale yet. One account for now (shared office accounts come after launch); hosting, link and embed are included, and every released walkthrough stays live while you subscribe. If your first walkthrough isn’t listing-ready, we redo it free. App Store subscriptions renew unless cancelled through Apple; studio invoices follow your written agreement. The offer page itemises your first year, and what a 3D tour costs in Australia compares photographer and camera prices.
+1 free month from the day you activate the plan, with 30 rooms included; the first charge is on the day it ends, and cancelling before then charges nothing. Then the Veylet plan, monthly or yearly. Monthly is A$99.99 a month in the App Store, with 30 rooms a month; halls, stairs and connecting spaces are free with up to 2 standing spots (how rooms are counted), and unused rooms carry over, up to 40 banked. Yearly is A$999.99 upfront a year in the App Store: the same 360 rooms a year, to use any time in the plan year, for A$199.89 (16.7%) less than 12 monthly payments. Top-up packs for busier months aren’t on sale yet. One account for now (shared office accounts come after launch); hosting, link and embed are included, and every released walkthrough stays live while you subscribe. If your first walkthrough isn’t listing-ready, we redo it free. App Store subscriptions renew unless cancelled through Apple; studio invoices follow your written agreement. The offer page itemises your first year, and what a 3D tour costs in Australia compares photographer and camera prices.
 We do not yet have a client listing to show. The sample walkthrough on https://veylet.com/see is a public research capture processed by Veylet, not a client listing. The room images and animations here are labelled illustrations. Veylet support can tell you what has been tested so far.
 No. Veylet is open on the Australian App Store. Download the app on a recent iPhone Pro or iPad Pro, sign in and start your free month with 30 rooms included straight away.
 
@@ -76,13 +76,13 @@ If your first walkthrough isn’t listing-ready, we redo it free. The redo corre
 Month 1 Free · cancel before it ends and pay nothing
 - A$0
 Month 2 onward Veylet plan
-- A$139.99 a month in the App Store
+- A$99.99 a month in the App Store
 First twelve months 1 free month, then 11 monthly App Store payments
-- A$1,539.89
+- A$1,099.89
 Nothing is charged during the free month. The first charge is on the day it ends; cancel before then and nothing is charged.
 30 rooms in total during the 1 free month. Then 30 a month on the plan; unused ones carry over, up to 40 banked. Top-up packs aren’t on sale yet.
 On the Veylet plan, monthly or yearly: every released walkthrough kept live, a private link and a tested website embed, the automatic quality check, review before release, and a correction or a permitted whole recapture including every original room on the same link, using no rooms.
-Illustration for the Veylet plan with an eligible 1-month App Store introductory offer, then A$139.99 each month automatically unless cancelled through Apple. Apple confirms the exact dates and price before purchase. Nothing is charged by this calculator.
+Illustration for the Veylet plan with an eligible 1-month App Store introductory offer, then A$99.99 each month automatically unless cancelled through Apple. Apple confirms the exact dates and price before purchase. Nothing is charged by this calculator.
 
 ### What counts, and what never costs anything.
 A room
@@ -118,22 +118,22 @@ Prices are totals in Australian dollars; if GST applies it is included, and your
 ### One plan, monthly or yearly.
 The Veylet plan includes 30 rooms a month, or the same 360 a year to use any time for less. Halls, stairs and connecting spaces are free with up to 2 standing spots. Top-up packs aren’t on sale yet. Eligible accounts get their first month free, with the same 30 rooms.
 Veylet plan, monthly
-- A$139.99 a month in the App Store
+- A$99.99 a month in the App Store
 - 30 rooms a month; unused ones carry over, up to 40 banked. One account for now; shared office accounts come after launch. Each walkthrough gets the automatic quality check, a private link and a tested embed, and every released walkthrough stays live while you subscribe. New subscriptions start in the app through Apple. Existing agreements keep their terms.
-Veylet plan, annual Save A$279.89
-- A$1,399.99 upfront a year in the App Store against 12 monthly payments, for the same 360 rooms
-- The same 360 rooms a year as monthly, 30 a month, in one yearly pool with no monthly limit: a busy month can use more. It resets on each plan-year anniversary, with no rollover between years. When you use all 360, each costs A$3.89, against A$4.67 on monthly (16.7% less). Everything else is the same as monthly.
+Veylet plan, annual Save A$199.89
+- A$999.99 upfront a year in the App Store against 12 monthly payments, for the same 360 rooms
+- The same 360 rooms a year as monthly, 30 a month, in one yearly pool with no monthly limit: a busy month can use more. It resets on each plan-year anniversary, with no rollover between years. When you use all 360, each costs A$2.78, against A$3.33 on monthly (16.7% less). Everything else is the same as monthly.
 
 #### What it costs.
 A photographer’s 3D tour
 - A$195–400 each
 - A photographer’s 3D tour costs A$195–400 each, from published prices of real-estate photographers in Sydney, Brisbane, Perth and Adelaide, checked 29 September 2026. The providers and what each price includes are in our guide, What does a 3D tour cost in Australia?
 A Veylet room, monthly
-- A$4.67 each
-- A$139.99 a month for 30 rooms, when you use all of them.
+- A$3.33 each
+- A$99.99 a month for 30 rooms, when you use all of them.
 A Veylet room, annual
-- A$3.89 each
-- A$1,399.99 a year for 360 rooms, when you use all of them.
+- A$2.78 each
+- A$999.99 a year for 360 rooms, when you use all of them.
 Referrals. When an office you refer becomes a paying account, you each get 10 bonus rooms. Share your own link from your account.
 Founding agencies, by invitation only. At most five agencies, on the normal plan and pack prices, with no locked or special price. Their perks: priority rendering, a free pack of 30 rooms for each referred office that becomes a paying account (up to four), and a direct line to the founder. Veylet invites agencies directly; there is nothing to sign up for here.
 New subscriptions use the App Store. Existing signed agreements retain their terms. The App Store sells the Veylet plan monthly and yearly. Top-up packs and Super fast renders aren’t on sale yet, and this website takes no card payment.
@@ -160,7 +160,7 @@ Illustration of the process, not a captured space.
 iPhone 12 Pro and later Pro or Pro Max models, and iPad Pro models from 2020 onwards, on iOS 17 or later. Other iPhone and iPad models are not supported. If you are unsure, the phone’s Settings › General › About shows its model name.
 No. Your free month ends on the same date. Top-up packs aren’t on sale yet, in the app or on this website, so the 30 rooms are what the free month includes. Nothing is added or charged automatically, and your released walkthroughs stay live.
 The plan you chose starts, monthly or yearly, and its first charge is on that day. Cancel before then and nothing is charged. In the App Store, the subscription renews automatically at the App Store price unless cancelled through Apple; check the date in Settings › Subscriptions. New subscriptions use the App Store. Existing studio-invoiced agreements retain their agreed paid start date and do not auto-renew. A reminder email 7 days before the first charge is planned but not running yet. While the plan runs, every walkthrough you released stays live. If you stop, they stay live for 14 days after the plan ends, then go offline until you restart it; a hosting extension, on request, keeps a single walkthrough online. Your account and records stay yours.
-Annual, if you list steadily: A$1,399.99 upfront a year gives the same 360 rooms as 12 months of monthly for A$279.89 less (16.7%), and they can be used any time in the plan year, so a busy month can use more. Monthly, if you want to be able to stop in any month: A$139.99 a month for 30 rooms, and unused ones carry over, up to 40 banked.
+Annual, if you list steadily: A$999.99 upfront a year gives the same 360 rooms as 12 months of monthly for A$199.89 less (16.7%), and they can be used any time in the plan year, so a busy month can use more. Monthly, if you want to be able to stop in any month: A$99.99 a month for 30 rooms, and unused ones carry over, up to 40 banked.
 It uses the rooms counted in the tour. Each named space the buyer can stand in is a room, including a garage and an outdoor area; halls, stairs and connecting spaces are free with up to 2 standing spots. The counting rules are under “What counts” on this page. Each capture has one link and one QR code. A correction of the same walkthrough, or a permitted whole recapture including every original room, replaces it on the same link and uses no rooms.
 On the yearly plan, the year’s 360 rooms can go into one busy month. Top-up packs of 30 rooms for A$169 or 100 for A$499, each valid 12 months, aren’t on sale yet. If you expect more than about ten tours a month, tell us first, and we will say plainly what we can process before you rely on it.
 We redo it free. If your first walkthrough isn’t listing-ready, we correct it on the same link, and the redo uses no rooms. It covers your account’s first accepted walkthrough; a new capture visit is not included.
@@ -464,7 +464,7 @@ Veylet · Updated 1 December 2026
 ### Which app fits the way you share listings?
 - Agency website, direct links and rental enquiries: Veylet hosts the walkthrough after you approve it. Buyers and tenants open it in a browser without an app or account. Website instructions: https://veylet.com/website-guide. Research sample: https://veylet.com/see.
 - A 3D tour inside a realestate.com.au listing: REA lists Matterport as a supported supplier and asks for the direct Matterport tour link. iGUIDE is its only fully integrated supplier. Portal guide: https://veylet.com/guides/3d-tours-realestate-com-au-domain.
-- Comparing subscriptions: eligible Veylet subscribers receive one free month with 30 rooms, then A$139.99 a month for 30 rooms or A$1,399.99 a year for 360 rooms through the Australian App Store. See https://veylet.com/offer. Matterport counts active spaces and offers a free plan with phone capture. See https://matterport.com/plans.
+- Comparing subscriptions: eligible Veylet subscribers receive one free month with 30 rooms, then A$99.99 a month for 30 rooms or A$999.99 a year for 360 rooms through the Australian App Store. See https://veylet.com/offer. Matterport counts active spaces and offers a free plan with phone capture. See https://matterport.com/plans.
 
 ### Which iPhones and iPads work with Veylet?
 Every iPhone Pro and Pro Max from the iPhone 12 Pro to the iPhone 18 Pro works, as does every iPad Pro since 2020; no other iPhone or iPad does. Apple’s comparison pages list each model. The Veylet app checks automatically whether your device is ready to capture, as the offer page sets out.
@@ -935,12 +935,11 @@ All help topics
 ## How to walk a room for capture — Veylet help
 Source: https://veylet.com/help/walk-a-room
 
-A good capture is a set of connected views from a few standing spots. Turn slowly, keep an edge in view, and let each view save.
-- Turn on the room’s lights. Choose two spots: one near the doorway and one in the middle, about a metre from the walls where you can.
-- Hold the phone upright at chest height. At each spot, turn one slow, level circle: about 36 seconds, or 9 seconds for each quarter-turn.
-- Turn a little, wait for a view to save, then turn again. Keep the same corner, door frame or piece of furniture in view.
-- At the middle spot, tilt about 30 degrees up and make one slow circle. Then tilt about 30 degrees down and make another.
-- Between spots, walk in small steps of 15 to 20 centimetres, keeping a familiar edge in view.
+A good capture is a smooth set of connected views at chest height. Turn slowly, keep an edge in view, and let each view save.
+- Turn on the room’s lights and stand clear of the walls, about a metre out where you can.
+- Hold the phone upright at chest height and make one slow, smooth sweep around the room, pausing briefly if views stop saving.
+- Turn steadily rather than rushing: about 30 to 36 seconds for a full sweep, keeping the same corner, door frame or piece of furniture in view.
+- If you step between spots or towards the doorway, walk in small steps of 15 to 20 centimetres, keeping a familiar edge in view.
 
 ### If it doesn’t work
 If the app warns you are turning too fast, slow down: views are skipped while you turn quickly.

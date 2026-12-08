@@ -121,8 +121,8 @@ test('the words: walkthrough, never scan, model or a customer result, and no hea
   assert.match(hero, /<h1 id="see-title">One capture\.<span[^>]*><\/span><br \/><em data-thread-em>Two ways to show it\.<\/em><\/h1>/);
 });
 
-test('every price on the page is offer.json 2026-11-11.1, set on data-price elements', () => {
-  assert.equal(offer.version, '2026-11-11.1');
+test('every price on the page is offer.json 2026-12-08.1, set on data-price elements', () => {
+  assert.equal(offer.version, '2026-12-08.1');
   const prices = Object.fromEntries([...body.matchAll(/<span data-price="([\w-]+)">([^<]+)<\/span>/g)].map(match => [match[1], match[2]]));
   assert.deepEqual(prices, {
     'see-hero-month': aud(plan.appAud),

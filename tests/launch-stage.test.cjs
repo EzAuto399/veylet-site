@@ -219,7 +219,7 @@ test('home: the App Store is asked for in the hero and the closing band only, on
   assert.doesNotMatch(main, /hero-admit/);
   assert.equal((main.match(/data-launch-label/g) || []).length, 1);
   // Design spec v2 (6.1): the price is one line under the hero's first section, and the stage label sits in the closing band.
-  assert.match(main, /<p class="hero-note">1 free month with 30 rooms included, then the Veylet plan at A\$139\.99 a month or A\$1,399\.99 a year through the App Store, which you can cancel any time\. Nothing is charged during the free month; the first charge is on the day it ends\./);
+  assert.match(main, /<p class="hero-note">1 free month with 30 rooms included, then the Veylet plan at A\$99\.99 a month or A\$999\.99 a year through the App Store, which you can cancel any time\. Nothing is charged during the free month; the first charge is on the day it ends\./);
   assert.match(main.match(/<section class="closing-invitation"[\s\S]*?<\/section>/)[0], /<strong data-launch-label>Now on the App Store<\/strong>/);
   // Shorter copy that keeps what is not yet proven, said once.
   const text = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');

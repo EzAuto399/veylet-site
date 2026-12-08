@@ -1208,7 +1208,7 @@ test('each capture and its review say how many rooms its approval uses; unknown 
   const sending = await load({ tours: [], rpc: { list_workspace_render_status: renderAnswer({ state: 'uploading', status: 'uploading', rooms: 1, walkthroughs_used: 1, allowance_unit: 'room' }) } });
   assert.equal(renderBlockOf(sending).all().find(el => /\brender-units\b/.test(el.className)).textContent, 'If approved as a new walkthrough, this uses 1 room.');
   // With the plan's capacity answer, the line says what the tour uses out of the included rooms, before Approve.
-  const plan = { status: 'active', plan_code: 'solo', source: 'web', billing_interval: 'monthly', price_aud_cents: 13999, renewal_price_aud_cents: 13999,
+  const plan = { status: 'active', plan_code: 'solo', source: 'web', billing_interval: 'monthly', price_aud_cents: 9999, renewal_price_aud_cents: 9999,
     current_period_ends_at: '2026-12-11T00:00:00Z', auto_renews: true, included_per_month: 30, accepted_this_period: 0, hosting_included: true };
   const cap = { allowance_unit: 'room', offer_version: '2026-11-11.1', plan_status: 'active', included_limit: 30, included_used: 0, included_remaining: 30, extra_credits_available: 0, can_accept: true, reason_code: null };
   const limited = await load({ tours: [readyTour()], rpc: { get_workspace_plan: async () => ({ data: [plan] }), get_walkthrough_capacity: async () => ({ data: [cap] }),
@@ -1270,11 +1270,11 @@ test('a failed attempt never shows the walkthrough count that acceptance would u
   }
 });
 
-test('an older trial_limit hold stays waiting, ignores the retired billing trigger, and offers only a safe check or support', async () => {
-  const trial = { status: 'trial', plan_code: 'solo', source: 'web', billing_interval: 'monthly', trial_started_at: '2026-09-01T00:00:00Z',
-    trial_ends_at: '2026-12-01T00:00:00Z', trial_included_walkthroughs: 6, accepted_in_free_months: 1, auto_renews: true, renewal_price_aud_cents: 9900 };
-  const words = 'Your current offer has no render-attempt cap. Check again now; if this capture still waits, contact Veylet support.';
-  // Older servers can still send the retired date, message and billing flag. The desk ignores all three.
+test('a trial_limit hold stays waiting, shows the plan start date cleanly, ignores retired billing triggers, and offers check or support', async () => {
+  const trial = { status: 'trial', plan_code: 'solo', source: 'apple', billing_interval: 'monthly', trial_started_at: '2026-11-01T00:00:00Z',
+    trial_ends_at: '2026-12-01T00:00:00Z', trial_included_walkthroughs: 30, accepted_in_free_months: 0, auto_renews: true, renewal_price_aud_cents: 9999 };
+  const words = 'This render is waiting for your plan to start. Paid rendering continues on 1 Dec 2026.';
+  // Server sends reason, plan_starts_on, message and legacy start_plan_now; desk uses only plan_starts_on and ignores billing triggers.
   const job = { state: 'waiting', status: 'queued', queue_position: 3, typical_start_minutes: 40,
     hold: { reason: 'trial_limit', until: '2026-12-01T00:00:00+10:00', plan_starts_on: '2026-12-01',
       message: 'Legacy trial-limit hold from an older backend.', start_plan_now: true } };
@@ -1285,7 +1285,7 @@ test('an older trial_limit hold stays waiting, ignores the retired billing trigg
   assert.equal(block.all().find(el => el.className === 'render-title').textContent, 'Waiting to render');
   assert.deepEqual(block.all().filter(el => /\brender-line\b/.test(el.className)).map(el => el.textContent), [words]);
   assert.equal(block.all().find(el => /\bpill\b/.test(el.className || '')).textContent, 'Automatic');
-  assert.doesNotMatch(textOf(block), /Failed|12 render attempts|1 Dec 2026|Legacy trial-limit hold|Start my plan|charged today|invoice|You’re \d|Usually starts/i);
+  assert.doesNotMatch(textOf(block), /Failed|12 render attempts|Legacy trial-limit hold|Start my plan|charged today|invoice|You’re \d|Usually starts/i);
   assert.equal(block.all().some(el => el.dataset.control === 'start-plan-today'), false);
   const check = block.all().find(el => el.dataset.control === 'render-check-again');
   const support = block.all().find(el => el.dataset.control === 'contact');
@@ -2228,8 +2228,8 @@ test('an unmarked capture never calls historic or unknown allowance units rooms'
 });
 
 test('a capture never borrows another workspace room denominator or scales its server count', async () => {
-  const plan = { allowance_unit: 'room', offer_version: '2026-11-11.1', status: 'active', plan_code: 'solo', source: 'web',
-    billing_interval: 'monthly', renewal_price_aud_cents: 13999, current_period_ends_at: '2026-12-11T00:00:00Z',
+  const plan = { allowance_unit: 'room', offer_version: '2026-12-08.1', status: 'active', plan_code: 'solo', source: 'web',
+    billing_interval: 'monthly', renewal_price_aud_cents: 9999, current_period_ends_at: '2026-12-11T00:00:00Z',
     auto_renews: true, included_per_month: 30, accepted_this_period: 0, hosting_included: true };
   const cap = { allowance_unit: 'room', included_limit: 30, included_used: 0, included_remaining: 30,
     extra_credits_available: 0, can_accept: true, reason_code: null, plan_status: 'active' };

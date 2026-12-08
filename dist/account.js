@@ -4240,7 +4240,7 @@
     const count = Number(value);
     return Number.isFinite(count) ? String(count) : PLAN_DASH;
   }
-  /** Format integer cents as the server sends them, whole dollars or with cents (A$139.99). */
+  /** Format integer cents as the server sends them, whole dollars or with cents (A$99.99). */
   function planMoney(cents) {
     const amount = Number(cents);
     if (cents === null || cents === undefined || cents === '' || !Number.isInteger(amount) || amount < 0) return '';
@@ -7182,18 +7182,24 @@
   }
   /*
    * Why a queued capture waits (migration 20260926110000, hold): admission (the account
-   * waits for a rendering place), paused (new renders are paused for everyone) or
-   * weekly_limit (this week's renders are used; the next starts at until). The job stays
-   * Waiting to render, with no failure. An older backend may still answer trial_limit;
-   * the current offer has no render-attempt cap, so that stale hold stays waiting and
-   * offers only a status refresh or support contact. Legacy plan-start fields are ignored.
+   * waits for a rendering place), paused (new renders are paused for everyone),
+   * weekly_limit (this week's renders are used; the next starts at until), or
+   * trial_limit (Release 16 free-trial GPU guardrail). The job stays Waiting to render
+   * with no failure; legacy start_plan_now/message fields are ignored (Apple 3.1.1 safe).
    */
   const RENDER_HOLDS = ['admission', 'paused', 'weekly_limit', 'trial_limit'];
-  function renderTrialLimitWords() {
-    return 'Your current offer has no render-attempt cap. Check again now; if this capture still waits, contact Veylet support.';
+  function renderTrialStartDay(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+    return value;
+  }
+  function renderTrialLimitWords(hold) {
+    const iso = hold && hold.planStartsOn ? hold.planStartsOn + 'T02:00:00Z' : '';
+    const day = iso ? window.VeyletSharing?.hostingDate?.(iso) || '' : '';
+    return 'This render is waiting for your plan to start.' + (day ? ' Paid rendering continues on ' + day + '.' : '');
   }
   function renderHold(value) {
     if (!value || typeof value !== 'object' || !RENDER_HOLDS.includes(value.reason)) return null;
+    if (value.reason === 'trial_limit') return { reason: 'trial_limit', until: null, planStartsOn: renderTrialStartDay(value.plan_starts_on) };
     return { reason: value.reason, until: value.reason === 'weekly_limit' && renderTime(value.until) !== null ? value.until : null };
   }
   function renderHoldWords(hold) {
@@ -7572,7 +7578,7 @@
       return;
     }
     if (said === 'held-trial_limit') {
-      guide('Your capture is waiting to start.', renderTrialLimitWords() + ' Use Check again or Contact Veylet support on ' + moving.title + ' below.');
+      guide('Your capture is waiting to start.', renderTrialLimitWords(moving.view.hold) + ' Use Check again or Contact Veylet support on ' + moving.title + ' below.');
       return;
     }
     if (said.startsWith('held-')) { guide('Your capture is waiting to start.', renderHoldWords(moving.view.hold) + ' It shows on ' + moving.title + ' below.'); return; }
