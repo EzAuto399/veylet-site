@@ -282,8 +282,11 @@ test('no file in dist mentions FormSubmit or the former inbox', () => {
   assert.ok(files.length > 100);
   for (const file of files) {
     const text = fs.readFileSync(file).toString('latin1');
-    assert.doesNotMatch(text, /formsubmit/i, path.relative(dist, file));
-    assert.doesNotMatch(text, /yodalai/i, path.relative(dist, file));
+    const where = path.relative(dist, file).split(path.sep).join('/');
+    assert.doesNotMatch(text, /formsubmit/i, where);
+    assert.doesNotMatch(text, /yoda@yodalai/i, where);
+    // 20 Dec 2026 (owner): the About page links the founder's own site. No other file mentions it.
+    if (where !== 'about/index.html') assert.doesNotMatch(text, /yodalai/i, where);
   }
 });
 

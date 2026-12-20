@@ -1,5 +1,15 @@
 # Veylet Cloudflare source adapter — 11 October 2026
 
+## About page founder link — 20 December 2026 AEST
+
+User authority: "push and release the veylet link" (20 Dec 2026). Source `fdce1ed` (`founder-site-link`, atop `main` `8b080a0`): `/about` links the founder's own site once in the "Who runs it" paragraph and as `Person.sameAs`; `about/index.html` re-pinned in `public-release.json`; the dist-wide guard in `tests/enquiry-intake.test.cjs` still blocks the former inbox address everywhere and the site name outside `/about`.
+
+1. **Build:** `1241` of `1242` site tests pass, `1` skipped; `npm run build` and `npm run verify` pass (`373` source, `372` output files); `13/13` adapter tests; `npm run check:local` passes (`4,389` `workerd` assertions). Before deploy, all `197` text files of the `main` build matched `veylet.com`; the new build differs from it only in `about/index.html`.
+2. **Hosted release:** preview `7a69def4-abe6-4d2a-bb08-329af3a28fe9` (`18` files uploaded); production `01a58057-c348-4390-96b9-d11cde2b5d40` (`1` file uploaded, `371` unchanged).
+3. **Readback on `veylet.com`:** `197/197` text files match the build; `/about` carries the link and `sameAs`; `scripts/health-check.sh https://veylet.com` `42 passed, 0 failed`.
+4. **Not checked:** rendered appearance in a browser; media files over 2 MB were not byte-compared; hosted sign-in, payment, capture and player journeys.
+5. **Recovery:** previous production version `022d181e-a767-4ff7-8c2d-0fde5bd5c017`: `./node_modules/.bin/wrangler rollback 022d181e-a767-4ff7-8c2d-0fde5bd5c017 --config wrangler.production.jsonc`.
+
 ## Visual `/start` motion guide, AU rental guide, `/open/capture` QR & portal presets — 25 November 2026 AEST
 
 User authority: `ok go deploy and update and resolve the rest until its only me testing left` (25 Nov 2026 AEST). Source `f42f449` (`phase2/track1-web-speed`, atop `30eed77`), frozen in `61a1621`:
